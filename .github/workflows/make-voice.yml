@@ -1,0 +1,24 @@
+name: Make welcome voice (one-off)
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install edge-tts==6.1.12
+      - name: Tamil voice samples
+        run: |
+          mkdir -p voice
+          T="சுப்புலட்சுமி தங்க மாளிகை, உங்களை அன்புடன் வரவேற்கிறது."
+          edge-tts --voice ta-IN-PallaviNeural --rate=-10% --text "$T" --write-media voice/f.mp3
+          edge-tts --voice ta-IN-ValluvarNeural --rate=-10% --text "$T" --write-media voice/m.mp3
+          for v in f m; do
+            ffmpeg -y -loglevel error -i voice/$v.mp3 -af "adelay=250|250,apad=pad_dur=0.4,loudnorm=I=-16:TP=-1.5,afade=t=in:d=0.15" -ac 1 -ar 44100 -b:a 64k voice/welcome_$v.mp3
+          done
+          rm voice/f.mp3 voice/m.mp3; ls -la voice
+      - run: |
+          git config user.name "voice-bot"; git config user.email "voice-bot@users.noreply.github.com"
+          git add voice && git commit -m "Welcome voice samples (Tamil neural TTS)" && git push
