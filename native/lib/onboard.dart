@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'voice.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -21,7 +22,11 @@ class _BootState extends State<Boot> {
   }
 
   Future<void> _go() async {
-    final r = await Future.wait([_seenIntro(), Future.delayed(const Duration(milliseconds: 1700), () => true)]);
+    final seenF = _seenIntro();
+    seenF.then((s) {
+      if (!s) WelcomeVoice.play();
+    });
+    final r = await Future.wait([seenF, Future.delayed(const Duration(milliseconds: 1700), () => true)]);
     if (!mounted) return;
     final seen = r[0];
     // GPay-style: a customer who turned on phone-lock unlock goes straight to the unlock prompt
@@ -69,6 +74,7 @@ class _BootState extends State<Boot> {
 }
 
 Future<bool> _seenIntro() async {
+  // first open ever → welcome voice (see voice.dart)
   try {
     return (await SharedPreferences.getInstance()).getBool('ob_seen') ?? false;
   } catch (_) {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'voice.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -731,6 +732,7 @@ class ProfileTab extends StatelessWidget {
                 _row(Icons.vibration, 'அதிர்வு', () => setLocal(() => app.haptics = !app.haptics),
                     first: true, trailing: Switch(value: app.haptics, onChanged: (v) => setLocal(() => app.haptics = v))),
                 if (app.loggedIn) const _BioRow(),
+                _row(Icons.record_voice_over_outlined, 'வரவேற்புக் குரல்', () => WelcomeVoice.play(), trailing: const Icon(Icons.play_circle_outline, color: C.navy)),
                 _row(Icons.notifications_active_outlined, 'Notification அமைப்பு', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const NotifySettingsPage()))),
                 _row(Icons.info_outline, 'எங்களைப் பற்றி', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AboutPage()))),
                 _row(Icons.shield_outlined, 'தனியுரிமைக் கொள்கை', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrivacyPage()))),
