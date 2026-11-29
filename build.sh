@@ -9,3 +9,7 @@ cp -r banners dist/
 cp -r cats dist/
 # Android app (Trusted Web Activity) needs /.well-known/assetlinks.json to hide the address bar
 cp -r .well-known dist/
+# Flutter version of the customer app (same as the Android app) at /web/ — built by .github/workflows/native-site.yml
+# into branch native-site. If it can't be fetched, the rest of the site still deploys.
+( mkdir -p dist/web && curl -fsSL --retry 3 https://codeload.github.com/thirumalaiyogi-dotcom/Gold/tar.gz/refs/heads/native-site \
+  | tar -xz --strip-components=1 -C dist/web && rm -f dist/web/build-web.log ) || { echo "native-site not available, skipping /web/"; rm -rf dist/web; }
