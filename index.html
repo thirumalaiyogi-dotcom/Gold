@@ -2223,7 +2223,7 @@ html[data-p5] .sdpur.ag{color:#4F4840!important;background:linear-gradient(180de
 <div id="bn" class="hide"><div class="bs" id="bs"></div><div class="dots2" id="bd"></div></div>
 <div class="intro xcard"><small class="intk">சுப்புலட்சுமி தங்க மாளிகை</small><b>தங்க சேமிப்புத் திட்டம்</b><p>ஒவ்வொரு மாதமும் சிறிது சிறிதாக சேமித்து 12 வது மாதம் உங்கள் கனவு தங்க நகையை சேதாரம், செய்கூலி இல்லாமல் வாங்கிச் செல்லுங்கள்.</p><div class="intact"><button type="button" class="intb on" data-q="sch">திட்டங்கள் பார்க்க</button><button type="button" class="intb" data-q="pb">என் சேமிப்பு</button></div><a id="why" role="button" tabindex="0">மேலும் அறிய: ஏன் தங்கத்தில் சேமிக்க வேண்டும்? <i>i</i></a>
 <ul id="whyl" class="hide"><li>உலகளவில் தங்கம் ஒரு பாதுகாப்பான சேமிப்பு பொருள் ஆகும்.</li><li>நீங்கள் சேமிக்க நினைக்கும் மிகக் குறைந்த அளவிலான பணத்தையும் சேமிப்புத் திட்டங்களின் மூலம் தங்கமாக மாற்றி சேமிக்க முடியும்.</li><li>இந்த சேமிப்பின் மூலம் தங்கநகை வாங்கும்போது சேதாரம் மற்றும் செய்கூலிக்கு நீங்கள் கொடுக்க வேண்டிய பணத்தை மிச்சப்படுத்தலாம்.</li><li>சேமிப்பு கணக்கிற்கான Passbook எப்போதும் உங்கள் உள்ளங்கையிலேயே இருக்கும்.</li></ul></div>
-<div class="xsh"><h2 class="sh">சேமிப்பு திட்டங்கள்</h2><p class="mut">உங்கள் தேவைக்கேற்ற திட்டத்தை தேர்வு செய்யுங்க</p></div>
+<div class="xsh"><h2 class="sh">சேமிப்பு திட்டங்கள்</h2><p class="mut">உங்கள் தேவைக்கேற்ற திட்டத்தைத் தேர்வு செய்யுங்கள்</p></div>
 <div class="hs" id="hs"></div>
 <div class="dots2" id="d2"></div>
 </div><div class="xside">
@@ -3141,7 +3141,7 @@ function fillSel(){const o=allSch().map(x=>`<option value="${x.key}">${esc(x.nam
 // திட்ட அட்டை: கடையின் விதிமுறைகளில் உள்ள விவரங்கள் மட்டும்
 const SINFO={dhana:{tag:"தவணை உங்கள் விருப்பம்",amt:"₹1,000 – ₹1,00,000",type:"மாதா மாதம் மாற்றலாம்",mat:"12 வது மாதம் அன்றைய தங்க விலைக்கு நகை / காயின்"},
  kubera:{tag:"நிலையான தவணை · தங்க எடையில் சேமிப்பு",amt:"₹1,000 – ₹1,00,000",type:"நிலையானது (முதல் மாதத் தொகையே)",mat:"12 வது மாதம் சேர்ந்த தங்க எடைக்கு நகை / காயின்"}};
-function schCard(x){return `<div class="sc${x.silver?" silver":""}" data-k="${x.key}"><div class="sct"><small>${x.months} மாத திட்டம்</small><h3>${esc(x.name)}</h3><div>${x.card}</div><span class="coin">${x.coin}</span></div><div class="scb"><a class="mo">மேலும் அறியவும்</a><a class="jn">இப்போது சேரவும்</a></div></div>`}
+function schCard(x){return `<div class="sc${x.silver?" silver":""}" data-k="${x.key}"><div class="sct"><small>${x.months} மாத திட்டம்</small><h3>${esc(x.name)}</h3><div>${x.card}</div><span class="coin">${x.coin}</span></div><div class="scb"><a class="mo">மேலும் அறியவும்</a><a class="jn">இப்போதே சேருங்கள்</a></div></div>`}
 function renderSchemes(){const L=allSch();
  $("hs").innerHTML=L.map(schCard).join("");
  $("d2").innerHTML=L.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("");

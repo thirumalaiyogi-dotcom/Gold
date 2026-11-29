@@ -16,7 +16,7 @@ class SchemesTab extends StatelessWidget {
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 18, 16, 24), children: [
         Text('சேமிப்பு திட்டங்கள்', style: serif(22, color: C.ink, weight: FontWeight.w700)),
         const SizedBox(height: 6),
-        Text('உங்கள் தேவைக்கேற்ற திட்டத்தை தேர்வு செய்யுங்க', style: sans(14, color: C.mute, height: 1.6)),
+        Text('உங்கள் தேவைக்கேற்ற திட்டத்தைத் தேர்வு செய்யுங்கள்', style: sans(14, color: C.mute, height: 1.6)),
         const SizedBox(height: 14),
         for (final s in app.schemes) ...[SchemeCard(s), const SizedBox(height: 14)],
       ]),
@@ -71,9 +71,9 @@ class SchemeCard extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           child: IntrinsicHeight(
             child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Expanded(child: OutlineBtn('விவரம்', onTap: () => openScheme(context, s))),
+              Expanded(child: OutlineBtn('விவரங்கள்', onTap: () => openScheme(context, s))),
               const SizedBox(width: 10),
-              Expanded(child: PrimaryButton('சேர', onTap: () => openEnrol(context, s))),
+              Expanded(child: PrimaryButton('இப்போதே சேருங்கள்', onTap: () => openEnrol(context, s))),
             ]),
           ),
         ),
@@ -256,7 +256,7 @@ class SchemeDetailPage extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
           decoration: const BoxDecoration(color: C.paper, border: Border(top: BorderSide(color: C.line))),
-          child: PrimaryButton('இப்போதே சேரவும்', onTap: () => openEnrol(context, s)),
+          child: PrimaryButton('இப்போதே சேருங்கள்', onTap: () => openEnrol(context, s)),
         ),
       ),
     );
