@@ -386,7 +386,7 @@ class _PinScreenState extends State<PinScreen> {
       if (fail == null && d != null && d['locked'] == true) {
         fail = 'பல தவறான முயற்சிகள். ${d['minutes'] ?? ''} நிமிடம் கழித்து முயற்சிக்கவும்.';
       } else if (fail == null && d != null && d['locked_otp'] == true) {
-        fail = '5 முறை தவறு. mPIN பூட்டப்பட்டது. "mPIN மறந்துட்டீங்களா?" வழியாக புது mPIN வைங்க.';
+        fail = '5 முறை தவறு. mPIN பூட்டப்பட்டது. "mPIN மறந்துவிட்டீர்களா?" வழியாக புது mPIN வைங்க.';
       } else if (fail == null && (d == null || d['wrong'] == true || d['name'] == null)) {
         final left = d?['left'];
         fail = left is num ? 'mPIN தவறு. இன்னும் $left முயற்சி மட்டும்.' : 'மொபைல் எண் / mPIN தவறு.';
@@ -464,7 +464,7 @@ class _PinScreenState extends State<PinScreen> {
           alignment: Alignment.centerRight,
           child: TextButton(
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => EmailOtpScreen(mobile: widget.mobile))),
-            child: Text('mPIN மறந்துட்டீங்களா?', style: sans(14, color: C.navy, weight: FontWeight.w700)),
+            child: Text('mPIN மறந்துவிட்டீர்களா?', style: sans(14, color: C.navy, weight: FontWeight.w700)),
           ),
         ),
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [

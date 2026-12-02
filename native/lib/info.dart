@@ -4,6 +4,7 @@ import 'home.dart';
 import 'links.dart';
 import 'notify.dart';
 import 'visit.dart';
+import 'chat.dart';
 import 'ui.dart';
 
 Widget _scaffold(String title, Widget body) => Scaffold(
@@ -11,6 +12,94 @@ Widget _scaffold(String title, Widget body) => Scaffold(
       appBar: AppBar(backgroundColor: C.paper, surfaceTintColor: C.paper, foregroundColor: C.navy, title: Text(title, style: sans(16.5, color: C.ink, weight: FontWeight.w700))),
       body: body,
     );
+
+/// உதவி & தொடர்பு — contact options + common questions (answers only from the owner-confirmed terms, 25 Nov 2026).
+class HelpPage extends StatelessWidget {
+  const HelpPage({super.key});
+
+  static const _faq = [
+    ['எத்தனை தவணை? எப்போது நகை வாங்கலாம்?', '11 மாதத் தவணைகள் செலுத்திய பின், 12-வது மாதம் நகை வாங்கிக் கொள்ளலாம்.'],
+    ['திட்டத்தின் பயன் என்ன?', 'சேதாரம் மற்றும் செய்கூலியில் 100% தள்ளுபடி.'],
+    ['ஒரு மாதம் தவணை கட்ட முடியவில்லை என்றால்?', 'நகை வாங்கும் காலம் ஒரு மாதம் தள்ளிப் போகும். ஐந்து மாதங்களுக்கு மேல் தவணை செலுத்தத் தவறினால் திட்டத்தின் பயன்கள் கிடைக்காது.'],
+    ['நடுவில் திட்டத்தை நிறுத்தலாமா?', 'பணமாகச் சேமித்தவர்கள் பணமாகவே திரும்பப் பெறலாம்; தங்க எடையாகச் சேமித்தவர்கள் நகையாக வாங்கலாம். இரண்டிலும் திட்டப் பயன்கள் கிடைக்காது.'],
+    ['பணம் கழிந்தும் ரசீது வரவில்லையா?', 'காலை 9 மணி முதல் இரவு 9 மணிக்குள் எங்களைத் தொடர்பு கொள்ளுங்கள். தவறான / இரட்டைப் பணம் அதிகபட்சம் 3 வேலை நாட்களுக்குள் அதே கணக்குக்குத் திரும்பும்.'],
+    ['நகை வீட்டுக்கு அனுப்புவீர்களா?', 'இல்லை. நகையை கடைக்கு நேரில் வந்துதான் பெற வேண்டும்.'],
+    ['mPIN மறந்துவிட்டேன்', 'mPIN பக்கத்தில் "mPIN மறந்துவிட்டீர்களா?" அழுத்தி OTP மூலம் புதிய mPIN அமைக்கலாம்.'],
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    Widget act(IconData i, String t, String sub, VoidCallback onTap) => Expanded(
+          child: Material(
+            color: C.paper,
+            borderRadius: BorderRadius.circular(18),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(18),
+              onTap: onTap,
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: C.cardLine)),
+                child: Column(children: [
+                  RingIcon(i, size: 44),
+                  const SizedBox(height: 8),
+                  Text(t, textAlign: TextAlign.center, style: sans(14, weight: FontWeight.w700)),
+                  Text(sub, textAlign: TextAlign.center, style: sans(11.5, color: C.mute)),
+                ]),
+              ),
+            ),
+          ),
+        );
+    return _scaffold(
+      'உதவி & தொடர்பு',
+      ListView(padding: EdgeInsets.fromLTRB(16, 18, 16, 28 + MediaQuery.of(context).viewPadding.bottom), children: [
+        Text('எப்படி உதவலாம்?', style: serif(22)),
+        const SizedBox(height: 4),
+        Text('காலை 9 மணி முதல் இரவு 9 மணி வரை', style: sans(13.5, color: C.mute)),
+        const SizedBox(height: 16),
+        Row(children: [
+          act(Icons.forum_outlined, 'எங்களிடம் கேளுங்கள்', 'App-லேயே பதில்', () => openChat(context)),
+          const SizedBox(width: 10),
+          act(Icons.call_outlined, 'அழைக்க', '+91 97919 18344', () => callShop(context)),
+        ]),
+        const SizedBox(height: 10),
+        Row(children: [
+          act(Icons.chat_outlined, 'WhatsApp', 'செய்தி அனுப்ப', () => whatsApp(context)),
+          const SizedBox(width: 10),
+          act(Icons.place_outlined, 'வழி காட்டு', 'புளியங்குடி', () => openMaps(context)),
+        ]),
+        const SizedBox(height: 26),
+        Text('அடிக்கடி கேட்கப்படும் கேள்விகள்', style: serif(18)),
+        const SizedBox(height: 10),
+        LuxCard(
+          padding: EdgeInsets.zero,
+          child: Theme(
+            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+            child: Column(children: [
+              for (var i = 0; i < _faq.length; i++) ...[
+                if (i > 0) const Divider(height: 1, color: C.cardLine),
+                ExpansionTile(
+                  tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                  childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                  iconColor: C.navy,
+                  collapsedIconColor: C.mute,
+                  title: Text(_faq[i][0], style: sans(14.5, weight: FontWeight.w600)),
+                  children: [Align(alignment: Alignment.centerLeft, child: Text(_faq[i][1], style: sans(14, color: C.mute, height: 1.6)))],
+                ),
+              ],
+            ]),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Center(
+          child: TextButton(
+            onPressed: () => openLink(context, 'https://subbulakshmithangamaaligai.com/terms.html'),
+            child: Text('முழு விதிமுறைகள் · Refund கொள்கை', style: sans(13.5, color: C.navy, weight: FontWeight.w600)),
+          ),
+        ),
+      ]),
+    );
+  }
+}
 
 /// எங்களைப் பற்றி — shop info inside the app (same details as the website).
 class AboutPage extends StatelessWidget {

@@ -350,9 +350,29 @@ class StmApp extends StatelessWidget {
       builder: (context, child) {
         final mq = MediaQuery.of(context);
         final scale = mq.textScaler.scale(14) / 14;
-        return MediaQuery(
+        final inner = MediaQuery(
           data: mq.copyWith(textScaler: TextScaler.linear(scale.clamp(0.9, 1.15).toDouble())),
           child: child ?? const SizedBox.shrink(),
+        );
+        // Website on a computer / tablet: show the app as a phone-width column in the middle
+        // (the screens are designed for phones), on a soft ivory backdrop with the shop name.
+        const maxW = 480.0;
+        if (mq.size.width <= maxW + 80) return inner;
+        return ColoredBox(
+          color: const Color(0xFFEFE6D6),
+          child: Center(
+            child: Container(
+              width: maxW,
+              decoration: const BoxDecoration(boxShadow: [BoxShadow(color: Color(0x264A0D18), blurRadius: 40, offset: Offset(0, 10))]),
+              child: MediaQuery(
+                data: mq.copyWith(
+                  size: Size(maxW, mq.size.height),
+                  textScaler: TextScaler.linear(scale.clamp(0.9, 1.15).toDouble()),
+                ),
+                child: ClipRect(child: child ?? const SizedBox.shrink()),
+              ),
+            ),
+          ),
         );
       },
     );

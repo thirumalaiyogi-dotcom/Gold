@@ -734,6 +734,7 @@ class ProfileTab extends StatelessWidget {
                 if (app.loggedIn) const _BioRow(),
                 _row(Icons.record_voice_over_outlined, 'வரவேற்புக் குரல்', () => WelcomeVoice.play(), trailing: const Icon(Icons.play_circle_outline, color: C.navy)),
                 _row(Icons.notifications_active_outlined, 'Notification அமைப்பு', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const NotifySettingsPage()))),
+                _row(Icons.support_agent_outlined, 'உதவி & தொடர்பு', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HelpPage()))),
                 _row(Icons.info_outline, 'எங்களைப் பற்றி', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AboutPage()))),
                 _row(Icons.shield_outlined, 'தனியுரிமைக் கொள்கை', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrivacyPage()))),
                 if (app.loggedIn) _row(Icons.delete_outline, 'கணக்கை நீக்க கோரிக்கை', () => requestAccountDeletion(context)),
