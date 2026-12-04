@@ -455,9 +455,9 @@ class _CategoryStripState extends State<CategoryStrip> {
                   child: GestureDetector(
                     onTap: () => d < .5 ? _open(c) : _pc.animateToPage(i, duration: const Duration(milliseconds: 450), curve: Curves.easeOutCubic),
                     child: Transform.scale(
-                      scale: 1 - .14 * d,
+                      scale: 1 - .16 * d,
                       child: Opacity(
-                        opacity: 1 - .38 * d,
+                        opacity: 1 - .45 * d,
                         child: Container(
                           margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
                           decoration: BoxDecoration(
@@ -468,14 +468,49 @@ class _CategoryStripState extends State<CategoryStrip> {
                           clipBehavior: Clip.antiAlias,
                           child: Stack(fit: StackFit.expand, children: [
                             Image.network('${c['image_url']}', fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: C.ivory2)),
+                            // soft fade only at the very bottom, so the photo stays bright
                             const DecoratedBox(
-                              decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [.45, 1], colors: [Color(0x00000000), Color(0xCC2A0610)])),
+                              decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [.55, 1], colors: [Color(0x00000000), Color(0x991A0409)])),
                             ),
+                            // thin inner gold frame, like a jewellery box
+                            Positioned.fill(
+                              child: IgnorePointer(
+                                child: Container(
+                                  margin: const EdgeInsets.all(7),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(18),
+                                    border: Border.all(color: Color.fromRGBO(232, 205, 150, .55 * (1 - d)), width: .9),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            // ivory name plate
                             Positioned(
-                              left: 12,
-                              right: 12,
-                              bottom: 12,
-                              child: Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: sans(16, color: Colors.white, weight: FontWeight.w700, height: 1.3)),
+                              left: 16,
+                              right: 16,
+                              bottom: 16,
+                              child: Container(
+                                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xF2FFFBF3),
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(color: C.goldLine),
+                                  boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 10, offset: Offset(0, 3))],
+                                ),
+                                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(name, maxLines: 1, style: serif(16.5, color: C.head, height: 1.25)),
+                                  ),
+                                  if (d < .5) ...[
+                                    const SizedBox(height: 2),
+                                    Row(mainAxisSize: MainAxisSize.min, children: [
+                                      Text('டிசைன்கள்', style: sans(11.5, color: const Color(0xFF8A6A2C), weight: FontWeight.w700)),
+                                      const Icon(Icons.chevron_right_rounded, size: 15, color: Color(0xFF8A6A2C)),
+                                    ]),
+                                  ],
+                                ]),
+                              ),
                             ),
                           ]),
                         ),
@@ -485,23 +520,37 @@ class _CategoryStripState extends State<CategoryStrip> {
                 );
               },
             ),
-            if (n > 1) Positioned(left: 4, child: _arrow(Icons.chevron_left_rounded, -1, 'முந்தைய வகை')),
-            if (n > 1) Positioned(right: 4, child: _arrow(Icons.chevron_right_rounded, 1, 'அடுத்த வகை')),
           ]),
         ),
-        const SizedBox(height: 8),
-        GestureDetector(
-          onTap: () => _open(cur),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
-            decoration: BoxDecoration(color: C.navy, borderRadius: BorderRadius.circular(999)),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Flexible(child: Text('டிசைன்களைப் பார்க்க', maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(13.5, color: Colors.white, weight: FontWeight.w700))),
-              const SizedBox(width: 6),
-              const Icon(Icons.arrow_forward_rounded, size: 16, color: Colors.white),
-            ]),
+        const SizedBox(height: 10),
+        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          if (n > 1) _arrow(Icons.chevron_left_rounded, -1, 'முந்தைய வகை'),
+          if (n > 1) const SizedBox(width: 12),
+          Flexible(
+            child: GestureDetector(
+              onTap: () => _open(cur),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                decoration: BoxDecoration(
+                  color: C.navy,
+                  borderRadius: BorderRadius.circular(999),
+                  boxShadow: const [BoxShadow(color: Color(0x336E1423), blurRadius: 10, offset: Offset(0, 4))],
+                ),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Flexible(child: Text('டிசைன்களைப் பார்க்க', maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(13.5, color: Colors.white, weight: FontWeight.w700))),
+                  const SizedBox(width: 6),
+                  const Icon(Icons.arrow_forward_rounded, size: 16, color: Colors.white),
+                ]),
+              ),
+            ),
           ),
-        ),
+          if (n > 1) const SizedBox(width: 12),
+          if (n > 1) _arrow(Icons.chevron_right_rounded, 1, 'அடுத்த வகை'),
+        ]),
+        if (n > 1) ...[
+          const SizedBox(height: 10),
+          Text('${((_page.round() % n) + n) % n + 1} / $n', style: sans(12, color: C.mute, weight: FontWeight.w600)),
+        ],
       ]),
     );
   }

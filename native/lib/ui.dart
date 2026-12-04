@@ -227,7 +227,7 @@ class SectionTitle extends StatelessWidget {
         child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(text, style: serif(20, color: C.head, height: 1.3)),
+              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(text, maxLines: 1, style: serif(20, color: C.head, height: 1.3))),
               const SizedBox(height: 5),
               Container(width: 28, height: 2.5, decoration: BoxDecoration(color: C.gold, borderRadius: BorderRadius.circular(2))),
             ]),
