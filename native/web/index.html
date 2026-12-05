@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="சுப்புலட்சுமி தங்க மாளிகை, புளியங்குடி — தங்க சேமிப்புத் திட்டம், Passbook, இன்றைய விலை, நகை டிசைன்கள்">
+  <meta name="theme-color" content="#6E1423">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="STM Digi Gold">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+  <title>சுப்புலட்சுமி தங்க மாளிகை</title>
+  <style>
+    html, body { background: #FBF8F1; margin: 0; }
+    #stmi { position: fixed; z-index: 2147483000; left: 50%; transform: translateX(-50%) translateY(140%);
+      bottom: calc(86px + env(safe-area-inset-bottom, 0px)); width: min(calc(100% - 24px), 440px); box-sizing: border-box;
+      background: #fff; border: 1px solid #E3CF9F; border-radius: 18px; box-shadow: 0 12px 34px rgba(60,10,20,.28);
+      padding: 14px; display: flex; gap: 12px; align-items: center; font-family: 'Noto Sans Tamil', system-ui, sans-serif;
+      transition: transform .45s cubic-bezier(.2,.8,.2,1); color: #3A1218; }
+    #stmi.on { transform: translateX(-50%) translateY(0); }
+    #stmi img { width: 48px; height: 48px; border-radius: 12px; flex: none; }
+    #stmi .t { flex: 1; min-width: 0; }
+    #stmi b { display: block; font-size: 15px; line-height: 1.35; color: #6E1423; }
+    #stmi small { display: block; font-size: 12.5px; line-height: 1.45; color: #6B5A55; margin-top: 2px; }
+    #stmi .go { flex: none; border: 0; background: #6E1423; color: #fff; font: 700 14px inherit; font-family: inherit;
+      border-radius: 999px; padding: 10px 16px; cursor: pointer; }
+    #stmi .x { position: absolute; top: -10px; right: -6px; width: 28px; height: 28px; border-radius: 50%;
+      border: 1px solid #E3CF9F; background: #fff; color: #6B5A55; font-size: 16px; line-height: 1; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <script src="flutter_bootstrap.js" async></script>
+  <script>
+  (function () {
+    // App-ஆ நிறுவ (install) கேட்கும் சிறிய card. நிறுவிய பின் / App-ஆ திறந்திருக்கும்போது காட்டாது.
+    if ('serviceWorker' in navigator) addEventListener('load', function () { navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {}); });
+    var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    if (standalone) return;
+    var KEY = 'stm_web_install_later';
+    function later() { try { return Date.now() < Number(localStorage.getItem(KEY) || 0); } catch (e) { return false; } }
+    function snooze(days) { try { localStorage.setItem(KEY, String(Date.now() + days * 864e5)); } catch (e) {} }
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+    var deferred = null, card = null;
+    function show(sub, btn, onGo) {
+      if (card || later()) return;
+      card = document.createElement('div');
+      card.id = 'stmi'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'App-ஆக நிறுவ');
+      card.innerHTML = '<img src="icons/Icon-192.png" alt=""><div class="t"><b>App-ஆக நிறுவுங்கள்</b><small>' + sub + '</small></div>' +
+        (btn ? '<button type="button" class="go">' + btn + '</button>' : '') + '<button type="button" class="x" aria-label="மூடு">×</button>';
+      document.body.appendChild(card);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { card.classList.add('on'); }); });
+      card.querySelector('.x').onclick = function () { snooze(3); hide(); };
+      if (btn) card.querySelector('.go').onclick = onGo;
+    }
+    function hide() { if (!card) return; card.classList.remove('on'); var c = card; card = null; setTimeout(function () { c.remove(); }, 500); }
+    addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault(); deferred = e;
+      setTimeout(function () {
+        show('முகப்புத் திரையில் ஒரு தொடுதலில் திறக்கலாம். Play Store தேவையில்லை.', 'நிறுவு', function () {
+          if (!deferred) return hide();
+          deferred.prompt();
+          deferred.userChoice.then(function (r) { if (r && r.outcome !== 'accepted') snooze(3); deferred = null; hide(); });
+        });
+      }, 6000);
+    });
+    addEventListener('appinstalled', function () { snooze(3650); hide(); });
+    if (ios) setTimeout(function () {
+      show('Safari-ல் கீழே உள்ள <b style="display:inline;color:#3A1218;font-size:inherit">பகிர் ⬆</b> அழுத்தி → <b style="display:inline;color:#3A1218;font-size:inherit">Add to Home Screen</b> தேர்வு செய்யவும்.', '', null);
+    }, 6000);
+  })();
+  </script>
+</body>
+</html>
