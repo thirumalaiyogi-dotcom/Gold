@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'home.dart';
@@ -238,7 +239,7 @@ class _NotifySettingsPageState extends State<NotifySettingsPage> {
   }
 
   // back from the Android permission page → re-schedule and refresh the status
-  late final AppLifecycleListener _life = AppLifecycleListener(onResume: () => scheduleGreetings().then((_) => _status()));
+  late final AppLifecycleListener _life = AppLifecycleListener(onResume: () { if (!kIsWeb) scheduleGreetings().then((_) => _status()); });
 
   @override
   void dispose() {
@@ -255,6 +256,7 @@ class _NotifySettingsPageState extends State<NotifySettingsPage> {
         v[k] = await Notify.isOn(k);
       }
       if (mounted) setState(() {});
+      if (kIsWeb) return; // website: no phone (local) notifications
       await scheduleGreetings(); // make sure the greetings are really in Android's queue
       await _status();
     }();
@@ -285,11 +287,24 @@ class _NotifySettingsPageState extends State<NotifySettingsPage> {
             sw('n_notice', Icons.campaign_outlined, 'நிறுவன அறிவிப்புகள்', 'சலுகைகள், புதிய திட்டங்கள், நிறுவனம் தொடர்பான செய்திகள்'),
             const Divider(height: 1, color: C.line),
             sw('n_rate', Icons.trending_up, 'இன்றைய தங்க விலை', 'நிறுவனம் விலையை பதிவு செய்தவுடன் தினமும் ஒருமுறை'),
-            const Divider(height: 1, color: C.line),
-            sw('n_greet', Icons.wb_sunny_outlined, 'தினசரி வணக்கம்', 'காலை 7, மதியம் 1, இரவு 8 மணி · Internet இல்லாமலும் வரும்'),
+            if (!kIsWeb) const Divider(height: 1, color: C.line),
+            if (!kIsWeb) sw('n_greet', Icons.wb_sunny_outlined, 'தினசரி வணக்கம்', 'காலை 7, மதியம் 1, இரவு 8 மணி · Internet இல்லாமலும் வரும்'),
           ]),
         ),
-        if (v['n_greet']! && loaded) ...[
+        if (kIsWeb) ...[
+          const SizedBox(height: 14),
+          LuxCard(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Icon(Icons.info_outline, color: C.navy, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text('Website பதிப்பில் phone-ல் தனியாக notification வராது. புதிய அறிவிப்புகள் முகப்பில் உள்ள 🔔 மணியில் தெரியும். Phone notification பெற Android App-ஐப் பயன்படுத்தவும்.',
+                    style: sans(13.5, color: C.ink, height: 1.6)),
+              ),
+            ]),
+          ),
+        ],
+        if (!kIsWeb && v['n_greet']! && loaded) ...[
           const SizedBox(height: 14),
           LuxCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
