@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ta"><head>
+<script>if(/\.workers\.dev$/.test(location.hostname))location.replace("https://subbulakshmithangamaaligai.com"+location.pathname+location.search+location.hash)</script>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -706,7 +707,7 @@ async function addCust(){
  ["nn","nm","ne","na","nr","ndob","nanv"].forEach(i=>$(i).value="");welcomeSheet(r);load()}
 function welcomeSheet(r){const old=document.getElementById("wlc");if(old)old.remove();
  const amt=r.monthly_amount?`\nமாதத் தவணை: ₹${Number(r.monthly_amount).toLocaleString("en-IN")}`:"";
- const msg=`வணக்கம் ${r.name}!\nசுப்புலட்சுமி தங்க மாளிகை ${SN[r.scheme]||""} சேமிப்புத் திட்டத்தில் உங்களை அன்புடன் வரவேற்கிறோம்.${amt}\n\nApp: ${APPURL}\n1) App-ல உங்க மொபைல் எண் போடுங்க\n2) மொபைல் எண் போட்டதும் வரும் பக்கத்துல "mPIN உருவாக்க" அழுத்தி 6 இலக்க mPIN வைங்க (Activation code இல்லைன்னா அங்கேயே "Telegram OTP" வழி இருக்கு)\n3) Passbook-லயே முதல் தவணையை online-ல கட்டலாம், அல்லது கடையில கட்டலாம்.\n\nசந்தேகம் இருந்தா இந்த எண்ணுக்கு பதில் அனுப்புங்க.`;
+ const msg=`வணக்கம் ${r.name}!\nசுப்புலட்சுமி தங்க மாளிகை ${SN[r.scheme]||""} சேமிப்புத் திட்டத்தில் உங்களை அன்புடன் வரவேற்கிறோம்.${amt}\n\nApp: ${APPURL}\n1) App-ல உங்க மொபைல் எண் போடுங்க\n2) மொபைல் எண் போட்டதும் வரும் பக்கத்துல "mPIN உருவாக்க" அழுத்தி 6 இலக்க mPIN வைங்க (Activation code இல்லையென்றால் அங்கேயே OTP மூலம் வைக்கலாம்)\n3) Passbook-லயே முதல் தவணையை online-ல கட்டலாம், அல்லது கடையில கட்டலாம்.\n\nசந்தேகம் இருந்தா இந்த எண்ணுக்கு பதில் அனுப்புங்க.`;
  const d=document.createElement("div");d.id="wlc";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
  d.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(6,18,45,.6);display:flex;align-items:flex-end;justify-content:center";
  d.innerHTML=`<div style="width:min(100%,480px);background:#fff;color:#0F1B3D;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(0,0,0,.25)"><b style="font-size:18px">Customer சேர்ந்தாச்சு ✅</b><p style="margin:8px 0 14px;font-size:14px;line-height:1.5;color:#34405A">${esc(r.name)}-க்கு app link-உம் mPIN வைக்கிற வழியும் WhatsApp-ல அனுப்புங்க. அவங்க app-லயே முதல் தவணை கட்டலாம்.</p><a id="wlcs" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;height:50px;border-radius:14px;background:#1f7a4d;color:#fff;font-weight:700;font-size:16px;text-decoration:none">💬 WhatsApp வரவேற்பு அனுப்பு</a><button type="button" id="wlcx" style="margin-top:10px;width:100%;height:46px;border-radius:14px;border:1.5px solid #C9D7F0;background:#fff;font-weight:700;font-size:15px;color:#34405A">பின்னர்</button></div>`;
@@ -973,7 +974,7 @@ $("cl").addEventListener("click",async e=>{const id=e.target.dataset.em;if(!id)r
  const {error}=await sb.from("gold_customers").update({email:em}).eq("id",id);
  if(error)return alert(error.code=="23505"?"இந்த Email ஏற்கனவே வேற customer-க்கு இருக்கு":error.message);load()});
 
-const APPURL=location.origin+location.pathname.replace(/staff(\.html)?\/?$/,"");   // customer app முகவரி (staff இல்ல)
+const APPURL="https://subbulakshmithangamaaligai.com/";   // customer app முகவரி (staff இல்ல)
 // Rate history (for customer price chart)
 async function loadHist(){const {data}=await sb.from("gold_rate_history").select("*").order("day",{ascending:false}).limit(10);
  $("hl").innerHTML=(data||[]).map(r=>`<div class="row"><span>${String(r.day).split("-").reverse().join("-")}</span><span>₹${fmt(r.rate22)}${r.silver?" · வெ ₹"+(+r.silver).toFixed(2):""} &nbsp;<a data-hx="${r.day}" style="color:#b00020;text-decoration:underline">நீக்கு</a></span></div>`).join("")||'<div class="mut">இன்னும் இல்ல</div>'}
