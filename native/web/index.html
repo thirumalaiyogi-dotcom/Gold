@@ -61,7 +61,7 @@
     addEventListener('beforeinstallprompt', function (e) {
       e.preventDefault(); deferred = e;
       setTimeout(function () {
-        show('முகப்புத் திரையில் ஒரு தொடுதலில் திறக்கலாம். Play Store தேவையில்லை.', 'நிறுவு', function () {
+        show('முகப்புத் திரையிலிருந்து ஒரே தொடுதலில் திறக்கலாம்.', 'நிறுவு', function () {
           if (!deferred) return hide();
           deferred.prompt();
           deferred.userChoice.then(function (r) { if (r && r.outcome !== 'accepted') snooze(3); deferred = null; hide(); });
