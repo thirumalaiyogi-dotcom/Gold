@@ -58,20 +58,29 @@
       if (btn) card.querySelector('.go').onclick = onGo;
     }
     function hide() { if (!card) return; card.classList.remove('on'); var c = card; card = null; setTimeout(function () { c.remove(); }, 500); }
-    addEventListener('beforeinstallprompt', function (e) {
-      e.preventDefault(); deferred = e;
-      setTimeout(function () {
-        show('முகப்புத் திரையிலிருந்து ஒரே தொடுதலில் திறக்கலாம்.', 'நிறுவு', function () {
-          if (!deferred) return hide();
-          deferred.prompt();
-          deferred.userChoice.then(function (r) { if (r && r.outcome !== 'accepted') snooze(3); deferred = null; hide(); });
-        });
-      }, 6000);
-    });
+    // App-க்குள் login ஆன பிறகு மட்டும் (மொபைல் எண் சேமிக்கப்பட்ட பிறகு) card காட்டும் — intro / login பக்கத்தில் இல்லை.
+    function loggedIn() { try { return /[6-9][0-9]{9}/.test(localStorage.getItem('flutter.mobile') || ''); } catch (e) { return false; } }
+    function offer() {
+      if (ios) return show('Safari-ல் கீழே உள்ள <b style="display:inline;color:#3A1218;font-size:inherit">பகிர் ⬆</b> அழுத்தி → <b style="display:inline;color:#3A1218;font-size:inherit">Add to Home Screen</b> தேர்வு செய்யவும்.', '', null);
+      if (!deferred) return;
+      show('முகப்புத் திரையிலிருந்து ஒரே தொடுதலில் திறக்கலாம்.', 'நிறுவு', function () {
+        if (!deferred) return hide();
+        deferred.prompt();
+        deferred.userChoice.then(function (r) { if (r && r.outcome !== 'accepted') snooze(3); deferred = null; hide(); });
+      });
+    }
+    var waiting = false;
+    function watch() {
+      if (waiting) return; waiting = true;
+      var t = setInterval(function () {
+        if (!loggedIn()) return;
+        clearInterval(t);
+        setTimeout(offer, 4000);
+      }, 2000);
+    }
+    addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; watch(); });
     addEventListener('appinstalled', function () { snooze(3650); hide(); });
-    if (ios) setTimeout(function () {
-      show('Safari-ல் கீழே உள்ள <b style="display:inline;color:#3A1218;font-size:inherit">பகிர் ⬆</b> அழுத்தி → <b style="display:inline;color:#3A1218;font-size:inherit">Add to Home Screen</b> தேர்வு செய்யவும்.', '', null);
-    }, 6000);
+    if (ios) watch();
   })();
   </script>
 </body>
