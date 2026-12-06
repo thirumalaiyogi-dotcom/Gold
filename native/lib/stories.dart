@@ -520,7 +520,7 @@ class _CategoryStripState extends State<CategoryStrip> {
                           clipBehavior: Clip.antiAlias,
                           child: Stack(fit: StackFit.expand, children: [
                             // gentle parallax while swiping
-                            Image.network('${c['image_url']}', fit: BoxFit.cover, alignment: Alignment(sd * .5, 0), errorBuilder: (_, __, ___) => Container(color: C.ivory2)),
+                            NetImage('${c['image_url']}', alignment: Alignment(sd * .5, 0), radius: 22),
                             // thin inner gold frame, like a jewellery box
                             Positioned.fill(
                               child: IgnorePointer(

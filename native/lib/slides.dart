@@ -73,12 +73,7 @@ class _AutoSlidesState extends State<AutoSlides> {
                 itemBuilder: (_, i) => Semantics(
                   label: '${widget.label} ${i + 1} / ${_imgs.length}',
                   image: true,
-                  child: Image.network(
-                    _imgs[i],
-                    fit: BoxFit.cover,
-                    loadingBuilder: (_, c, p) => p == null ? c : const ColoredBox(color: C.ivory2),
-                    errorBuilder: (_, __, ___) => const ColoredBox(color: C.ivory2),
-                  ),
+                  child: NetImage(_imgs[i], radius: widget.radius),
                 ),
               ),
             ),

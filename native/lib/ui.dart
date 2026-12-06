@@ -1065,3 +1065,50 @@ class FadeSlideIn extends StatelessWidget {
     );
   }
 }
+
+/// Network photo with a shimmer while it downloads (slow mobile data), a soft fade-in when ready,
+/// and "tap to retry" if it fails — instead of a blank grey box.
+class NetImage extends StatefulWidget {
+  const NetImage(this.url, {super.key, this.fit = BoxFit.cover, this.alignment = Alignment.center, this.radius = 0});
+  final String url;
+  final BoxFit fit;
+  final Alignment alignment;
+  final double radius;
+  @override
+  State<NetImage> createState() => _NetImageState();
+}
+
+class _NetImageState extends State<NetImage> {
+  int _try = 0;
+  @override
+  Widget build(BuildContext context) {
+    final u = widget.url;
+    return Image.network(
+      _try == 0 ? u : '$u${u.contains('?') ? '&' : '?'}r=$_try',
+      key: ValueKey('$u#$_try'),
+      fit: widget.fit,
+      alignment: widget.alignment,
+      frameBuilder: (_, child, frame, sync) => sync
+          ? child
+          : AnimatedOpacity(opacity: frame == null ? 0 : 1, duration: const Duration(milliseconds: 380), curve: Curves.easeOut, child: child),
+      loadingBuilder: (_, child, p) => p == null
+          ? child
+          : Stack(fit: StackFit.expand, children: [
+              Skeleton(radius: widget.radius),
+              Center(child: Opacity(opacity: .35, child: Image.asset('assets/logo.png', width: 64))),
+            ]),
+      errorBuilder: (_, __, ___) => GestureDetector(
+        onTap: () => setState(() => _try++),
+        child: Container(
+          color: C.ivory2,
+          alignment: Alignment.center,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.refresh_rounded, color: C.mute, size: 22),
+            const SizedBox(height: 4),
+            Text('மீண்டும் ஏற்ற தொடவும்', style: sans(11.5, color: C.mute)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
