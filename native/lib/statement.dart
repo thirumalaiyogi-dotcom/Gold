@@ -20,6 +20,13 @@ class StatementPage extends StatefulWidget {
 class _StatementPageState extends State<StatementPage> {
   final _key = GlobalKey();
   bool _busy = false;
+  // ends of blocks (header, each table row, total, note) — pages are cut only here, never through a line of text
+  final List<GlobalKey> _marks = [];
+  Widget _m(Widget w) {
+    final k = GlobalKey();
+    _marks.add(k);
+    return KeyedSubtree(key: k, child: w);
+  }
 
   String _today() {
     final n = nowIst();
@@ -32,13 +39,25 @@ class _StatementPageState extends State<StatementPage> {
     try {
       final b = _key.currentContext?.findRenderObject() as RenderRepaintBoundary?;
       if (b == null) throw 'no sheet';
-      final img = await b.toImage(pixelRatio: 2.5);
-      final w = img.width.toDouble(), pageH = (w * 1.414).floorToDouble();
+      const pr = 2.5;
+      final img = await b.toImage(pixelRatio: pr);
+      // A4 inside the 22 pt margins is 551 × 798 pt
+      final w = img.width.toDouble(), pageH = (w * 798 / 551).floorToDouble();
+      final cuts = <double>{img.height.toDouble()};
+      for (final k in _marks) {
+        final r = k.currentContext?.findRenderObject();
+        if (r is RenderBox && r.attached) cuts.add(((r.localToGlobal(Offset(0, r.size.height), ancestor: b)).dy * pr).ceilToDouble());
+      }
+      final stops = cuts.toList()..sort();
       step = 'pages';
       // ASCII metadata only (the PDF info dictionary is not safe for Tamil text)
       final doc = pw.Document(title: 'Account statement', author: 'Subbulakshmi Thanga Maaligai', compress: true);
-      for (double y = 0; y < img.height; y += pageH) {
-        final h = (img.height - y).clamp(1, pageH).toDouble();
+      for (double y = 0; y < img.height;) {
+        // furthest block end that still fits on this page (fallback: a plain cut if one block is taller than a page)
+        var end = y + pageH;
+        final fit = stops.where((c) => c > y + 1 && c <= y + pageH);
+        if (y + pageH < img.height && fit.isNotEmpty) end = fit.last;
+        final h = (end.clamp(0, img.height.toDouble()) - y).clamp(1, pageH).toDouble();
         final rec = ui.PictureRecorder();
         final cv = Canvas(rec);
         cv.drawRect(Rect.fromLTWH(0, 0, w, h), Paint()..color = Colors.white);
@@ -48,6 +67,7 @@ class _StatementPageState extends State<StatementPage> {
         final raw = await part.toByteData(format: ui.ImageByteFormat.rawRgba);
         if (raw == null) continue;
         final pic = pw.RawImage(bytes: raw.buffer.asUint8List(), width: part.width, height: part.height);
+        y += h;
         doc.addPage(pw.Page(
           pageFormat: PdfPageFormat.a4,
           margin: const pw.EdgeInsets.all(22),
@@ -90,6 +110,7 @@ class _StatementPageState extends State<StatementPage> {
           child: Row(children: c),
         );
 
+    _marks.clear();
     final sheet = Container(
       color: Colors.white,
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
@@ -115,7 +136,7 @@ class _StatementPageState extends State<StatementPage> {
         if (Demo.member.isNotEmpty) info('கணக்கு எண்', Demo.member),
         info('திட்டம்', Demo.scheme),
         info('சேர்ந்த நாள்', Demo.startText),
-        info('நகை வாங்கலாம்', Demo.buyMonth),
+        _m(info('நகை வாங்கலாம்', Demo.buyMonth)),
         const SizedBox(height: 12),
         tr([
           cell('#', flex: 1, head: true),
@@ -125,14 +146,14 @@ class _StatementPageState extends State<StatementPage> {
           if (grams) cell('கிராம்', flex: 2, a: TextAlign.right, head: true),
         ], head: true),
         for (final p in ps)
-          tr([
+          _m(tr([
             cell(Demo.silver && p.length > 8 && (p[8] as int) > 1 ? '${p[0]}.${p[7]}' : p[0] as String, flex: 1),
             cell(p[1] as String, flex: 3),
             cell(rupees(p[2] as int), flex: 3, a: TextAlign.right),
             if (grams) cell((p.length > 4 && (p[4] as double) > 0) ? rupees((p[4] as double).round()) : '—', flex: 3, a: TextAlign.right),
             if (grams) cell((p[3] as double).toStringAsFixed(3), flex: 2, a: TextAlign.right),
-          ]),
-        Container(
+          ])),
+        _m(Container(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(children: [
             Expanded(flex: 4, child: Text(Demo.silver ? 'மொத்தம் (${ps.length} முறை · ${Demo.paidCount} / ${Demo.months} மாதம்)' : 'மொத்தம் (${Demo.paidCount} / ${Demo.months} தவணை)', style: t(12, w: FontWeight.w700))),
@@ -140,10 +161,10 @@ class _StatementPageState extends State<StatementPage> {
             if (grams) const Expanded(flex: 3, child: SizedBox()),
             if (grams) Expanded(flex: 2, child: Text(Demo.gramsTotal.toStringAsFixed(3), textAlign: TextAlign.right, style: t(12.5, w: FontWeight.w700))),
           ]),
-        ),
+        )),
         const SizedBox(height: 14),
-        Text('இந்த அறிக்கை App-ல் உள்ள பதிவுகளிலிருந்து தானாக உருவாக்கப்பட்டது. ஏதேனும் வேறுபாடு இருந்தால் கடையின் பதிவே இறுதியானது. தொடர்புக்கு: 97919 18344 / 93443 95078.',
-            style: t(10, c: mute)),
+        _m(Text('இந்த அறிக்கை App-ல் உள்ள பதிவுகளிலிருந்து தானாக உருவாக்கப்பட்டது. ஏதேனும் வேறுபாடு இருந்தால் கடையின் பதிவே இறுதியானது. தொடர்புக்கு: 97919 18344 / 93443 95078.',
+            style: t(10, c: mute))),
       ]),
     );
 
