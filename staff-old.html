@@ -528,7 +528,7 @@ html[data-a5][data-style] #stabs #slo{grid-column:auto!important;color:var(--a-e
   </div></div>
   <div class="card" id="wncard"><h2>✨ புதுசு என்ன (Stories)</h2>
   <div class="mut">App home-ல மேல வட்ட வட்டமா வரும். தொட்டா முழுப் படமா (story மாதிரி) திறக்கும். புது நகை, offer, விழா எதுவானாலும் போடலாம். நீள்வாக்கு படம் (1080×1600 போல) நல்லது.</div>
-  <input type="file" id="wnf" accept="image/*"><div id="wnimg"></div>
+  <input type="file" id="wnf" accept="image/*" multiple><div class="mut" style="margin:4px 0">ஒரே collection-க்கு பல படங்கள் ஒரே தடவையில தேர்வு செய்யலாம் (10 வரை). App-ல ஒரே வட்டமா வரும்; தொட்டா படங்கள் ஒவ்வொன்றா வரும். ஒரே பெயர் கொடுத்த படங்களும் ஒரே வட்டத்துல சேரும்.</div><div id="wnimg" style="display:flex;flex-wrap:wrap;gap:6px"></div>
   <input id="wnt" maxlength="22" placeholder="வட்டத்துக்குக் கீழ வரும் பெயர்* (உதா: தீபாவளி Offer)">
   <textarea id="wnb" rows="2" maxlength="200" placeholder="படத்துக்குக் கீழ 1–2 வரி (விருப்பம்)"></textarea>
   <div class="mut">கீழ வரும் button</div>
@@ -1247,8 +1247,12 @@ async function upImg(f,dir,box){$(box).textContent="படம் ஏற்று
  const blob=await shrink(f),path=`${dir}/${Date.now()}.jpg`;const u=await sb.storage.from("slides").upload(path,blob,{upsert:true,contentType:"image/jpeg",cacheControl:"31536000"});if(u.error)throw u.error;
  const url=sb.storage.from("slides").getPublicUrl(path).data.publicUrl;$(box).innerHTML=`<img src="${url}" style="max-height:220px;border-radius:10px;margin:8px 0;display:block">`;return url}
 const WNL={"":"—",wa:"WhatsApp",schemes:"திட்டம்",rate:"விலை"};
-let WNIMG="",CTIMG="";
-$("wnf").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{WNIMG=await upImg(f,"stories","wnimg")}catch(x){$("wnimg").textContent="";alert(x.message||x)}});
+let WNIMG=[],CTIMG="";
+$("wnf").addEventListener("change",async e=>{const fs=[...e.target.files].slice(0,10);if(!fs.length)return;const box=$("wnimg");WNIMG=[];box.innerHTML="";
+ try{for(let k=0;k<fs.length;k++){const st=document.createElement("div");st.className="mut";st.textContent=`படம் ${k+1}/${fs.length} ஏற்றுகிறது…`;box.appendChild(st);
+   const blob=await shrink(fs[k]),path=`stories/${Date.now()}_${k}.jpg`;const u=await sb.storage.from("slides").upload(path,blob,{upsert:true,contentType:"image/jpeg",cacheControl:"31536000"});if(u.error)throw u.error;
+   const url=sb.storage.from("slides").getPublicUrl(path).data.publicUrl;WNIMG.push(url);st.outerHTML=`<img src="${url}" style="width:72px;height:72px;object-fit:cover;border-radius:10px">`}}
+ catch(x){alert(x.message||x)}});
 $("ctf").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{CTIMG=await upImg(f,"cats","ctimg")}catch(x){$("ctimg").textContent="";alert(x.message||x)}});
 async function loadWN(){const {data,error}=await sb.from("gold_whatsnew").select("*").order("sort").order("created_at",{ascending:false});
  if(error){$("wnlist").innerHTML='<div class="mut">'+esc(error.message)+'</div>';return}
@@ -1258,10 +1262,11 @@ async function loadWN(){const {data,error}=await sb.from("gold_whatsnew").select
 $("wnlist").addEventListener("click",async e=>{const a=e.target.closest("[data-wa],[data-wd]");if(!a)return;
  if(a.dataset.wd){if(!confirm("இதை நீக்கவா?"))return;await sb.from("gold_whatsnew").delete().eq("id",+a.dataset.wd)}
  else await sb.from("gold_whatsnew").update({active:a.dataset.on=="1"}).eq("id",+a.dataset.wa);loadWN()});
-$("wngo").onclick=async()=>{if(!WNIMG)return alert("முதல்ல படம் போடுங்க");const t=$("wnt").value.trim();if(!t)return alert("பெயர் போடுங்க");
+$("wngo").onclick=async()=>{if(!WNIMG.length)return alert("முதல்ல படம் போடுங்க");const t=$("wnt").value.trim();if(!t)return alert("பெயர் போடுங்க");
  const l=$("wnl").value,b=$("wngo");b.disabled=true;
- const {error}=await sb.from("gold_whatsnew").insert({title:t,image_url:WNIMG,body:$("wnb").value.trim()||null,btn_link:l||null,btn_label:l?{wa:"எங்களிடம் கேளுங்கள்",schemes:"சேமிப்புத் திட்டம் பார்க்க",rate:"இன்றைய விலை பார்க்க"}[l]:null,ends_on:$("wne").value||null,active:true});
- b.disabled=false;if(error)return alert(error.message);alert("App-ல சேர்ந்தாச்சு ✅");WNIMG="";$("wnf").value="";$("wnimg").innerHTML="";$("wnt").value="";$("wnb").value="";$("wnl").value="";$("wne").value="";loadWN()};
+ const row={title:t,body:$("wnb").value.trim()||null,btn_link:l||null,btn_label:l?{wa:"எங்களிடம் கேளுங்கள்",schemes:"சேமிப்புத் திட்டம் பார்க்க",rate:"இன்றைய விலை பார்க்க"}[l]:null,ends_on:$("wne").value||null,active:true};
+ const {error}=await sb.from("gold_whatsnew").insert(WNIMG.map(u=>({...row,image_url:u})));
+ b.disabled=false;if(error)return alert(error.message);alert(WNIMG.length>1?`${WNIMG.length} படங்கள் ஒரே வட்டமா App-ல சேர்ந்தாச்சு ✅`:"App-ல சேர்ந்தாச்சு ✅");WNIMG=[];$("wnf").value="";$("wnimg").innerHTML="";$("wnt").value="";$("wnb").value="";$("wnl").value="";$("wne").value="";loadWN()};
 let CPN={},CPID=0;
 async function loadCat(){const pc=await sb.from("gold_category_photos").select("category_id");CPN={};(pc.data||[]).forEach(x=>CPN[x.category_id]=(CPN[x.category_id]||0)+1);
  const {data,error}=await sb.from("gold_categories").select("*").order("sort").order("created_at");

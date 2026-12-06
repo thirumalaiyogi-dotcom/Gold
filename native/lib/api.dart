@@ -50,8 +50,17 @@ class Api {
 
   /// "புதுசு என்ன" stories (staff panel → அறிவிப்பு → புதுசு என்ன). RLS shows only active / not expired rows.
   static Future<List<Map<String, dynamic>>> whatsNew() async {
-    final d = await _get('gold_whatsnew?select=id,title,image_url,body,btn_label,btn_link&order=sort.asc,created_at.desc&limit=15');
-    return (d as List).map((e) => Map<String, dynamic>.from(e)).toList();
+    final d = await _get('gold_whatsnew?select=id,title,image_url,body,btn_label,btn_link&order=sort.asc,created_at.desc&limit=60');
+    final l = (d as List).map((e) => Map<String, dynamic>.from(e)).toList();
+    // photos with the same name sit together → one circle per collection (first appearance keeps its place)
+    final order = <String>[];
+    final by = <String, List<Map<String, dynamic>>>{};
+    for (final s in l) {
+      final k = '${s['title'] ?? ''}'.trim().toLowerCase();
+      if (!by.containsKey(k)) order.add(k);
+      (by[k] ??= []).add(s);
+    }
+    return [for (final k in order) ...by[k]!];
   }
 
   /// Home banners (staff panel → Banner படங்கள் (Home)) — same gold_banners rows the website shows.

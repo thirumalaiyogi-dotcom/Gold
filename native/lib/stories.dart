@@ -25,6 +25,21 @@ Future<void> _loadSeen() async {
   } catch (_) {}
 }
 
+String _key(Map<String, dynamic> s) => '${s['title'] ?? ''}'.trim().toLowerCase();
+
+/// [start, end) of each collection (same name) in app.stories.
+List<List<int>> storyGroups() {
+  final l = app.stories, g = <List<int>>[];
+  for (var i = 0; i < l.length; i++) {
+    if (g.isEmpty || _key(l[i]) != _key(l[g.last[0]])) {
+      g.add([i, i + 1]);
+    } else {
+      g.last[1] = i + 1;
+    }
+  }
+  return g;
+}
+
 Future<void> _markSeen(String id) async {
   if (storySeen.value.contains(id)) return;
   storySeen.value = {...storySeen.value, id};
@@ -52,6 +67,7 @@ class _StoryRowState extends State<StoryRow> {
   @override
   Widget build(BuildContext context) {
     final list = app.stories;
+    final groups = storyGroups();
     return SizedBox(
       height: 126,
       child: ValueListenableBuilder<Set<String>>(
@@ -59,35 +75,59 @@ class _StoryRowState extends State<StoryRow> {
         builder: (context, seen, _) => ListView.separated(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 2),
-          itemCount: list.length,
+          itemCount: groups.length,
           separatorBuilder: (_, __) => const SizedBox(width: 14),
-          itemBuilder: (context, i) {
-            final s = list[i];
-            final isSeen = seen.contains('${s['id']}');
+          itemBuilder: (context, gi) {
+            final g = groups[gi];
+            final s = list[g[0]];
+            final n = g[1] - g[0];
+            final isSeen = [for (var k = g[0]; k < g[1]; k++) '${list[k]['id']}'].every(seen.contains);
+            // start at the first unseen photo of the collection
+            var start = g[0];
+            while (start < g[1] - 1 && seen.contains('${list[start]['id']}')) {
+              start++;
+            }
+            if (isSeen) start = g[0];
             return Semantics(
               button: true,
-              label: '${s['title']}',
+              label: n > 1 ? '${s['title']}, $n படங்கள்' : '${s['title']}',
               child: InkWell(
                 borderRadius: BorderRadius.circular(16),
-                onTap: () => openStories(context, i, widget.go),
+                onTap: () => openStories(context, start, widget.go),
                 child: SizedBox(
                   width: 76,
                   child: Column(children: [
-                    Container(
-                      width: 72,
-                      height: 72,
-                      padding: const EdgeInsets.all(3),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: isSeen ? null : const LinearGradient(colors: [Color(0xFFF3D68A), C.gold, Color(0xFF9E7A2E)], begin: Alignment.topLeft, end: Alignment.bottomRight),
-                        color: isSeen ? const Color(0xFFD9D0C4) : null,
+                    Stack(clipBehavior: Clip.none, children: [
+                      Container(
+                        width: 72,
+                        height: 72,
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: isSeen ? null : const LinearGradient(colors: [Color(0xFFF3D68A), C.gold, Color(0xFF9E7A2E)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                          color: isSeen ? const Color(0xFFD9D0C4) : null,
+                        ),
+                        child: Container(
+                          padding: const EdgeInsets.all(2),
+                          decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
+                          child: ClipOval(child: Image.network('${s['image_url']}', fit: BoxFit.cover, width: 62, height: 62, errorBuilder: (_, __, ___) => Container(color: C.ivory2))),
+                        ),
                       ),
-                      child: Container(
-                        padding: const EdgeInsets.all(2),
-                        decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
-                        child: ClipOval(child: Image.network('${s['image_url']}', fit: BoxFit.cover, width: 62, height: 62, errorBuilder: (_, __, ___) => Container(color: C.ivory2))),
-                      ),
-                    ),
+                      if (n > 1)
+                        Positioned(
+                          right: -2,
+                          bottom: -2,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(color: C.navy, borderRadius: BorderRadius.circular(99), border: Border.all(color: Colors.white, width: 1.5)),
+                            child: Row(mainAxisSize: MainAxisSize.min, children: [
+                              const Icon(Icons.photo_library_outlined, size: 11, color: Colors.white),
+                              const SizedBox(width: 3),
+                              Text('$n', style: sans(11, color: Colors.white, weight: FontWeight.w700, height: 1.2)),
+                            ]),
+                          ),
+                        ),
+                    ]),
                     const SizedBox(height: 6),
                     Text('${s['title']}', maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: sans(12, color: isSeen ? C.mute : C.ink, weight: FontWeight.w600, height: 1.3)),
                   ]),
@@ -182,6 +222,7 @@ class _StoryViewerState extends State<StoryViewer> with SingleTickerProviderStat
   double _drag = 0;
 
   List<Map<String, dynamic>> get list => app.stories;
+  List<int> get _grp => storyGroups().firstWhere((g) => i >= g[0] && i < g[1], orElse: () => [i, i + 1]);
 
   @override
   void initState() {
@@ -282,7 +323,7 @@ class _StoryViewerState extends State<StoryViewer> with SingleTickerProviderStat
                   decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xAA000000), Color(0x00000000)])),
                   child: Column(children: [
                     Row(children: [
-                      for (var k = 0; k < list.length; k++)
+                      for (var k = _grp[0]; k < _grp[1]; k++)
                         Expanded(
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -306,6 +347,8 @@ class _StoryViewerState extends State<StoryViewer> with SingleTickerProviderStat
                       ClipOval(child: Image.asset('assets/coin.png', width: 32, height: 32, errorBuilder: (_, __, ___) => const SizedBox(width: 32))),
                       const SizedBox(width: 10),
                       Expanded(child: Text('${s['title']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(15.5, color: Colors.white, weight: FontWeight.w700))),
+                      if (_grp[1] - _grp[0] > 1)
+                        Text('${i - _grp[0] + 1} / ${_grp[1] - _grp[0]}', style: sans(13, color: Colors.white70, weight: FontWeight.w600)),
                       IconButton(
                         tooltip: 'மூடு',
                         onPressed: () => Navigator.of(context).maybePop(),
