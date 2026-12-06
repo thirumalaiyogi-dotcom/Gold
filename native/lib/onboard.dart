@@ -24,7 +24,7 @@ class _BootState extends State<Boot> {
   Future<void> _go() async {
     final seenF = _seenIntro();
     seenF.then((s) {
-      if (!s) WelcomeVoice.play();
+      if (!s) WelcomeVoice.greet();
     });
     final r = await Future.wait([seenF, Future.delayed(const Duration(milliseconds: 1700), () => true)]);
     if (!mounted) return;
