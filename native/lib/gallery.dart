@@ -5,6 +5,7 @@ import 'api.dart';
 import 'chat.dart';
 import 'likes.dart';
 import 'links.dart';
+import 'usage.dart';
 import 'ui.dart';
 import 'visit.dart';
 
@@ -59,6 +60,7 @@ class _CategoryGalleryState extends State<CategoryGallery> {
   @override
   void initState() {
     super.initState();
+    Usage.cat(name);
     _load();
     Likes.load();
   }
@@ -364,6 +366,12 @@ class DesignPage extends StatefulWidget {
 }
 
 class _DesignPageState extends State<DesignPage> {
+  @override
+  void initState() {
+    super.initState();
+    Usage.screen('டிசைன்');
+  }
+
   late Map<String, dynamic> d = widget.design;
   int img = 0;
   final _pc = PageController();

@@ -5,6 +5,7 @@ import 'api.dart';
 import 'chat.dart';
 import 'links.dart';
 import 'main.dart';
+import 'usage.dart';
 import 'ui.dart';
 
 /// திட்டங்கள் tab — list of all schemes.
@@ -315,6 +316,7 @@ class _EnrolPageState extends State<EnrolPage> {
   @override
   void initState() {
     super.initState();
+    Usage.screen('சேர் படிவம்');
     if (app.mobile.length == 10) mobile.text = app.mobile;
     // an old error message disappears as soon as the customer corrects the field
     for (final c in [name, mobile, addr, city, pin, amount, nominee, refc, panC, aadC]) {

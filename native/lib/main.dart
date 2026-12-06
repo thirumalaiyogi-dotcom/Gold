@@ -8,6 +8,7 @@ import 'data.dart';
 import 'login.dart';
 import 'notify.dart';
 import 'onboard.dart';
+import 'usage.dart';
 import 'ui.dart';
 
 const _taMon = ['ஜன.', 'பிப்.', 'மார்.', 'ஏப்.', 'மே', 'ஜூன்', 'ஜூலை', 'ஆக.', 'செப்.', 'அக்.', 'நவ.', 'டிச.'];
@@ -299,7 +300,10 @@ void main() {
   ));
   app.loadPublic();
   runApp(const StmApp());
-  WidgetsBinding.instance.addPostFrameCallback((_) => Notify.start());
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    Notify.start();
+    Usage.start();
+  });
 }
 
 class StmApp extends StatelessWidget {

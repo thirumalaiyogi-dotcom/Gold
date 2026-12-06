@@ -14,6 +14,7 @@ import 'schemes.dart';
 import 'main.dart';
 import 'passbook.dart';
 import 'visit.dart';
+import 'usage.dart';
 import 'ui.dart';
 import 'notify.dart';
 import 'api.dart';
@@ -137,6 +138,7 @@ class _MainShellState extends State<MainShell> {
       return;
     }
     HapticFeedback.selectionClick();
+    Usage.screen(const ['முகப்பு', 'திட்டங்கள்', 'Passbook', 'அறிவிப்பு', 'கணக்கு'][i]);
     if (i == 3) Notify.markRead();
     setState(() {
       tab = i;

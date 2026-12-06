@@ -10,6 +10,7 @@ import 'api.dart';
 import 'links.dart';
 import 'login.dart';
 import 'main.dart';
+import 'usage.dart';
 import 'ui.dart';
 
 /// Unread shop replies (badge on the "எங்களிடம் கேளுங்கள்" entries).
@@ -28,6 +29,7 @@ Future<void> refreshChatUnread() async {
 }
 
 void openChat(BuildContext context) {
+  Usage.screen('Chat');
   tapFeel();
   if (!app.loggedIn) {
     showNote(context, 'கேள்வி கேட்க mPIN மூலம் உள்நுழையவும்');

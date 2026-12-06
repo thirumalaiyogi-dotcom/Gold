@@ -8,6 +8,7 @@ import 'api.dart';
 import 'chat.dart';
 import 'login.dart';
 import 'main.dart';
+import 'usage.dart';
 import 'ui.dart';
 
 /// நகை வாங்க கடை வருகை — customer picks a day + காலை / மாலை.
@@ -29,6 +30,7 @@ class _VisitPageState extends State<VisitPage> {
   @override
   void initState() {
     super.initState();
+    Usage.screen('கடை வருகை');
     final t = nowIst();
     final d0 = DateTime(t.year, t.month, t.day);
     _days = [for (var i = 0; i < 21; i++) d0.add(Duration(days: i))];

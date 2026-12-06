@@ -2300,6 +2300,13 @@ document.addEventListener("input",calc);$("sch").onchange=calc;calc();
 const f=fmt;
 const SB_URL="https://efvcsxgzxkfcqjhgvniz.supabase.co", SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVmdmNzeGd6eGtmY3FqaGd2bml6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkwMTM3NTQsImV4cCI6MjA5NDU4OTc1NH0.b_y6Hm61BVbDJmERAF_CEGcPIEZi51xL2SgAqZJlqI4";
 const sb=supabase.createClient(SB_URL,SB_KEY);
+// 📊 App பயன்பாடு: ஒரு visit-க்கு ஒரு சின்னப் பதிவு (பெயர் / மொபைல் இல்லை; random device id மட்டும்)
+(function(){let dev="";try{dev=localStorage.getItem("usage_device")||"";if(!dev){dev=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,"0")).join("");localStorage.setItem("usage_device",dev)}}catch(e){dev=""}
+ if(!dev)return;let t0=Date.now(),sc=["முகப்பு"];const N={s:"முகப்பு",scx:"திட்டங்கள்",p:"Passbook",n:"அறிவிப்பு"};
+ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-t]");if(!b)return;const k=N[b.dataset.t]||b.dataset.t;if(k&&!sc.includes(k)&&sc.length<20)sc.push(k)},true);
+ const send=()=>{const sec=Math.round((Date.now()-t0)/1000);if(sec<2)return;
+  try{fetch(SB_URL+"/rest/v1/rpc/gold_track",{method:"POST",keepalive:true,headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({p:{device:dev,platform:"site",logged_in:!!window.PBOK,seconds:Math.min(sec,7200),screens:sc,cats:[]}})}).catch(()=>{})}catch(e){}};
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")send();else{t0=Date.now();sc=["முகப்பு"]}});})();
 // Read cache for public data: repeat opens read from the phone instead of Supabase (cuts egress)
 (function(){const TTL={gold_rate_history:60,gold_slides:5,gold_banners:5,gold_scheme_img:5,gold_links:5,gold_schemes:5};
  const raw=sb.from.bind(sb);sb.from0=raw;

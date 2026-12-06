@@ -9,6 +9,7 @@ import 'package:flutter_cashfree_pg_sdk/utils/cfexceptions.dart';
 
 import 'api.dart';
 import 'main.dart';
+import 'usage.dart';
 import 'ui.dart';
 
 /// Error texts — same as the website (PAYERR).
@@ -75,6 +76,7 @@ class _PayPageState extends State<PayPage> {
       st = _St.busy;
       msg = 'தயார் செய்கிறோம்…';
     });
+    Usage.screen('Payment');
     final d = await PayApi.call({'action': 'create', 'mobile': app.mobile, 'pin': app.pin, 'amount': a});
     if (!mounted) return;
     if (d['ok'] != true) {

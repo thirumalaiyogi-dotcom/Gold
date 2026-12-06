@@ -576,6 +576,10 @@ html[data-a5][data-style] #stabs #slo{grid-column:auto!important;color:var(--a-e
   <div class="mut">Customer-கள் App-ல் ♡ அழுத்திய நகைகள். பெயர் உள்ளவர்கள் Passbook-ல் login ஆனவர்கள் — அழைத்து “நீங்கள் பார்த்த நகை கடையில் உள்ளது” என்று சொல்லலாம்.</div>
   <select id="lkdays"><option value="7">கடந்த 7 நாள்</option><option value="30">கடந்த 30 நாள்</option><option value="365">எல்லாம்</option></select>
   <div id="lklist"></div></div>
+  <div class="card" id="usecard"><h2>📊 App பயன்பாடு</h2>
+  <div class="mut">App / website எத்தனை பேர் திறக்கிறார்கள், எவ்வளவு நேரம், எதை அதிகம் பார்க்கிறார்கள் (மொத்த எண்ணிக்கை மட்டும்; யார் என்று சேமிப்பதில்லை).</div>
+  <select id="usedays"><option value="1">இன்று</option><option value="7" selected>கடந்த 7 நாள்</option><option value="30">கடந்த 30 நாள்</option><option value="90">கடந்த 90 நாள்</option></select>
+  <div id="usebox"></div></div>
   <div class="card" id="pushcard"><h2>🔔 Notification அனுப்பு</h2>
   <div class="mut">அனுமதி கொடுத்த customer-களுக்கு phone-ல notification-ஆ போகும். லாபம் / “பணம் பெருகும்” மாதிரி வாக்குறுதி வேண்டாம். நாளுக்கு ஒன்னுக்கு மேல வேண்டாம்.</div>
   <input id="pnt" maxlength="80" placeholder="தலைப்பு (எ.கா. தீபாவளி வாழ்த்துகள் 🪔)">
@@ -677,7 +681,7 @@ async function login(){
  const {error}=await sb.auth.signInWithPassword({email:$("se").value,password:$("sp").value});
  if(error)return alert("Login தவறு");show()}
 async function out(){await sb.auth.signOut();$("adm").classList.add("hide");$("lg").classList.remove("hide")}
-async function show(){$("lg").classList.add("hide");$("adm").classList.remove("hide");load();loadPushLog();pnCount();loadPop();loadCol();loadWN();loadCat();loadChats();loadLikes();loadVisits()}
+async function show(){$("lg").classList.add("hide");$("adm").classList.remove("hide");load();loadPushLog();pnCount();loadPop();loadCol();loadWN();loadCat();loadChats();loadLikes();loadVisits();loadUsage()}
 async function PAGED(mk){let all=[],i=0;for(;;){const r=await mk().range(i,i+999);if(r.error)return r;const d=r.data||[];all=all.concat(d);if(d.length<1000||i>=500000)break;i+=1000}return {data:all,error:null}}
 async function load(){
  let {data,error}=await PAGED(()=>sb.from("gold_customers").select("*,gold_payments(amount,grams,gold_rate,paid_on,mode)").order("name").order("id"));
@@ -1145,7 +1149,7 @@ pnPrev();
   if(!el.id)el.id="fld"+i;const l=document.createElement("label");l.className="flab";l.htmlFor=el.id;l.textContent=el.placeholder.replace(/\s*\(.*?\)\s*$/,"")||el.placeholder;el.before(l)})})();
 // ===== Staff: பகுதிகளை tab-ஆ பிரிக்க =====
 (function(){const adm=document.getElementById("adm");if(!adm||document.getElementById("stabs"))return;
- const G=[["today","📊 Dashboard",["இன்றைய 22K விலை","தவணை பதிவு","வசூல் விவரம்","புதிய கோரிக்கைகள்","இந்த மாத நினைவூட்டல்"]],
+ const G=[["today","📊 Dashboard",["இன்றைய 22K விலை","தவணை பதிவு","வசூல் விவரம்","புதிய கோரிக்கைகள்","இந்த மாத நினைவூட்டல்","App பயன்பாடு"]],
   ["cust","👥 Customers",["புதிய Customer","Customers","Refer & Earn அமைப்பு","Refer பரிசுகள்"]],
   ["notify","🔔 அறிவிப்பு",["Notification அனுப்பு","App திறக்கும்போது Poster","புதிய அறிவிப்பு"]],
   ["set","⚙️ App அமைப்பு",[]]];
@@ -1316,6 +1320,27 @@ $("ctchg").addEventListener("change",async e=>{const f=e.target.files[0];if(!f||
 // புதிய வகை form
 $("ctnew").onclick=()=>{$("ctform").classList.remove("hide");$("ctnew").classList.add("hide");$("ctform").scrollIntoView({behavior:"smooth",block:"center"})};
 $("ctcancel").onclick=()=>{$("ctform").classList.add("hide");$("ctnew").classList.remove("hide")};
+// ---- 📊 App பயன்பாடு (gold_usage) ----
+async function loadUsage(){const box=$("usebox");box.innerHTML='<div class="mut">ஏற்றுகிறது…</div>';
+ const {data:d,error}=await sb.rpc("gold_usage",{p_days:+$("usedays").value});
+ if(error||!d||!d.ok){box.innerHTML='<div class="mut">'+(d&&d.err=="perm"?"இந்த விவரம் Owner / Admin / Manager / Accounts-க்கு மட்டும்.":esc(error?error.message:"ஏற்ற முடியவில்லை"))+'</div>';return}
+ const T=d.total||{},TD=d.today||{},mm=s=>s>=60?`${Math.floor(s/60)} நிமி ${s%60} வி`:`${s} வி`;
+ const tile=(v,l,c="#7a1e2c")=>`<div style="flex:1 1 44%;min-width:130px;border:1px solid #eee3c9;border-radius:14px;padding:12px;background:#fffdf7"><div style="font-size:24px;font-weight:800;color:${c}">${v}</div><div class="mut" style="margin-top:2px">${l}</div></div>`;
+ const bars=(rows,lab,val)=>{const mx=Math.max(1,...rows.map(val));return rows.map(r=>`<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><span style="width:96px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(lab(r))}</span><span style="flex:1;height:12px;background:#f3ecdc;border-radius:6px;overflow:hidden"><span style="display:block;height:100%;width:${Math.round(val(r)/mx*100)}%;background:linear-gradient(90deg,#d4b16a,#7a1e2c)"></span></span><b style="width:36px;text-align:right;font-size:13px">${val(r)}</b></div>`).join("")||'<div class="mut">இன்னும் தரவு இல்லை</div>'};
+ const P=d.platform||{},PL={android:"Android App",web:"App (website)",site:"பழைய website",ios:"iPhone",other:"மற்றவை"};
+ const hrs=Array.from({length:24},(_,h)=>({h,n:((d.hours||[]).find(x=>x.h==h)||{}).n||0}));
+ const daily=(d.daily||[]).map(x=>({k:String(x.day).slice(8,10)+"/"+String(x.day).slice(5,7),n:x.devices}));
+ const sec=(t,h)=>`<div style="margin-top:16px"><b style="font-size:15px">${t}</b>${h}</div>`;
+ box.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+  ${tile(TD.devices||0,"இன்று திறந்த phone-கள்")}${tile(TD.logged||0,"இன்று login ஆனவர்கள்","#1f7a4d")}
+  ${tile(T.devices||0,`${d.days} நாளில் மொத்தம் phone-கள்`)}${tile(mm(T.avg_sec||0),"ஒரு முறைக்கு சராசரி நேரம்","#8a6a2e")}</div>
+  ${d.days>1?sec("தினசரி phone-கள்",bars(daily,r=>r.k,r=>r.n)):""}
+  ${sec("அதிகம் பார்த்த பக்கங்கள்",bars(d.screens||[],r=>r.k,r=>r.n))}
+  ${sec("அதிகம் பார்த்த நகை வகைகள்",bars(d.cats||[],r=>r.k,r=>r.n))}
+  ${sec("எந்த நேரத்தில் அதிகம்",`<div style="display:flex;align-items:flex-end;gap:2px;height:80px;margin-top:8px">${hrs.map(x=>{const mx=Math.max(1,...hrs.map(y=>y.n));return `<span title="${x.h}:00 · ${x.n}" style="flex:1;height:${Math.max(2,Math.round(x.n/mx*100))}%;background:${x.n?"#7a1e2c":"#eee3c9"};border-radius:3px 3px 0 0"></span>`}).join("")}</div><div style="display:flex;justify-content:space-between" class="mut"><span>12AM</span><span>6AM</span><span>12PM</span><span>6PM</span><span>11PM</span></div>`)}
+  ${sec("எங்கிருந்து",bars(Object.keys(P).map(k=>({k:PL[k]||k,n:P[k]})),r=>r.k,r=>r.n))}
+  <div class="mut" style="margin-top:10px">${T.visits||0} முறை திறக்கப்பட்டது · ${T.logged||0} பேர் login செய்தனர்</div>`}
+$("usedays").addEventListener("change",loadUsage);
 // ---- ❤️ பிடித்தவை (gold_likes) ----
 async function loadLikes(){const box=$("lklist");box.innerHTML='<div class="mut">ஏற்றுகிறது…</div>';
  const since=new Date(Date.now()-(+$("lkdays").value)*864e5).toISOString();

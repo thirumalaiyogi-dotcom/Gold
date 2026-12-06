@@ -11,6 +11,7 @@ import 'gallery.dart';
 import 'likes.dart';
 import 'main.dart';
 import 'rates.dart';
+import 'usage.dart';
 import 'ui.dart';
 
 /// Stories the customer has already opened (gold ring → grey ring).
@@ -195,6 +196,7 @@ class _Fold extends CustomPainter {
 }
 
 Future<void> openStories(BuildContext context, int start, ValueChanged<int> go) {
+  Usage.screen('புதியவை');
   tapFeel();
   return Navigator.of(context).push(PageRouteBuilder(
     opaque: true,

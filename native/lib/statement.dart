@@ -7,6 +7,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import 'main.dart';
 import 'share_card.dart' show shareBytes;
+import 'usage.dart';
 import 'ui.dart';
 
 /// கணக்கு அறிக்கை — the whole passbook on one sheet, shared as a PDF.
@@ -18,6 +19,12 @@ class StatementPage extends StatefulWidget {
 }
 
 class _StatementPageState extends State<StatementPage> {
+  @override
+  void initState() {
+    super.initState();
+    Usage.screen('PDF அறிக்கை');
+  }
+
   final _key = GlobalKey();
   bool _busy = false;
   // ends of blocks (header, each table row, total, note) — pages are cut only here, never through a line of text
