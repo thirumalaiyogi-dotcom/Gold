@@ -316,7 +316,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Expanded(
                     child: Stack(fit: StackFit.expand, children: [
-                      Image.network('${p['image_url']}', fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: C.ivory2)),
+                      NetImage('${p['image_url']}'),
                       Positioned(right: 0, top: 0, child: LikeButton(type: '${p['_type']}', id: p['id'], size: 24)),
                     ]),
                   ),

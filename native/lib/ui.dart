@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
@@ -1080,6 +1081,22 @@ class NetImage extends StatefulWidget {
 
 class _NetImageState extends State<NetImage> {
   int _try = 0;
+  Timer? _again;
+  @override
+  void dispose() {
+    _again?.cancel();
+    super.dispose();
+  }
+
+  // weak mobile data: try again by itself after 2 s, 6 s, 15 s before asking the customer to tap
+  void _autoRetry() {
+    if (_again != null || _try >= 3) return;
+    _again = Timer(Duration(seconds: const [2, 6, 15][_try]), () {
+      _again = null;
+      if (mounted) setState(() => _try++);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final u = widget.url;
@@ -1104,7 +1121,15 @@ class _NetImageState extends State<NetImage> {
           AnimatedOpacity(opacity: frame == null ? 0 : 1, duration: const Duration(milliseconds: 380), curve: Curves.easeOut, child: child),
         ]);
       },
-      errorBuilder: (_, __, ___) => GestureDetector(
+      errorBuilder: (_, __, ___) {
+        if (_try < 3) {
+          _autoRetry();
+          return Stack(fit: StackFit.expand, children: [
+            Skeleton(radius: widget.radius),
+            const Center(child: SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 2.4, color: C.navy))),
+          ]);
+        }
+        return GestureDetector(
         onTap: () => setState(() => _try++),
         child: Container(
           color: C.ivory2,
@@ -1115,7 +1140,8 @@ class _NetImageState extends State<NetImage> {
             Text('மீண்டும் ஏற்ற தொடவும்', style: sans(11.5, color: C.mute)),
           ]),
         ),
-      ),
+      );
+      },
     );
   }
 }

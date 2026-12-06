@@ -147,7 +147,7 @@ class _CategoryGalleryState extends State<CategoryGallery> {
         height: 236 + top,
         child: Stack(fit: StackFit.expand, children: [
           if (cover.startsWith('http'))
-            Image.network(cover, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: C.navy))
+            NetImage(cover)
           else
             Container(color: C.navy),
           const DecoratedBox(
@@ -297,9 +297,7 @@ class _CategoryGalleryState extends State<CategoryGallery> {
               child: Stack(fit: StackFit.expand, children: [
                 Hero(
                   tag: 'catp${p['id']}',
-                  child: Image.network('${p['image_url']}', fit: BoxFit.cover,
-                      loadingBuilder: (c, w, e) => e == null ? w : Container(color: C.ivory2),
-                      errorBuilder: (_, __, ___) => Container(color: C.ivory2, child: const Icon(Icons.image_not_supported_outlined, color: C.mute))),
+                  child: NetImage('${p['image_url']}'),
                 ),
                 Positioned(left: 8, top: 12, right: 46, child: Align(alignment: Alignment.centerLeft, child: FittedBox(fit: BoxFit.scaleDown, child: designBadge(_sv(p['badge']))))),
                 Positioned(
@@ -439,7 +437,7 @@ class _DesignPageState extends State<DesignPage> {
                   onTap: () => _zoom(imgs, n),
                   child: n == 0
                       ? Hero(tag: 'catp${d['id']}', child: Image.network(imgs[n], fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: C.ivory2)))
-                      : Image.network(imgs[n], fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: C.ivory2)),
+                      : NetImage(imgs[n]),
                 ),
               ),
               if (imgs.length > 1)

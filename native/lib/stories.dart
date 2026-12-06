@@ -110,7 +110,7 @@ class _StoryRowState extends State<StoryRow> {
                         child: Container(
                           padding: const EdgeInsets.all(2),
                           decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
-                          child: ClipOval(child: Image.network('${s['image_url']}', fit: BoxFit.cover, width: 62, height: 62, errorBuilder: (_, __, ___) => Container(color: C.ivory2))),
+                          child: ClipOval(child: SizedBox(width: 62, height: 62, child: NetImage('${s['image_url']}', radius: 31))),
                         ),
                       ),
                       if (n > 1)
@@ -635,7 +635,7 @@ Future<bool> askExit(BuildContext context, ValueChanged<int> go) async {
               child: AspectRatio(
                 aspectRatio: 16 / 10,
                 child: Stack(fit: StackFit.expand, children: [
-                  Image.network('${s['image_url']}', fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: C.ivory2)),
+                  NetImage('${s['image_url']}'),
                   const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [.5, 1], colors: [Color(0x00000000), Color(0xCC2A0610)]))),
                   Positioned(left: 14, right: 14, bottom: 12, child: Text('✨ ${s['title']}  ›', style: sans(15.5, color: Colors.white, weight: FontWeight.w700))),
                 ]),
