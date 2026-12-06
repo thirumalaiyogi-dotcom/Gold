@@ -528,19 +528,27 @@ html[data-a5][data-style] #stabs #slo{grid-column:auto!important;color:var(--a-e
   <button class="btn" id="wngo">✨ App-ல சேர்</button>
   <div class="mut" style="margin-top:10px">இப்போ உள்ளவை:</div><div id="wnlist"></div></div>
   <div class="card" id="catcard"><h2>💍 நகை வகைகள்</h2>
-  <div class="mut">App home-ல swipe பண்ற கட்டங்களா வரும். கடையில எடுத்த photo போடுங்க (சதுரம் அல்லது நீள்வாக்கு). Customer தொட்டா அந்த வகையோட நகை photo-க்கள் app உள்ளேயே திறக்கும் (ஒவ்வொரு வகைக்கும் “📷 படங்கள்” அழுத்தி photo சேருங்க). Photo இல்லாத வகையில் “எங்களிடம் கேளுங்கள்” button மட்டும் வரும் (கேள்வி App-லேயே கடைக்கு வரும்).</div>
-  <input type="file" id="ctf" accept="image/*"><div id="ctimg"></div>
-  <input id="ctn" maxlength="20" placeholder="வகை பெயர்* (உதா: நெக்லஸ், ஜிமிக்கி, வளையல்)">
-  <input id="ctw" maxlength="120" placeholder="WhatsApp message (விருப்பம் — காலியா விட்டா தானா வரும்)">
-  <input id="cts" type="number" inputmode="numeric" placeholder="வரிசை எண் (1 = முதல்ல; விருப்பம்)">
-  <button class="btn" id="ctgo">💍 வகை சேர்</button>
-  <div class="mut" style="margin-top:10px">இப்போ உள்ளவை:</div><div id="ctlist"></div>
+  <div class="mut">App முகப்பில் வரும் நகை வகைகள். <b>படத்தைத் தொட்டா</b> படம் மாறும். <b>Switch</b> = App-ல் காட்ட / மறைக்க.</div>
+  <div id="ctlist" style="margin-top:10px"></div>
+  <button class="btn" id="ctnew" style="margin-top:12px">＋ புதிய வகை சேர்</button>
+  <div id="ctform" class="hide" style="margin-top:12px;border:1.5px solid #d9c08a;border-radius:14px;padding:14px;background:#fffdf7">
+   <b style="font-size:16px">புதிய வகை</b>
+   <label for="ctf" id="ctpick" style="display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;margin:10px 0;height:150px;border:2px dashed #d9c08a;border-radius:14px;background:#fbf6ea center/cover no-repeat;cursor:pointer;color:#7a1e2c;font-weight:700"><span style="font-size:30px">🖼</span><span>படம் தேர்வு செய்ய தொடவும்</span></label>
+   <input type="file" id="ctf" accept="image/*" class="hide"><div id="ctimg" class="hide"></div>
+   <input id="ctn" maxlength="20" placeholder="வகை பெயர் (உதா: நெக்லஸ்)">
+   <details style="margin:6px 0"><summary class="mut">மேலும் (விருப்பம்)</summary><input id="ctw" maxlength="120" placeholder="WhatsApp message (காலியா விட்டா தானா வரும்)"></details>
+   <input id="cts" type="hidden" value="">
+   <div style="display:flex;gap:8px"><button class="btn" id="ctgo" style="flex:1">✅ சேர்</button><button class="btn" id="ctcancel" style="flex:1;background:#fff;color:#7a1e2c;border:1.5px solid #d9c08a">ரத்து</button></div>
+  </div>
+  <input type="file" id="ctchg" accept="image/*" class="hide">
   <div id="cpbox" class="hide" style="margin-top:14px;border-top:1px solid #e6dcc4;padding-top:12px">
    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b id="cpname" style="font-size:17px"></b><a id="cpx" style="color:#777;text-decoration:underline">மூடு ✕</a></div>
-   <div class="mut">இந்த வகையை customer தொட்டா இந்த photo-க்கள் app உள்ளேயே gallery-ஆ வரும். ஒரே நேரத்துல நிறைய photo தேர்ந்தெடுக்கலாம். ஒவ்வொரு photo-வின் கீழ "மாற்று" அழுத்தி எடை, தூய்மை, code, கூடுதல் படங்கள் சேர்க்கலாம்.</div>
-   <input id="cpt" maxlength="40" placeholder="நகை பெயர் (விருப்பம் · உதா: Kerala ஜிமிக்கி)">
-   <input id="cpn" maxlength="80" placeholder="சிறு குறிப்பு (விருப்பம் · உதா: சுமார் 8 கிராம்)">
-   <input type="file" id="cpf" accept="image/*" multiple>
+   <div class="mut">இந்த வகையைத் தொட்டா customer-க்கு இந்த டிசைன்கள் வரும். ஒரே தடவையில நிறைய படம் தேர்வு செய்யலாம். எடை, code சேர்க்க படத்தின் கீழ "விவரம்" அழுத்துங்க.</div>
+   <label for="cpf" class="btn" style="display:block;text-align:center;margin:10px 0;cursor:pointer">📷 டிசைன் படங்கள் சேர்</label>
+   <input type="file" id="cpf" accept="image/*" multiple class="hide">
+   <details style="margin:4px 0"><summary class="mut">எல்லா படத்துக்கும் ஒரே பெயர் / குறிப்பு (விருப்பம்)</summary>
+   <input id="cpt" maxlength="40" placeholder="நகை பெயர் (உதா: Kerala ஜிமிக்கி)">
+   <input id="cpn" maxlength="80" placeholder="சிறு குறிப்பு (உதா: சுமார் 8 கிராம்)"></details>
    <div class="mut" id="cpst"></div>
    <div id="cplist" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px"></div>
    <div id="cpe" class="hide" style="margin-top:12px;border:1.5px solid #d9c08a;border-radius:12px;padding:12px;background:#fffdf7">
@@ -1268,11 +1276,46 @@ let CPN={},CPID=0;
 async function loadCat(){const pc=await sb.from("gold_category_photos").select("category_id");CPN={};(pc.data||[]).forEach(x=>CPN[x.category_id]=(CPN[x.category_id]||0)+1);
  const {data,error}=await sb.from("gold_categories").select("*").order("sort").order("created_at");
  if(error){$("ctlist").innerHTML='<div class="mut">'+esc(error.message)+'</div>';return}
- $("ctlist").innerHTML=(data||[]).map(r=>`<div class="row"><span style="display:flex;gap:10px;align-items:center"><img src="${esc(r.image_url)}" style="width:64px;height:64px;object-fit:cover;border-radius:10px"><span><b>${esc(r.name)}</b><br><span class="mut">${r.active?"🟢 App-ல வருது":"⏸ வரல"} · வரிசை ${r.sort}</span></span></span><span><a data-cp="${r.id}" data-cn="${esc(r.name)}" style="color:#7a1e2c;font-weight:700;text-decoration:underline">📷 படங்கள்${CPN[r.id]?" ("+CPN[r.id]+")":""}</a><br><a data-ca="${r.id}" data-on="${r.active?0:1}" style="color:${r.active?"#b00020":"#1f7a4d"};text-decoration:underline">${r.active?"நிறுத்து":"மீண்டும் போடு"}</a><br><a data-cd="${r.id}" style="color:#777;text-decoration:underline">நீக்கு</a></span></div>`).join("")||'<div class="mut">இன்னும் இல்ல</div>'}
+ CTROWS=data||[];
+ const sw=on=>`<span style="display:inline-block;width:46px;height:26px;border-radius:99px;background:${on?"#1f7a4d":"#cfc6b6"};position:relative;transition:.2s"><span style="position:absolute;top:3px;${on?"right:3px":"left:3px"};width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)"></span></span>`;
+ const chip=(attr,txt,col="#7a1e2c")=>`<button type="button" ${attr} style="border:1.5px solid #e6d6ae;background:#fff;color:${col};border-radius:99px;padding:7px 12px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer">${txt}</button>`;
+ $("ctlist").innerHTML=CTROWS.map((r,i)=>`<div style="border:1px solid #eee3c9;border-radius:16px;padding:10px;margin-bottom:10px;background:${r.active?"#fff":"#faf7f0"};${r.active?"":"opacity:.75"}">
+  <div style="display:flex;gap:12px;align-items:center">
+   <img src="${esc(r.image_url)}" data-cimg="${r.id}" title="படம் மாற்ற தொடவும்" style="width:76px;height:95px;object-fit:cover;border-radius:12px;cursor:pointer;flex:none;border:1px solid #e6d6ae">
+   <div style="flex:1;min-width:0"><b style="font-size:17px">${esc(r.name)}</b><div class="mut" style="margin-top:2px">${r.active?"🟢 App-ல் தெரியும்":"⏸ மறைத்தது"} · ${CPN[r.id]||0} டிசைன்</div></div>
+   <a data-ca="${r.id}" data-on="${r.active?0:1}" role="switch" aria-checked="${!!r.active}" style="cursor:pointer;flex:none">${sw(r.active)}</a>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
+   ${chip(`data-cp="${r.id}" data-cn="${esc(r.name)}"`,`📷 டிசைன்கள் (${CPN[r.id]||0})`)}
+   ${chip(`data-cimg="${r.id}"`,"🖼 படம் மாற்று")}
+   ${chip(`data-crn="${r.id}"`,"✏️ பெயர்")}
+   ${i>0?chip(`data-cmv="${i}" data-dir="-1"`,"↑ மேலே","#555"):""}
+   ${i<CTROWS.length-1?chip(`data-cmv="${i}" data-dir="1"`,"↓ கீழே","#555"):""}
+   ${chip(`data-cd="${r.id}"`,"🗑 நீக்கு","#b00020")}
+  </div></div>`).join("")||'<div class="mut">இன்னும் வகை இல்லை. கீழே "＋ புதிய வகை சேர்" அழுத்துங்க.</div>'}
+let CTROWS=[],CTCHG=0;
 $("ctlist").addEventListener("click",async e=>{const p=e.target.closest("[data-cp]");if(p){openCP(+p.dataset.cp,p.dataset.cn);return}
+ const im=e.target.closest("[data-cimg]");if(im){CTCHG=+im.dataset.cimg;$("ctchg").value="";$("ctchg").click();return}
+ const rn=e.target.closest("[data-crn]");if(rn){const r=CTROWS.find(x=>x.id==rn.dataset.crn);const n=(prompt("புதிய பெயர்:",r?r.name:"")||"").trim().slice(0,20);if(!n)return;
+  const {error}=await sb.from("gold_categories").update({name:n}).eq("id",+rn.dataset.crn);if(error)return alert(error.message);loadCat();return}
+ const mv=e.target.closest("[data-cmv]");if(mv){const i=+mv.dataset.cmv,j=i+(+mv.dataset.dir);if(j<0||j>=CTROWS.length)return;
+  const L=CTROWS.slice();[L[i],L[j]]=[L[j],L[i]];
+  const ch=L.map((r,k)=>({id:r.id,sort:(k+1)*10})).filter((x,k)=>L[k].sort!==x.sort);
+  for(const x of ch){const {error}=await sb.from("gold_categories").update({sort:x.sort}).eq("id",x.id);if(error)return alert(error.message)}
+  loadCat();return}
  const a=e.target.closest("[data-ca],[data-cd]");if(!a)return;
- if(a.dataset.cd){if(!await ASK("இந்த வகையை நீக்கவா?"))return;await sb.from("gold_categories").delete().eq("id",+a.dataset.cd)}
+ if(a.dataset.cd){const r=CTROWS.find(x=>x.id==a.dataset.cd),n=CPN[a.dataset.cd]||0;if(!await ASK(`"${r?r.name:""}" வகையை நீக்கவா?${n?`\nஇதில் உள்ள ${n} டிசைன் படங்களும் App-ல் வராது.`:""}\n(மறைக்க மட்டும் வேண்டுமென்றால் Switch-ஐ அணைக்கவும்)`))return;await sb.from("gold_categories").delete().eq("id",+a.dataset.cd)}
  else await sb.from("gold_categories").update({active:a.dataset.on=="1"}).eq("id",+a.dataset.ca);loadCat()});
+// படத்தைத் தொட்டு மாற்று
+$("ctchg").addEventListener("change",async e=>{const f=e.target.files[0];if(!f||!CTCHG)return;
+ try{const blob=await shrink(f),path=`cats/${CTCHG}-${Date.now()}.jpg`;
+  const u=await sb.storage.from("slides").upload(path,blob,{upsert:true,contentType:"image/jpeg",cacheControl:"31536000"});if(u.error)throw u.error;
+  const url=sb.storage.from("slides").getPublicUrl(path).data.publicUrl;
+  const {error}=await sb.from("gold_categories").update({image_url:url}).eq("id",CTCHG);if(error)throw error;loadCat();alert("படம் மாறியது ✅")}
+ catch(x){alert(x.message||x)}});
+// புதிய வகை form
+$("ctnew").onclick=()=>{$("ctform").classList.remove("hide");$("ctnew").classList.add("hide");$("ctform").scrollIntoView({behavior:"smooth",block:"center"})};
+$("ctcancel").onclick=()=>{$("ctform").classList.add("hide");$("ctnew").classList.remove("hide")};
 // ---- ❤️ பிடித்தவை (gold_likes) ----
 async function loadLikes(){const box=$("lklist");box.innerHTML='<div class="mut">ஏற்றுகிறது…</div>';
  const since=new Date(Date.now()-(+$("lkdays").value)*864e5).toISOString();
@@ -1359,10 +1402,12 @@ $("cpf").addEventListener("change",async e=>{const fs=[...e.target.files];if(!fs
    const r=await sb.from("gold_category_photos").insert({category_id:CPID,image_url:url,title:$("cpt").value.trim()||null,note:$("cpn").value.trim()||null,sort:Date.now()%1e9|0,active:true});if(r.error)throw r.error;ok++}
   catch(x){alert((x.message||x)+"")}}
  $("cpst").textContent=`✅ ${ok} photo சேர்ந்தாச்சு`;e.target.value="";$("cpt").value="";$("cpn").value="";loadCP();loadCat()});
-$("ctgo").onclick=async()=>{if(!CTIMG)return alert("முதல்ல photo போடுங்க");const n=$("ctn").value.trim();if(!n)return alert("வகை பெயர் போடுங்க");
- const b=$("ctgo");b.disabled=true;
- const {error}=await sb.from("gold_categories").insert({name:n,image_url:CTIMG,wa_text:$("ctw").value.trim()||null,sort:+$("cts").value||0,active:true});
- b.disabled=false;if(error)return alert(error.message);alert("வகை சேர்ந்தாச்சு ✅");CTIMG="";$("ctf").value="";$("ctimg").innerHTML="";$("ctn").value="";$("ctw").value="";$("cts").value="";loadCat()};
+$("ctgo").onclick=async()=>{if(!CTIMG)return alert("முதல்ல படம் தேர்வு செய்யுங்க");const n=$("ctn").value.trim();if(!n)return alert("வகை பெயர் போடுங்க");
+ const b=$("ctgo");b.disabled=true;const last=CTROWS.reduce((m,r)=>Math.max(m,+r.sort||0),0);
+ const {error}=await sb.from("gold_categories").insert({name:n,image_url:CTIMG,wa_text:$("ctw").value.trim()||null,sort:last+10,active:true});
+ b.disabled=false;if(error)return alert(error.message);alert("வகை சேர்ந்தாச்சு ✅");CTIMG="";$("ctf").value="";$("ctimg").innerHTML="";$("ctpick").style.backgroundImage="";$("ctpick").querySelectorAll("span").forEach(x=>x.style.visibility="");$("ctn").value="";$("ctw").value="";$("ctcancel").click();loadCat()};
+// படம் தேர்வு செய்ததும் பெரிய கட்டத்துக்குள்ளேயே காட்டு
+new MutationObserver(()=>{const im=$("ctimg").querySelector("img");if(im&&im.src){$("ctpick").style.backgroundImage=`url("${im.src}")`;$("ctpick").querySelectorAll("span").forEach(x=>x.style.visibility="hidden")}}).observe($("ctimg"),{childList:true,subtree:true});
 
 </script>
 <script>
