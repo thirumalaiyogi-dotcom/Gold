@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:path_provider/path_provider.dart';
@@ -15,6 +16,18 @@ import 'ui.dart';
 /// Writes [bytes] to a real file in the app's cache folder and opens the share sheet with it.
 /// (Sharing in-memory data was not reliable on some phones: the picture/PDF never reached WhatsApp.)
 Future<void> shareBytes(Uint8List bytes, String name, String mime, {String text = ''}) async {
+  if (kIsWeb) {
+    // website: the browser's own share sheet (Android Chrome can send the picture to WhatsApp);
+    // where that is not possible, the picture is downloaded instead.
+    final safe = name.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
+    final x = XFile.fromData(bytes, mimeType: mime, name: safe);
+    try {
+      final r = await SharePlus.instance.share(ShareParams(files: [x], fileNameOverrides: [safe]));
+      if (r.status != ShareResultStatus.unavailable) return;
+    } catch (_) {}
+    await x.saveTo(safe);
+    return;
+  }
   final dir = await getTemporaryDirectory();
   final safe = name.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
   final f = File('${dir.path}/share_${DateTime.now().millisecondsSinceEpoch}_$safe');
