@@ -494,12 +494,14 @@ class _CategoryStripState extends State<CategoryStrip> {
                                 ),
                               ),
                             ),
-                            // ivory name plate
+                            // ivory name plate (only on the centre card; side cards show just the photo)
                             Positioned(
                               left: 16,
                               right: 16,
                               bottom: 16,
-                              child: Container(
+                              child: Opacity(
+                                opacity: (1 - d * 1.6).clamp(0.0, 1.0),
+                                child: Container(
                                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
                                 decoration: BoxDecoration(
                                   color: const Color(0xF2FFFBF3),
@@ -520,6 +522,7 @@ class _CategoryStripState extends State<CategoryStrip> {
                                     ]),
                                   ],
                                 ]),
+                              ),
                               ),
                             ),
                           ]),

@@ -461,7 +461,8 @@ class ChatFab extends StatelessWidget {
               tooltip: 'எங்களிடம் கேளுங்கள்',
               backgroundColor: C.navy,
               foregroundColor: Colors.white,
-              elevation: 4,
+              elevation: 6,
+              mini: false,
               shape: const CircleBorder(side: BorderSide(color: C.gold, width: 1.5)),
               onPressed: () {
                 tapFeel();
