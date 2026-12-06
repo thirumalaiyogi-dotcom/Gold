@@ -403,7 +403,7 @@ class HomeTab extends StatelessWidget {
           ],
           if (app.loggedIn && Demo.payments.isNotEmpty) ...[
             const SizedBox(height: 28),
-            SectionTitle('சமீபத்திய தவணைகள்', action: 'அனைத்தும் ›', onAction: () => go(2)),
+            SectionTitle(Demo.silver ? 'சமீபத்திய சேமிப்புகள்' : 'சமீபத்திய தவணைகள்', action: 'அனைத்தும் ›', onAction: () => go(2)),
             LuxCard(padding: const EdgeInsets.symmetric(horizontal: 16), child: Builder(builder: (_) {
               final ps = Demo.payments.take(3).toList();
               return Column(children: [for (var i = 0; i < ps.length; i++) PaymentRow(ps[i], last: i == ps.length - 1)]);

@@ -2524,7 +2524,8 @@ async function viewPB(){
  const ps=data.payments||[],t=ps.reduce((s,x)=>s+x.amount,0),g=ps.reduce((s,x)=>s+(+x.grams||0),0),gr=GR(data.scheme),fx=FX(data.scheme);
  const fl=isSilver(data.scheme),cym=new Date(Date.now()+19800000).toISOString().slice(0,7),mset=new Set(ps.map(x=>String(x.on).slice(0,7)));window.PAYMIN=fl?100:1000;
  const paid=fl?mset.size:ps.length,left=Math.max(0,mo-paid),pct=Math.min(100,Math.round(paid/mo*100));
- const rows=ps.map((x,i)=>({x,n:i+1})).reverse();
+ // சில்வர்: மாதத்துக்குப் பல முறை → எண் = மாதம் (வரவு 1, 2 … தனியா)
+ const MO=[],MC={};const rows=ps.map((x,i)=>{const m=String(x.on).slice(0,7);if(!MO.includes(m))MO.push(m);MC[m]=(MC[m]||0)+1;return {x,n:i+1,mn:MO.indexOf(m)+1,en:MC[m],m}}).map(r=>({...r,lab:fl?r.mn:r.n,sub:fl&&MC[r.m]>1?` · வரவு ${r.en}`:""})).reverse();window.PBROWS=rows;
  // அடுத்த தவணை: மாதம் 1–7 தேதி
  let nx="";if(left||fl&&mset.has(cym)){const now=new Date(),lp=ps.length?new Date(String(ps[ps.length-1].on).slice(0,10)+"T00:00:00"):null,paidThis=lp&&lp.getFullYear()==now.getFullYear()&&lp.getMonth()==now.getMonth();
   const due=new Date(now.getFullYear(),now.getMonth()+(paidThis?1:0),7),dueS=ps.length?due.toLocaleDateString("ta-IN",{day:"numeric",month:"short",year:"numeric"})+"க்குள்":"இப்போதே கட்டலாம்";
@@ -2554,7 +2555,7 @@ async function viewPB(){
   <button type="button" class="t2" ${ps.length?`data-rc="${ps.length}"`:"disabled"}><i>${PBI.r}</i><b>ரசீது</b><small>கடைசி தவணை</small></button>
   <button type="button" class="t3" onclick="sharePB()"><i>${PBI.sh}</i><b>பகிர்</b><small>WhatsApp</small></button>
   <button type="button" class="t4" onclick="document.getElementById('pbtx').scrollIntoView({behavior:'smooth',block:'start'})"><i>${PBI.list}</i><b>முழு விவரம்</b><small>தவணை வரலாறு</small></button></div></div>
- <div class="pbcard pbtx" id="pbtx"><h3><span class="pbgi">${PBI.coins}</span>தவணை விவரம்${rows.length>3?`<a class="pball noprint" onclick="this.closest('.pbtx').classList.toggle('all');this.textContent=this.closest('.pbtx').classList.contains('all')?'குறைவாக ‹':'அனைத்தையும் பார்க்க ›'">அனைத்தையும் பார்க்க ›</a>`:""}</h3>${rows.map(({x,n},i)=>`<div class="pbrow${i>2?" more":""}"><span class="pbn">${n}</span><div class="pbd"><b>₹${f(x.amount)}${x.grams?` <em>${(+x.grams).toFixed(3)} கி</em>`:""}</b><small>${PBI.cal2}${pbDate(x.on)}</small></div><div class="pbr"><span class="pbok">${PBI.ok}செலுத்தப்பட்டது</span><button type="button" class="pbrc noprint" data-rc="${n}" aria-label="தவணை ${n} ரசீது">${PBI.r}ரசீது</button></div></div>`).join("")||'<div class="pbempty">இன்னும் தவணை எதுவும் இல்லை.<br>முதல் தவணை கட்டியதும் இங்கே தெரியும்.</div>'}</div>
+ <div class="pbcard pbtx" id="pbtx"><h3><span class="pbgi">${PBI.coins}</span>${fl?"சேமிப்பு விவரம்":"தவணை விவரம்"}${rows.length>3?`<a class="pball noprint" onclick="this.closest('.pbtx').classList.toggle('all');this.textContent=this.closest('.pbtx').classList.contains('all')?'குறைவாக ‹':'அனைத்தையும் பார்க்க ›'">அனைத்தையும் பார்க்க ›</a>`:""}</h3>${rows.map(({x,n,lab,sub},i)=>`<div class="pbrow${i>2?" more":""}"><span class="pbn">${lab}</span><div class="pbd"><b>₹${f(x.amount)}${x.grams?` <em>${(+x.grams).toFixed(3)} கி</em>`:""}</b><small>${PBI.cal2}${pbDate(x.on)}${fl?` · மாதம் ${lab}${sub}`:""}</small></div><div class="pbr"><span class="pbok">${PBI.ok}செலுத்தப்பட்டது</span><button type="button" class="pbrc noprint" data-rc="${n}" aria-label="தவணை ${n} ரசீது">${PBI.r}ரசீது</button></div></div>`).join("")||'<div class="pbempty">இன்னும் தவணை எதுவும் இல்லை.<br>முதல் தவணை கட்டியதும் இங்கே தெரியும்.</div>'}</div>
  ${refCard(data)}
  <div id="pbme" class="noprint" aria-live="polite"></div>
  <div id="pushpb" class="noprint"></div>
@@ -2601,7 +2602,7 @@ function pbTabs(){const x=document.querySelector("#pb .pbx");if(!x||x.querySelec
 document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-t]");if(b&&b.dataset.t!="p"){window.PBTAB="sv";pbTab("sv")}},true);
 // ஒரு தவணையின் ரசீது (உண்மையான payment data மட்டும்)
 function pbReceipt(n){const d=window.PBD;if(!d)return;const x=(d.payments||[])[n-1];if(!x)return;
- const t=`${SHOP}\nதவணை ரசீது\n\nபெயர்: ${d.name}\nதிட்டம்: ${SN[d.scheme]}\nதவணை எண்: ${n}/${MON(d.scheme)}\nதேதி: ${x.on}\nதொகை: ₹${f(x.amount)}`+(x.grams?`\nதங்கம்: ${(+x.grams).toFixed(3)} கிராம்`:"")+`\nநிலை: செலுத்தப்பட்டது`;
+ const t=`${SHOP}\nதவணை ரசீது\n\nபெயர்: ${d.name}\nதிட்டம்: ${SN[d.scheme]}\n${(()=>{const r=(window.PBROWS||[]).find(y=>y.n===n);return isSilver(d.scheme)&&r?`மாதம்: ${r.mn}/${MON(d.scheme)}${r.sub?` · வரவு ${r.en}`:""}`:`தவணை எண்: ${n}/${MON(d.scheme)}`})()}\nதேதி: ${x.on}\nதொகை: ₹${f(x.amount)}`+(x.grams?`\nதங்கம்: ${(+x.grams).toFixed(3)} கிராம்`:"")+`\nநிலை: செலுத்தப்பட்டது`;
  if(navigator.share)navigator.share({title:"தவணை ரசீது",text:t}).catch(()=>{});else open("https://api.whatsapp.com/send?text="+encodeURIComponent(waT(t)),"_blank")}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-rc]");if(b)pbReceipt(+b.dataset.rc);const c=e.target.closest("[data-copy]");if(c){const v=c.dataset.copy,ok=()=>{c.classList.add("done");c.lastChild.textContent="Copied";setTimeout(()=>{c.classList.remove("done");c.lastChild.textContent="Copy"},1600)};
  if(navigator.clipboard)navigator.clipboard.writeText(v).then(ok,()=>prompt("Code:",v));else prompt("Code:",v)}});

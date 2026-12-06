@@ -18,10 +18,11 @@ String _inr(double v) => rupees(v.round());
 
 /// One instalment: "தவணை 7 · நவம்பர் 2026 … ₹10,000" / "09 நவ. 2026 · ₹13,255/கி · 0.754 கி".
 class PaymentRow extends StatelessWidget {
-  const PaymentRow(this.p, {super.key, this.last = false, this.receipt = false});
+  const PaymentRow(this.p, {super.key, this.last = false, this.receipt = false, this.entry = false});
   final List<Object> p;
   final bool last;
   final bool receipt;
+  final bool entry; // silver: a payment inside a month block
   @override
   Widget build(BuildContext context) {
     final n = p[0] as String, date = p[1] as String, amt = p[2] as int, g = p[3] as double;
@@ -33,11 +34,11 @@ class PaymentRow extends StatelessWidget {
       decoration: BoxDecoration(border: last ? null : const Border(bottom: BorderSide(color: Color(0xFFF0EADB)))),
       child: Row(children: [
         Container(
-          width: 38,
-          height: 38,
+          width: entry ? 30 : 38,
+          height: entry ? 30 : 38,
           alignment: Alignment.center,
           decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFFFFF7E0), border: Border.all(color: C.goldLine)),
-          child: Text(n, style: serif(16, color: C.goldText)),
+          child: Text(entry && p.length > 7 ? '${p[7]}' : n, style: serif(entry ? 13.5 : 16, color: C.goldText)),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -47,7 +48,12 @@ class PaymentRow extends StatelessWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(Demo.silver || mon.isEmpty ? (mon.isEmpty ? 'தவணை $n' : mon) : 'தவணை $n · $mon',
+                  child: Text(
+                      entry
+                          ? 'வரவு ${p[7]}'
+                          : Demo.silver
+                          ? (p.length > 8 && (p[8] as int) > 1 ? '$mon · வரவு ${p[7]}' : mon)
+                          : (mon.isEmpty ? 'தவணை $n' : 'தவணை $n · $mon'),
                       maxLines: 1, style: sans(14.5, weight: FontWeight.w700)),
                 ),
               ),
@@ -64,6 +70,40 @@ class PaymentRow extends StatelessWidget {
     if (!receipt) return row;
     // the whole row opens the receipt (design audit: no button on every line)
     return InkWell(onTap: () => showReceipt(context, p), child: row);
+  }
+}
+
+/// Silver scheme: month heading with how many payments and the month's total.
+class _MonthHead extends StatelessWidget {
+  const _MonthHead(this.items, {this.first = false});
+  final List<List<Object>> items;
+  final bool first;
+  @override
+  Widget build(BuildContext context) {
+    final p = items.first;
+    final name = p.length > 5 ? p[5] as String : '';
+    final tot = items.fold<int>(0, (s, x) => s + (x[2] as int));
+    return Container(
+      padding: const EdgeInsets.only(top: 14, bottom: 4),
+      decoration: BoxDecoration(border: first ? null : const Border(top: BorderSide(color: Color(0xFFE9DFC8)))),
+      child: Row(children: [
+        Container(
+          width: 38,
+          height: 38,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: C.navy, border: Border.all(color: C.goldLine)),
+          child: Text(p[0] as String, style: serif(16, color: Colors.white)),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('$name · மாதம் ${p[0]}/${Demo.months}', maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(14.5, weight: FontWeight.w700)),
+            Text('${items.length} முறை சேமிப்பு', style: sans(12.5, color: C.mute)),
+          ]),
+        ),
+        Text(rupees(tot), style: serif(18, color: C.navy, weight: FontWeight.w700)),
+      ]),
+    );
   }
 }
 
@@ -413,7 +453,7 @@ class _PassbookTabState extends State<PassbookTab> {
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(color: const Color(0xFFF1E8D2), borderRadius: BorderRadius.circular(14)),
         child: Row(children: [
-          for (final (i, t) in [(0, 'தவணைகள் (${Demo.payments.length})'), (1, 'Referral பரிசு')])
+          for (final (i, t) in [(0, Demo.silver ? 'மாதங்கள் (${Demo.paidCount})' : 'தவணைகள் (${Demo.payments.length})'), (1, 'Referral பரிசு')])
             Expanded(
               child: Semantics(
                 selected: _tab == i,
@@ -443,7 +483,25 @@ class _PassbookTabState extends State<PassbookTab> {
               ? Padding(padding: const EdgeInsets.all(18), child: Text('இன்னும் தவணை எதுவும் இல்லை. முதல் தவணை கட்டியதும் இங்கே தெரியும்.', style: sans(13.5, color: C.mute, height: 1.6)))
               : Builder(builder: (_) {
                   final ps = Demo.payments;
-                  return Column(children: [for (var i = 0; i < ps.length; i++) PaymentRow(ps[i], last: i == ps.length - 1, receipt: true)]);
+                  if (!Demo.silver) {
+                    return Column(children: [for (var i = 0; i < ps.length; i++) PaymentRow(ps[i], last: i == ps.length - 1, receipt: true)]);
+                  }
+                  // silver: one block per month — "நவம்பர் 2026 · 2 முறை · ₹1,200", then each payment
+                  final groups = <String, List<List<Object>>>{};
+                  for (final x in ps) {
+                    (groups[x[0] as String] ??= []).add(x);
+                  }
+                  final keys = groups.keys.toList();
+                  return Column(children: [
+                    for (var g = 0; g < keys.length; g++) ...[
+                      _MonthHead(groups[keys[g]]!, first: g == 0),
+                      for (var i = 0; i < groups[keys[g]]!.length; i++)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 22),
+                          child: PaymentRow(groups[keys[g]]![i], last: g == keys.length - 1 && i == groups[keys[g]]!.length - 1, receipt: true, entry: true),
+                        ),
+                    ],
+                  ]);
                 }),
         ),
         // 5. full statement
@@ -526,14 +584,18 @@ void showReceipt(BuildContext context, List<Object> p) {
     ['பெயர்', Demo.name],
     if (Demo.member.isNotEmpty) ['கணக்கு எண்', Demo.member],
     ['திட்டம்', Demo.scheme],
-    ['தவணை எண்', Demo.silver ? n : '$n / ${Demo.months}'],
+    if (Demo.silver) ...[
+      ['மாதம்', '${p.length > 5 ? p[5] : ''} ($n / ${Demo.months})'],
+      if (p.length > 7) ['இந்த மாத வரவு', '${p[7]}'],
+    ] else
+      ['தவணை எண்', '$n / ${Demo.months}'],
     if (mon.isNotEmpty && !Demo.silver) ['தவணை மாதம்', mon],
     ['செலுத்திய தேதி', date],
     ['தொகை', rupees(amt)],
     if (g > 0 && rate > 0) ['அன்றைய விலை', '${_inr(rate)} / கிராம்'],
     if (g > 0) ['சேர்ந்த தங்கம்', '${g.toStringAsFixed(3)} கிராம்'],
   ];
-  final text = 'சுப்புலட்சுமி தங்க மாளிகை · தவணை ரசீது\n${Demo.name} · ${Demo.scheme}\nதவணை $n · $date\nதொகை ${rupees(amt)}${g > 0 ? '\nதங்கம் ${g.toStringAsFixed(3)} கி' : ''}';
+  final text = 'சுப்புலட்சுமி தங்க மாளிகை · தவணை ரசீது\n${Demo.name} · ${Demo.scheme}\n${Demo.silver ? 'மாதம் $n/${Demo.months}${p.length > 7 ? ' · வரவு ${p[7]}' : ''}' : 'தவணை $n'} · $date\nதொகை ${rupees(amt)}${g > 0 ? '\nதங்கம் ${g.toStringAsFixed(3)} கி' : ''}';
   showModalBottomSheet(
     context: context,
     backgroundColor: C.ivory,

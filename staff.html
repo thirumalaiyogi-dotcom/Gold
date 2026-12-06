@@ -682,11 +682,16 @@ async function load(){
 function remind(data){
  const ym=new Date(Date.now()+330*60000).toISOString().slice(0,7);
  data=data.filter(c=>(c.status||"active")=="active");
- const p=data.filter(c=>c.gold_payments.length<MON(c.scheme)&&!c.gold_payments.some(x=>String(x.paid_on).startsWith(ym)));
+ // சில்வர்: மாதத்துக்குப் பல முறை கட்டலாம் → தவணை எண் = மாதங்களின் எண்ணிக்கை (வரவுகள் அல்ல)
+ const done=c=>SILV(c.scheme)?new Set(c.gold_payments.map(x=>String(x.paid_on).slice(0,7))).size:c.gold_payments.length;
+ const p=data.filter(c=>done(c)<MON(c.scheme)&&!c.gold_payments.some(x=>String(x.paid_on).startsWith(ym)));
+ const MN=["ஜனவரி","பிப்ரவரி","மார்ச்","ஏப்ரல்","மே","ஜூன்","ஜூலை","ஆகஸ்ட்","செப்டம்பர்","அக்டோபர்","நவம்பர்","டிசம்பர்"][d.getMonth()];
  $("rm").innerHTML=p.length?`<div class="mut">இந்த மாதம் தவணை பாக்கி: ${p.length}</div>`+p.map(c=>{
-  const n=c.gold_payments.length+1;
-  const m=`வணக்கம் ${c.name},\nசுப்புலட்சுமி தங்க மாளிகை 🙏\nஉங்கள் ${SN[c.scheme]} தங்கநகை சேமிப்புத் திட்டத்தின் ${n} ஆவது தவணையை இந்த மாதம் 1 முதல் 7 ஆம் தேதிக்குள் செலுத்தவும்.`+(FX(c.scheme)&&c.monthly_amount?`\nதவணைத் தொகை: ₹${f(c.monthly_amount)}`:"")+"\nநன்றி ✨";
-  return `<div class="row"><span>${esc(c.name)}<br><span class="mut">${n}/${MON(c.scheme)} · ${esc(SN[c.scheme])}</span></span><a target="_blank" style="color:#1f7a4d;font-weight:700;text-decoration:none" href="https://api.whatsapp.com/send?phone=91${c.mobile.slice(-10)}&text=${encodeURIComponent(waT(m))}">💬 அனுப்பு</a></div>`}).join(""):'<div class="mut">எல்லாரும் இந்த மாதம் செலுத்திட்டாங்க ✅</div>'}
+  const n=done(c)+1,sv=SILV(c.scheme);
+  const m=sv
+   ?`வணக்கம் ${c.name},\nசுப்புலட்சுமி தங்க மாளிகை 🙏\nஉங்கள் ${SN[c.scheme]} வெள்ளி சேமிப்புத் திட்டத்தின் ${MN} மாத சேமிப்பை (${n}/${MON(c.scheme)}) இந்த மாதம் 1 முதல் 7 ஆம் தேதிக்குள் செலுத்தவும்.\n₹100 முதல், இந்த மாதத்தில் எத்தனை முறை வேண்டுமானாலும் சேர்க்கலாம்.\nநன்றி ✨`
+   :`வணக்கம் ${c.name},\nசுப்புலட்சுமி தங்க மாளிகை 🙏\nஉங்கள் ${SN[c.scheme]} தங்கநகை சேமிப்புத் திட்டத்தின் ${n} ஆவது தவணையை இந்த மாதம் 1 முதல் 7 ஆம் தேதிக்குள் செலுத்தவும்.`+(FX(c.scheme)&&c.monthly_amount?`\nதவணைத் தொகை: ₹${f(c.monthly_amount)}`:"")+"\nநன்றி ✨";
+  return `<div class="row"><span>${esc(c.name)}<br><span class="mut">${sv?"மாதம் ":""}${n}/${MON(c.scheme)} · ${esc(SN[c.scheme])}</span></span><a target="_blank" style="color:#1f7a4d;font-weight:700;text-decoration:none" href="https://api.whatsapp.com/send?phone=91${c.mobile.slice(-10)}&text=${encodeURIComponent(waT(m))}">💬 அனுப்பு</a></div>`}).join(""):'<div class="mut">எல்லாரும் இந்த மாதம் செலுத்திட்டாங்க ✅</div>'}
 async function addCust(){
  const code=gen6();const r={name:$("nn").value.trim(),mobile:$("nm").value.trim(),pin:genPin(),act_code:null,pin_set:false,scheme:$("ns").value,monthly_amount:+$("na").value||null,email:$("ne").value.trim().toLowerCase()||null,dob:$("ndob").value||null,anniv:$("nanv").value||null};
  if(r.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email))return alert("Email சரியா இல்ல");
@@ -736,7 +741,7 @@ async function addPay(){
  const {data:ps}=await sb.from("gold_payments").select("amount,grams,paid_on").eq("customer_id",c);
  const tot=ps.reduce((x,y)=>x+y.amount,0),g=ps.reduce((x,y)=>x+(+y.grams||0),0),k=GR(cu.scheme);
  let act="";if(cu.pin_set===false){const ac=gen6();const u=await sb.from("gold_customers").update({act_code:ac}).eq("id",c);if(!u.error)act=`\n\n🔑 உங்க Passbook Activation code: ${ac}\nApp: ${APPURL}\nApp-ல மொபைல் எண் போட்டு → "mPIN உருவாக்க" அழுத்தி, மொபைல் எண் + இந்த code போட்டு உங்க சொந்த 6 இலக்க PIN வைங்க.\nஇந்த code-ஐ யாருக்கும் சொல்லாதீங்க.`}
- const msg=`வணக்கம் ${cu.name},\nசுப்புலட்சுமி தங்க மாளிகை\nதவணை ரசீது ✅\nதொகை: ₹${f(a)} (${MDN[PMODE]})`+(k?`\nவிலை: ₹${f(r)}/கிராம்\nதங்கம்: ${(a/r).toFixed(3)} கிராம்`:"")+`\nதவணை: ${SILV(cu.scheme)?new Set(ps.map(x=>String(x.paid_on).slice(0,7))).size:ps.length}/${MON(cu.scheme)}\nமொத்த சேமிப்பு: ₹${f(tot)}`+(k?`\nமொத்த தங்கம்: ${g.toFixed(3)} கிராம்`:"")+act+"\nநன்றி 🙏";
+ const msg=`வணக்கம் ${cu.name},\nசுப்புலட்சுமி தங்க மாளிகை\nதவணை ரசீது ✅\nதொகை: ₹${f(a)} (${MDN[PMODE]})`+(k?`\nவிலை: ₹${f(r)}/கிராம்\nதங்கம்: ${(a/r).toFixed(3)} கிராம்`:"")+(SILV(cu.scheme)?(()=>{const pm=ps.map(x=>String(x.paid_on).slice(0,7)),cur=pm.slice().sort().pop();return `\nமாதம்: ${new Set(pm).size}/${MON(cu.scheme)} · இந்த மாத வரவு: ${pm.filter(x=>x===cur).length}`})():`\nதவணை: ${ps.length}/${MON(cu.scheme)}`)+`\nமொத்த சேமிப்பு: ₹${f(tot)}`+(k?`\nமொத்த தங்கம்: ${g.toFixed(3)} கிராம்`:"")+act+"\nநன்றி 🙏";
  $("rc").innerHTML=`<a class="btn" style="background:#1f7a4d" target="_blank" href="https://api.whatsapp.com/send?phone=91${cu.mobile.slice(-10)}&text=${encodeURIComponent(waT(msg))}">💬 ${esc(cu.name)}-க்கு WhatsApp ரசீது</a>${act?`<div class="mut" style="margin-top:6px">🔑 Activation code இந்த ரசீதுல சேர்ந்திருக்கு. கட்டாயம் அனுப்புங்க.</div>`:""}`;
  $("pa").value="";$("pref").value="";setMode(null);load();loadCol()}
 sb.auth.getSession().then(({data})=>{if(data.session)show()});

@@ -126,7 +126,7 @@ class _StatementPageState extends State<StatementPage> {
         ], head: true),
         for (final p in ps)
           tr([
-            cell(p[0] as String, flex: 1),
+            cell(Demo.silver && p.length > 8 && (p[8] as int) > 1 ? '${p[0]}.${p[7]}' : p[0] as String, flex: 1),
             cell(p[1] as String, flex: 3),
             cell(rupees(p[2] as int), flex: 3, a: TextAlign.right),
             if (grams) cell((p.length > 4 && (p[4] as double) > 0) ? rupees((p[4] as double).round()) : '—', flex: 3, a: TextAlign.right),

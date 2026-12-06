@@ -51,16 +51,28 @@ class Demo {
   static List<List<Object>> get payments {
     final p = _ps;
     final s = startDate;
+    // silver: many payments a month → number by month (1…11) and count each payment inside the month (வரவு 1, 2 …)
+    final mNo = <int>[], eNo = <int>[], mCnt = <String, int>{}, order = <String>[];
+    for (final x in p) {
+      final m = (x['on'] ?? '').toString().padRight(7).substring(0, 7);
+      if (!order.contains(m)) order.add(m);
+      mCnt[m] = (mCnt[m] ?? 0) + 1;
+      mNo.add(order.indexOf(m) + 1);
+      eNo.add(mCnt[m]!);
+    }
+    String mk(int i) => (p[i]['on'] ?? '').toString().padRight(7).substring(0, 7);
     return [
       for (var i = p.length - 1; i >= 0; i--)
         [
-          '${i + 1}',
+          silver ? '${mNo[i]}' : '${i + 1}',
           taDate((p[i]['on'] ?? '').toString()),
           (num.tryParse('${p[i]['amount']}') ?? 0).round(),
           (num.tryParse('${p[i]['grams'] ?? 0}') ?? 0).toDouble(),
           (num.tryParse('${p[i]['rate'] ?? 0}') ?? 0).toDouble(),
           _payMonth(p[i], i, s),
           _payMonth(p[i], i, s, short: true),
+          eNo[i], // [7] silver: payment number inside its month
+          mCnt[mk(i)] ?? 1, // [8] silver: payments in that month
         ]
     ];
   }
