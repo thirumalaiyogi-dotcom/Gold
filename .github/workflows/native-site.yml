@@ -68,5 +68,18 @@ jobs:
           git add -A && git commit -q -m "native website ${{ steps.build.outcome }} from $GITHUB_SHA"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" native-site
       - name: Redeploy the website so it picks up the new build
+        # Cloudflare builds on every push to main, but that build starts before this one finishes.
+        # A tiny stamp commit (outside native/, so this workflow does not run again) makes Cloudflare rebuild with the new /web/.
         if: steps.build.outcome == 'success'
-        run: echo "Cloudflare redeploys on the next push to main; to refresh now, push any change to main."
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3; do
+            git fetch -q origin main && git checkout -q -B main origin/main
+            echo "web build from $GITHUB_SHA at $(date -u +%FT%TZ)" > web-build.txt
+            git add web-build.txt
+            git commit -q -m "Website: publish new /web/ build (${GITHUB_SHA::7})"
+            git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" main && break
+            sleep 5
+          done
