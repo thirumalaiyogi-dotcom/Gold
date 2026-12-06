@@ -23,20 +23,36 @@ Future<void> shareBytes(Uint8List bytes, String name, String mime, {String text 
 }
 
 Future<void> shareImage(BuildContext context, GlobalKey key, String text, String file) async {
+  String why = '';
   try {
-    final b = key.currentContext?.findRenderObject() as RenderRepaintBoundary?;
-    if (b == null) throw 'no card';
-    final img = await b.toImage(pixelRatio: 2.5);
+    // let the card finish painting (logo / coins) before taking the picture
+    await WidgetsBinding.instance.endOfFrame;
+    final b = key.currentContext?.findRenderObject();
+    if (b is! RenderRepaintBoundary) throw 'card not ready';
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+    final raw = await b.toImage(pixelRatio: 2.5);
+    // put it on the ivory page colour, so rounded corners are not black in WhatsApp
+    final rec = ui.PictureRecorder();
+    final cv = Canvas(rec);
+    const pad = 24.0;
+    final w = raw.width + pad * 2, h = raw.height + pad * 2;
+    cv.drawRect(Rect.fromLTWH(0, 0, w, h), Paint()..color = C.ivory);
+    cv.drawImage(raw, const Offset(pad, pad), Paint());
+    final img = await rec.endRecording().toImage(w.round(), h.round());
     final data = await img.toByteData(format: ui.ImageByteFormat.png);
     if (data == null) throw 'no data';
-    await shareBytes(data.buffer.asUint8List(), file, 'image/png', text: text);
+    // image only: with a caption some phones send just the text
+    await shareBytes(data.buffer.asUint8List(), file, 'image/png');
+    return;
   } catch (e) {
+    why = '$e';
     debugPrint('shareImage failed: $e');
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('படத்தைப் பகிர இயலவில்லை; எழுத்தாக அனுப்பப்படுகிறது.')));
-      shareWhatsApp(context, text); // fallback: text only
-    }
   }
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+    content: Text('படத்தைப் பகிர இயலவில்லை. மீண்டும் முயற்சிக்கவும்.${why.isEmpty ? '' : '\n($why)'}'),
+    action: SnackBarAction(label: 'எழுத்தாக', onPressed: () => shareWhatsApp(context, text)),
+  ));
 }
 
 String passbookText() =>
