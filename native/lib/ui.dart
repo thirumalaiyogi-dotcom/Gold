@@ -1088,26 +1088,22 @@ class _NetImageState extends State<NetImage> {
       key: ValueKey('$u#$_try'),
       fit: widget.fit,
       alignment: widget.alignment,
-      frameBuilder: (_, child, frame, sync) => sync
-          ? child
-          : AnimatedOpacity(opacity: frame == null ? 0 : 1, duration: const Duration(milliseconds: 380), curve: Curves.easeOut, child: child),
-      loadingBuilder: (_, child, p) => p == null
-          ? child
-          : Stack(fit: StackFit.expand, children: [
-              Skeleton(radius: widget.radius),
-              Center(
-                child: SizedBox(
-                  width: 30,
-                  height: 30,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.4,
-                    color: C.navy,
-                    backgroundColor: C.goldLine.withValues(alpha: .5),
-                    value: (p.expectedTotalBytes ?? 0) > 0 ? p.cumulativeBytesLoaded / p.expectedTotalBytes! : null,
-                  ),
-                ),
+      // until the first frame arrives: shimmer + spinner; then a soft fade-in
+      frameBuilder: (_, child, frame, sync) {
+        if (sync) return child;
+        return Stack(fit: StackFit.expand, children: [
+          if (frame == null) Skeleton(radius: widget.radius),
+          if (frame == null)
+            Center(
+              child: SizedBox(
+                width: 28,
+                height: 28,
+                child: CircularProgressIndicator(strokeWidth: 2.4, color: C.navy, backgroundColor: C.goldLine.withValues(alpha: .5)),
               ),
-            ]),
+            ),
+          AnimatedOpacity(opacity: frame == null ? 0 : 1, duration: const Duration(milliseconds: 380), curve: Curves.easeOut, child: child),
+        ]);
+      },
       errorBuilder: (_, __, ___) => GestureDetector(
         onTap: () => setState(() => _try++),
         child: Container(
