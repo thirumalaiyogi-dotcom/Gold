@@ -483,7 +483,7 @@ class _CategoryStripState extends State<CategoryStrip> {
       onPointerDown: (_) => _pause(),
       child: Column(children: [
         SizedBox(
-          height: 276,
+          height: 268,
           child: Stack(alignment: Alignment.center, children: [
             PageView.builder(
               controller: _pc,
@@ -502,11 +502,11 @@ class _CategoryStripState extends State<CategoryStrip> {
                     child: Transform(
                       alignment: Alignment.center,
                       transform: Matrix4.identity()
-                        ..setEntry(3, 2, .0011)
-                        ..rotateY(-sd * .32)
-                        ..scale(1 - .15 * d, 1 - .15 * d),
+                        ..setEntry(3, 2, .0009)
+                        ..rotateY(-sd * .14)
+                        ..scale(1 - .13 * d, 1 - .13 * d),
                       child: Opacity(
-                        opacity: 1 - .45 * d,
+                        opacity: 1 - .4 * d,
                         child: Container(
                           margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
                           decoration: BoxDecoration(
@@ -520,11 +520,7 @@ class _CategoryStripState extends State<CategoryStrip> {
                           clipBehavior: Clip.antiAlias,
                           child: Stack(fit: StackFit.expand, children: [
                             // gentle parallax while swiping
-                            Image.network('${c['image_url']}', fit: BoxFit.cover, alignment: Alignment(sd * .6, 0), errorBuilder: (_, __, ___) => Container(color: C.ivory2)),
-                            // soft fade only at the very bottom, so the photo stays bright
-                            const DecoratedBox(
-                              decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [.55, 1], colors: [Color(0x00000000), Color(0x991A0409)])),
-                            ),
+                            Image.network('${c['image_url']}', fit: BoxFit.cover, alignment: Alignment(sd * .5, 0), errorBuilder: (_, __, ___) => Container(color: C.ivory2)),
                             // thin inner gold frame, like a jewellery box
                             Positioned.fill(
                               child: IgnorePointer(
@@ -537,37 +533,6 @@ class _CategoryStripState extends State<CategoryStrip> {
                                 ),
                               ),
                             ),
-                            // ivory name plate (only on the centre card; side cards show just the photo)
-                            Positioned(
-                              left: 16,
-                              right: 16,
-                              bottom: 16,
-                              child: Opacity(
-                                opacity: (1 - d * 1.6).clamp(0.0, 1.0),
-                                child: Container(
-                                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xF2FFFBF3),
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(color: C.goldLine),
-                                  boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 10, offset: Offset(0, 3))],
-                                ),
-                                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                  FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Text(name, maxLines: 1, style: serif(16.5, color: C.head, height: 1.25)),
-                                  ),
-                                  if (d < .5) ...[
-                                    const SizedBox(height: 2),
-                                    Row(mainAxisSize: MainAxisSize.min, children: [
-                                      Text('டிசைன்கள்', style: sans(11.5, color: const Color(0xFF8A6A2C), weight: FontWeight.w700)),
-                                      const Icon(Icons.chevron_right_rounded, size: 15, color: Color(0xFF8A6A2C)),
-                                    ]),
-                                  ],
-                                ]),
-                              ),
-                              ),
-                            ),
                           ]),
                         ),
                       ),
@@ -578,34 +543,70 @@ class _CategoryStripState extends State<CategoryStrip> {
             ),
           ]),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 14),
+        // name of the centre category, under the photo
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 260),
+          transitionBuilder: (w, a) => FadeTransition(opacity: a, child: SlideTransition(position: Tween(begin: const Offset(0, .25), end: Offset.zero).animate(a), child: w)),
+          child: Text('${cur['name']}', key: ValueKey('${cur['id']}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: serif(22, color: C.head, height: 1.3)),
+        ),
+        const SizedBox(height: 6),
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          if (n > 1) _arrow(Icons.chevron_left_rounded, -1, 'முந்தைய வகை'),
-          if (n > 1) const SizedBox(width: 12),
-          Flexible(
-            child: GestureDetector(
-              onTap: () => _open(cur),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                decoration: BoxDecoration(
+          Container(width: 26, height: 1, color: C.goldLine),
+          const Padding(padding: EdgeInsets.symmetric(horizontal: 6), child: Icon(Icons.diamond_outlined, size: 12, color: Color(0xFFB8964E))),
+          Container(width: 26, height: 1, color: C.goldLine),
+        ]),
+        const SizedBox(height: 14),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Row(children: [
+            if (n > 1) _arrow(Icons.chevron_left_rounded, -1, 'முந்தைய வகை') else const SizedBox(width: 38),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Center(
+                child: Material(
                   color: C.navy,
                   borderRadius: BorderRadius.circular(999),
-                  boxShadow: const [BoxShadow(color: Color(0x336E1423), blurRadius: 10, offset: Offset(0, 4))],
+                  elevation: 3,
+                  shadowColor: const Color(0x666E1423),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(999),
+                    onTap: () => _open(cur),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text('டிசைன்களைப் பார்க்க', maxLines: 1, style: sans(13.5, color: Colors.white, weight: FontWeight.w700)))),
+                        const SizedBox(width: 6),
+                        const Icon(Icons.arrow_forward_rounded, size: 16, color: C.gold),
+                      ]),
+                    ),
+                  ),
                 ),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Flexible(child: Text('டிசைன்களைப் பார்க்க', maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(13.5, color: Colors.white, weight: FontWeight.w700))),
-                  const SizedBox(width: 6),
-                  const Icon(Icons.arrow_forward_rounded, size: 16, color: Colors.white),
-                ]),
               ),
             ),
-          ),
-          if (n > 1) const SizedBox(width: 12),
-          if (n > 1) _arrow(Icons.chevron_right_rounded, 1, 'அடுத்த வகை'),
-        ]),
+            const SizedBox(width: 10),
+            if (n > 1) _arrow(Icons.chevron_right_rounded, 1, 'அடுத்த வகை') else const SizedBox(width: 38),
+          ]),
+        ),
         if (n > 1) ...[
-          const SizedBox(height: 10),
-          Text('${((_page.round() % n) + n) % n + 1} / $n', style: sans(12, color: C.mute, weight: FontWeight.w600)),
+          const SizedBox(height: 14),
+          // slim gold progress track instead of many dots
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            SizedBox(
+              width: 120,
+              height: 3,
+              child: LayoutBuilder(builder: (_, k) {
+                final w = k.maxWidth / n;
+                final pos = ((_page % n) + n) % n;
+                return Stack(children: [
+                  Container(decoration: BoxDecoration(color: const Color(0xFFEDE3CF), borderRadius: BorderRadius.circular(2))),
+                  Positioned(left: (pos * w).clamp(0, k.maxWidth - w), width: w, top: 0, bottom: 0, child: Container(decoration: BoxDecoration(color: C.navy, borderRadius: BorderRadius.circular(2)))),
+                ]);
+              }),
+            ),
+            const SizedBox(width: 10),
+            Text('${(((_page.round() % n) + n) % n + 1).toString().padLeft(2, '0')} / ${n.toString().padLeft(2, '0')}', style: sans(12, color: C.mute, weight: FontWeight.w600)),
+          ]),
         ],
       ]),
     );
