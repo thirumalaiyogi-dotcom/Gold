@@ -1095,7 +1095,18 @@ class _NetImageState extends State<NetImage> {
           ? child
           : Stack(fit: StackFit.expand, children: [
               Skeleton(radius: widget.radius),
-              Center(child: Opacity(opacity: .35, child: Image.asset('assets/logo.png', width: 64))),
+              Center(
+                child: SizedBox(
+                  width: 30,
+                  height: 30,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.4,
+                    color: C.navy,
+                    backgroundColor: C.goldLine.withValues(alpha: .5),
+                    value: (p.expectedTotalBytes ?? 0) > 0 ? p.cumulativeBytesLoaded / p.expectedTotalBytes! : null,
+                  ),
+                ),
+              ),
             ]),
       errorBuilder: (_, __, ___) => GestureDetector(
         onTap: () => setState(() => _try++),
