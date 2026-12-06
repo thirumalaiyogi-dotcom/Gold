@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'voice.dart';
+import 'slides.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -388,6 +389,8 @@ class HomeTab extends StatelessWidget {
             StoryBox(go: go),
             const SizedBox(height: 28),
           ],
+          // ---------- banners from the staff panel (hidden when none) ----------
+          const HomeBanners(),
           if (!(app.loggedIn && app.pb != null)) ...[
             _SchemeHero(go: go),
             const SizedBox(height: 4),
@@ -415,7 +418,10 @@ class HomeTab extends StatelessWidget {
           LuxCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('எங்கள் கடை', style: serif(19)),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
+              const ShopPhotos(),
+              Text('சுப்புலட்சுமி தங்க மாளிகை', style: sans(15.5, color: C.head, weight: FontWeight.w700)),
+              const SizedBox(height: 4),
               Text('51B, கங்கை அம்மன் கோவில் தெரு, காந்தி பஜார், புளியங்குடி – 627855', style: sans(14, height: 1.7)),
               const SizedBox(height: 4),
               Text('திங்கள் – சனி 9:00 – 9:00 · ஞாயிறு 9:00 – 8:00', style: sans(13.5, color: C.mute, height: 1.7)),

@@ -54,6 +54,20 @@ class Api {
     return (d as List).map((e) => Map<String, dynamic>.from(e)).toList();
   }
 
+  /// Home banners (staff panel → Banner படங்கள் (Home)) — same gold_banners rows the website shows.
+  static Future<List<String>> banners() async {
+    final d = await _get('gold_banners?select=pos,image_url&order=pos.asc');
+    return (d as List).map((e) => '${e['image_url'] ?? ''}').where((u) => u.startsWith('http')).toList();
+  }
+
+  /// Shop photos (staff panel → கடை புகைப்படம்): keys shop, shop2 … shop5 in gold_scheme_img.
+  static Future<List<String>> shopPhotos() async {
+    final d = await _get('gold_scheme_img?select=scheme,image_url&scheme=in.(shop,shop2,shop3,shop4,shop5)');
+    final l = (d as List).map((e) => Map<String, dynamic>.from(e)).toList()
+      ..sort((a, b) => '${a['scheme']}'.replaceAll('shop', 'shop1').compareTo('${b['scheme']}'.replaceAll('shop', 'shop1')));
+    return l.map((e) => '${e['image_url'] ?? ''}').where((u) => u.startsWith('http')).toList();
+  }
+
   /// நகை வகைகள் swipe cards (staff panel → அறிவிப்பு → நகை வகைகள்).
   static Future<List<Map<String, dynamic>>> categories() async {
     final d = await _get('gold_categories?select=id,name,image_url,wa_text&order=sort.asc,created_at.asc&limit=20');

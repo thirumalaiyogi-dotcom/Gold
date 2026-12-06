@@ -568,7 +568,7 @@ body header.hd .ptl{display:flex;align-items:center;justify-content:center;gap:6
 
 /* store */
 .xstore{padding:0;overflow:hidden}
-#app .xstore .simg{display:flex;width:100%;min-height:0;aspect-ratio:16/9;border-radius:0;background:var(--pb) center/cover no-repeat;font-size:44px;align-items:center;justify-content:center}
+#app .xstore .simg{transition:opacity .38s ease;display:flex;width:100%;min-height:0;aspect-ratio:16/9;border-radius:0;background:var(--pb) center/cover no-repeat;font-size:44px;align-items:center;justify-content:center}
 .xsi{padding:16px}.xsi>b{display:block;font-size:17px;font-weight:800;line-height:1.5;margin:0 0 6px;color:var(--pt)}
 .xrow{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-size:14px;line-height:1.6;color:var(--pt)}
 .xrow svg{flex:none;width:18px;height:18px;margin-top:3px;color:var(--pm)}
@@ -3113,7 +3113,10 @@ let SIM={};
 function renderSIA(){$("sia").innerHTML=BASE.concat(EXTRA).map(x=>x.key).map(k=>{const r=SIM[k];return `<div style="margin:12px 0"><div class="mut">${esc(SNM(k))} ${r?`· <a data-sd="${k}" style="color:#b00020;text-decoration:underline">நீக்கு</a>`:"· இயல்பு"}</div>${r?`<img src="${r.image_url}" style="height:60px;border-radius:8px;margin:4px 0">`:""}<input type="file" accept="image/*" data-sk="${k}"></div>`}).join("")}
 async function loadSIM(){const {data}=await sb.from("gold_scheme_img").select("*");SIM={};(data||[]).forEach(r=>SIM[r.scheme]=r);applySIM();renderSIA();renderHDA();renderSHA()}
 function applySIM(){document.querySelectorAll(".sc .sct").forEach(el=>{const r=SIM[el.closest(".sc").dataset.k];if(r){el.classList.add("img");el.style.backgroundImage=`url("${r.image_url}")`}else{el.classList.remove("img");el.style.backgroundImage=""}});
- const sp=$("simg");if(SIM.shop){sp.style.backgroundImage=`url("${SIM.shop.image_url}")`;sp.textContent=""}else{sp.style.backgroundImage="";sp.textContent="🏪"}
+ {const sp=$("simg"),L=["shop","shop2","shop3","shop4","shop5"].map(k=>SIM[k]&&SIM[k].image_url).filter(Boolean);clearInterval(window.SHT);
+  if(L.length){let n=0;const set=()=>{sp.style.backgroundImage=`url("${String(L[n]).replace(/["\\]/g,"")}")`};sp.textContent="";set();L.slice(1).forEach(u=>{const im=new Image();im.src=u});
+   if(L.length>1)window.SHT=setInterval(()=>{if(document.hidden)return;sp.style.opacity=".25";setTimeout(()=>{n=(n+1)%L.length;set();sp.style.opacity="1"},380)},4500)}
+  else{sp.style.backgroundImage="";sp.textContent="🏪"}}
  const hd=document.querySelector("header.hd");{const lk=document.getElementById("lock");if(lk){lk.classList.toggle("img",!!SIM.hdr);if(SIM.hdr)lk.style.setProperty("--hdimg",`url("${SIM.hdr.image_url}")`)}try{SIM.hdr?localStorage.setItem("stm_hdr",SIM.hdr.image_url):localStorage.removeItem("stm_hdr")}catch(e){}}
  {const R=document.documentElement,mb=SIM.mbg&&SIM.mbg.image_url;R.classList.toggle("mbg",!!mb);if(mb)R.style.setProperty("--mbg",`url("${mb}")`);else R.style.removeProperty("--mbg");try{mb?localStorage.setItem("stm_mbg",mb):localStorage.removeItem("stm_mbg")}catch(e){}}
  {const R=document.documentElement;[["dec_hdr","dhdr"],["dec_gold","dgold"],["dec_silver","dsilver"]].forEach(([k,c])=>{const u=SIM[k]&&SIM[k].image_url;R.classList.toggle(c,!!u);if(u)R.style.setProperty("--"+c,`url("${String(u).replace(/["\\]/g,"")}")`);else R.style.removeProperty("--"+c)})}

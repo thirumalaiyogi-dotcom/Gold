@@ -613,7 +613,7 @@ html[data-a5][data-style] #stabs #slo{grid-column:auto!important;color:var(--a-e
   <input id="lkl" placeholder="காட்ட வேண்டிய பெயர் (எ.கா. @shopname)"><input id="lku" type="url" placeholder="https://...">
   <button class="btn" id="lkadd">சேர்</button><div id="lkm"></div></div>
   <div class="card devsw"><label class="devl" for="devm"><span><b>🛠 Developer mode</b><small id="devs">படம் சேர்க்கும் options மறைஞ்சிருக்கு</small></span><input type="checkbox" id="devm" role="switch"><i></i></label></div>
-  <div class="card dev"><h2>கடை புகைப்படம் (Home)</h2><div class="mut">கடையின் புகைப்படம் (நீளவாக்கு அல்லது சதுரம், 800×1000 நல்லது). Home-ல "எங்கள் கடை" card-ல வரும்.</div><div id="sha"></div></div>
+  <div class="card dev"><h2>கடை புகைப்படங்கள் (Home)</h2><div class="mut">5 படங்கள் வரை (கடை உள்ளே, வெளியே, customers…). Website-லயும் App-லயும் "எங்கள் கடை" card-ல தானா மாறி மாறி வரும். அகல படம் (16:10) நல்லது.</div><div id="sha"></div></div>
   <div class="card dev"><h2>நகை படங்கள் (Style 3)</h2><div class="mut">பின்னணி இல்லாத (transparent PNG) நகை படம் மட்டும். Header மூலையில, தங்க / வெள்ளி விலை card-ல வரும். எழுத்து இல்லாத படம் போடுங்க.</div><div id="dca"></div></div>
   <div class="card dev"><h2>Maroon பின்னணி படம் (Style 2)</h2><div class="mut">எழுத்து, காயின், நகை இல்லாத maroon velvet / texture படம் மட்டும் (சதுரம், 2048×2048 நல்லது). Customer app-ல maroon நிறம் உள்ள பெரிய இடங்கள்ல (Home banner, Passbook மேல் பகுதி, மொத்த சேமிப்பு, திட்ட card, Login card) இந்த படம் வரும். நீக்கினா சாதாரண maroon நிறம் திரும்ப வரும்.</div><div id="mba"></div></div>
   <div class="card dev"><h2>Header பின்னணி படம்</h2><div class="mut">எழுத்து, logo, விலை card இல்லாத அலங்கார பின்னணி மட்டும் (1080×770). விலை, logo ஆப்பே மேல போடும்.</div><div id="hda"></div></div>
@@ -1079,15 +1079,16 @@ $("dca").addEventListener("click",async e=>{const k=e.target.dataset.dd;if(!k||!
 function chg(id,n,p,dec){const e=$(id);if(n==null||p==null||+p==+n){e.textContent="";e.className="chg";return}
  const df=+n-+p,up=df>0;e.className="chg "+(up?"up":"dn");e.textContent=(up?"▲ ₹":"▼ ₹")+(dec?Math.abs(df).toFixed(1):fmt(Math.abs(df)))}
 
-// Shop photo
-function renderSHA(){const r=SIM.shop;$("sha").innerHTML=(r?`<img src="${r.image_url}" style="height:90px;border-radius:10px;margin:6px 0"><div><a data-sh="1" style="color:#b00020;text-decoration:underline">நீக்கு</a></div>`:'<div class="mut">படம் இல்ல (🏪 icon தெரியும்)</div>')+'<input type="file" accept="image/*">'}
-$("sha").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;
- try{const blob=await shrink(f);
-  const u=await sb.storage.from("slides").upload("shop.jpg",blob,{upsert:true,contentType:"image/jpeg",cacheControl:"31536000"});if(u.error)throw u.error;
-  const url=sb.storage.from("slides").getPublicUrl("shop.jpg").data.publicUrl+"?v="+Date.now();
-  const d=await sb.from("gold_scheme_img").upsert({scheme:"shop",image_url:url});if(d.error)throw d.error;
+// Shop photos (5 வரை): shop, shop2 … shop5 → website + App-ல தானா மாறி மாறி வரும்
+const SHK=["shop","shop2","shop3","shop4","shop5"];
+function renderSHA(){$("sha").innerHTML=SHK.map((k,i)=>{const r=SIM[k];return `<div style="margin:12px 0"><div class="mut">படம் ${i+1} ${r?`· <a data-sh="${k}" style="color:#b00020;text-decoration:underline">நீக்கு</a>`:"· காலி"}</div>${r?`<img src="${r.image_url}" style="height:80px;border-radius:10px;margin:6px 0">`:""}<input type="file" accept="image/*" data-shk="${k}"></div>`}).join("")}
+$("sha").addEventListener("change",async e=>{const f=e.target.files[0],k=e.target.dataset.shk;if(!f||!SHK.includes(k))return;
+ try{const blob=await shrink(f),path=k+".jpg";
+  const u=await sb.storage.from("slides").upload(path,blob,{upsert:true,contentType:"image/jpeg",cacheControl:"31536000"});if(u.error)throw u.error;
+  const url=sb.storage.from("slides").getPublicUrl(path).data.publicUrl+"?v="+Date.now();
+  const d=await sb.from("gold_scheme_img").upsert({scheme:k,image_url:url});if(d.error)throw d.error;
   await loadSIM();alert("கடை படம் சேர்ந்தது ✅")}catch(x){alert(x.message||x)}});
-$("sha").addEventListener("click",async e=>{if(!e.target.dataset.sh)return;await sb.from("gold_scheme_img").delete().eq("scheme","shop");loadSIM()});
+$("sha").addEventListener("click",async e=>{const k=e.target.dataset.sh;if(!SHK.includes(k))return;if(!await ASK("இந்த கடை படத்தை நீக்கவா?"))return;await sb.from("gold_scheme_img").delete().eq("scheme",k);loadSIM()});
 
 // Share shop
 // PWA
