@@ -30,6 +30,7 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int tab = 0;
+  bool _fab = true; // chat button visible
   final _key = GlobalKey<ScaffoldState>();
 
   late final AppLifecycleListener _life;
@@ -135,7 +136,10 @@ class _MainShellState extends State<MainShell> {
     }
     HapticFeedback.selectionClick();
     if (i == 3) Notify.markRead();
-    setState(() => tab = i);
+    setState(() {
+      tab = i;
+      _fab = true;
+    });
   }
 
   void _askLogin() {
@@ -183,13 +187,32 @@ class _MainShellState extends State<MainShell> {
       child: Scaffold(
         key: _key,
         endDrawer: SideMenu(go: go),
-        body: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 220),
-          child: KeyedSubtree(key: ValueKey(tab), child: pages[tab]),
+        body: NotificationListener<UserScrollNotification>(
+          // chat button steps aside while the customer scrolls down to read, and comes back on scroll up
+          onNotification: (n) {
+            if (n.depth != 0) return false;
+            final show = n.direction != ScrollDirection.reverse;
+            if (n.direction != ScrollDirection.idle && show != _fab) setState(() => _fab = show);
+            return false;
+          },
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 220),
+            child: KeyedSubtree(key: ValueKey(tab), child: pages[tab]),
+          ),
         ),
         bottomNavigationBar: _BottomNav(index: tab, onTap: go),
         // "எங்களிடம் கேளுங்கள்" — a round chat button that stays on the home screen (like a WhatsApp button)
-        floatingActionButton: tab == 0 ? const ChatFab() : null,
+        floatingActionButton: tab == 0
+            ? IgnorePointer(
+                ignoring: !_fab,
+                child: AnimatedSlide(
+                  offset: _fab ? Offset.zero : const Offset(0, 1.6),
+                  duration: const Duration(milliseconds: 260),
+                  curve: Curves.easeOutCubic,
+                  child: AnimatedOpacity(opacity: _fab ? 1 : 0, duration: const Duration(milliseconds: 200), child: const ChatFab()),
+                ),
+              )
+            : null,
       ),
     );
   }
@@ -208,42 +231,69 @@ class _BottomNav extends StatelessWidget {
       [Icons.notifications_none, 'அறிவிப்பு', Icons.notifications],
       [Icons.person_outline, 'கணக்கு', Icons.person],
     ];
-    return Container(
-      decoration: const BoxDecoration(color: C.ivory, border: Border(top: BorderSide(color: Color(0xFFE9DCBC))), boxShadow: [BoxShadow(color: Color(0x0F4A0D18), blurRadius: 12, offset: Offset(0, -3))]),
+    // Floating pill bar: white card with a gold hairline; the selected tab gets a maroon chip with a gold icon.
+    return ColoredBox(
+      color: C.ivory,
       child: SafeArea(
         top: false,
-        child: SizedBox(
-          height: 64,
+        minimum: const EdgeInsets.only(bottom: 8),
+        child: Container(
+          height: 68,
+          margin: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(26),
+            border: Border.all(color: const Color(0xFFEBDDBD)),
+            boxShadow: const [
+              BoxShadow(color: Color(0x1A4A0D18), blurRadius: 22, offset: Offset(0, 8)),
+              BoxShadow(color: Color(0x0A4A0D18), blurRadius: 4, offset: Offset(0, 1)),
+            ],
+          ),
           child: Row(
             children: List.generate(items.length, (i) {
               final on = i == index;
+              final icon = Icon((on ? items[i][2] : items[i][0]) as IconData, color: on ? C.gold : C.mute, size: 23);
               return Expanded(
-                child: InkWell(
-                  onTap: () => onTap(i),
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 260),
-                      curve: Curves.easeOutCubic,
-                      padding: EdgeInsets.symmetric(horizontal: on ? 16 : 10, vertical: 3),
-                      decoration: BoxDecoration(color: on ? const Color(0xFFF6EAD0) : Colors.transparent, borderRadius: BorderRadius.circular(99)),
-                      child: TweenAnimationBuilder<double>(
-                        key: ValueKey('nav$i$on'),
-                        tween: Tween<double>(begin: on ? 0.8 : 1.0, end: 1.0),
-                        duration: const Duration(milliseconds: 420),
-                        curve: Curves.elasticOut,
-                        builder: (_, v, child) => Transform.scale(scale: v, child: child),
-                        child: i == 3
-                            ? ValueListenableBuilder<int>(
-                                valueListenable: Notify.unread,
-                                builder: (_, n, child) => Badge(isLabelVisible: n > 0, label: Text('$n'), backgroundColor: C.red, child: child),
-                                child: Icon((on ? items[i][2] : items[i][0]) as IconData, color: on ? C.navy : C.mute, size: 24),
-                              )
-                            : Icon((on ? items[i][2] : items[i][0]) as IconData, color: on ? C.navy : C.mute, size: 24),
+                child: Semantics(
+                  selected: on,
+                  button: true,
+                  label: items[i][1] as String,
+                  child: InkResponse(
+                    onTap: () => onTap(i),
+                    radius: 34,
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeOutCubic,
+                        padding: EdgeInsets.symmetric(horizontal: on ? 16 : 8, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: on ? C.navy : Colors.transparent,
+                          borderRadius: BorderRadius.circular(99),
+                          boxShadow: on ? const [BoxShadow(color: Color(0x406E1423), blurRadius: 10, offset: Offset(0, 4))] : const [],
+                        ),
+                        child: TweenAnimationBuilder<double>(
+                          key: ValueKey('nav$i$on'),
+                          tween: Tween<double>(begin: on ? 0.78 : 1.0, end: 1.0),
+                          duration: const Duration(milliseconds: 460),
+                          curve: Curves.elasticOut,
+                          builder: (_, v, child) => Transform.scale(scale: v, child: child),
+                          child: i == 3
+                              ? ValueListenableBuilder<int>(
+                                  valueListenable: Notify.unread,
+                                  builder: (_, n, child) => Badge(isLabelVisible: n > 0, label: Text('$n'), backgroundColor: C.red, child: child),
+                                  child: icon,
+                                )
+                              : icon,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(items[i][1] as String, style: sans(11.5, color: on ? C.navy : C.mute, weight: on ? FontWeight.w700 : FontWeight.w400)),
-                  ]),
+                      const SizedBox(height: 4),
+                      AnimatedDefaultTextStyle(
+                        duration: const Duration(milliseconds: 220),
+                        style: sans(11, color: on ? C.navy : C.mute, weight: on ? FontWeight.w700 : FontWeight.w500),
+                        child: FittedBox(fit: BoxFit.scaleDown, child: Text(items[i][1] as String, maxLines: 1)),
+                      ),
+                    ]),
+                  ),
                 ),
               );
             }),

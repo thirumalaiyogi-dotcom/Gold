@@ -440,22 +440,28 @@ class _CategoryStripState extends State<CategoryStrip> {
       onPointerDown: (_) => _pause(),
       child: Column(children: [
         SizedBox(
-          height: 262,
+          height: 276,
           child: Stack(alignment: Alignment.center, children: [
             PageView.builder(
               controller: _pc,
               itemCount: n > 1 ? n * _loop : 1,
               itemBuilder: (context, i) {
                 final c = list[i % n];
-                final d = (_page - i).abs().clamp(0.0, 1.0);
+                final sd = (i - _page).clamp(-1.0, 1.0); // signed: −1 left · 0 centre · +1 right
+                final d = sd.abs();
                 final name = '${c['name']}';
                 return Semantics(
                   button: true,
                   label: '$name — டிசைன்கள் பார்க்க',
                   child: GestureDetector(
                     onTap: () => d < .5 ? _open(c) : _pc.animateToPage(i, duration: const Duration(milliseconds: 450), curve: Curves.easeOutCubic),
-                    child: Transform.scale(
-                      scale: 1 - .16 * d,
+                    // 3D coverflow: side cards turn away a little and step back
+                    child: Transform(
+                      alignment: Alignment.center,
+                      transform: Matrix4.identity()
+                        ..setEntry(3, 2, .0011)
+                        ..rotateY(-sd * .32)
+                        ..scale(1 - .15 * d, 1 - .15 * d),
                       child: Opacity(
                         opacity: 1 - .45 * d,
                         child: Container(
@@ -463,11 +469,15 @@ class _CategoryStripState extends State<CategoryStrip> {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(24),
                             border: Border.all(color: d < .5 ? C.goldLine : C.line2, width: d < .5 ? 1.4 : 1),
-                            boxShadow: [BoxShadow(color: Color.fromRGBO(60, 10, 20, .22 * (1 - d)), blurRadius: 18, offset: const Offset(0, 8))],
+                            boxShadow: [
+                              BoxShadow(color: Color.fromRGBO(60, 10, 20, .24 * (1 - d)), blurRadius: 22, offset: const Offset(0, 12)),
+                              BoxShadow(color: Color.fromRGBO(212, 177, 106, .28 * (1 - d)), blurRadius: 26, spreadRadius: -6),
+                            ],
                           ),
                           clipBehavior: Clip.antiAlias,
                           child: Stack(fit: StackFit.expand, children: [
-                            Image.network('${c['image_url']}', fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: C.ivory2)),
+                            // gentle parallax while swiping
+                            Image.network('${c['image_url']}', fit: BoxFit.cover, alignment: Alignment(sd * .6, 0), errorBuilder: (_, __, ___) => Container(color: C.ivory2)),
                             // soft fade only at the very bottom, so the photo stays bright
                             const DecoratedBox(
                               decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [.55, 1], colors: [Color(0x00000000), Color(0x991A0409)])),
