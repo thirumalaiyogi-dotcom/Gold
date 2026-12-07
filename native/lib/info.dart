@@ -298,7 +298,7 @@ class _NotifySettingsPageState extends State<NotifySettingsPage> {
               const Icon(Icons.info_outline, color: C.navy, size: 20),
               const SizedBox(width: 8),
               Expanded(
-                child: Text('Website பதிப்பில் phone-ல் தனியாக notification வராது. புதிய அறிவிப்புகள் முகப்பில் உள்ள 🔔 மணியில் தெரியும். Phone notification பெற Android App-ஐப் பயன்படுத்தவும்.',
+                child: Text('Website பதிப்பில் notification, browser அனுமதி கொடுத்தால் வரும் (App திறந்ததும் கேட்கும் பெரிய card-ல் "அனுமதி கொடு"). தவணை நினைவூட்டல், விலை, சலுகை செய்திகள் வரும். அனுமதி மறுத்திருந்தால்: Chrome → Settings → Site settings → Notifications-ல் இந்த தளத்தை Allow செய்யவும். தினசரி வணக்கம் Android App-ல் மட்டும்.',
                     style: sans(13.5, color: C.ink, height: 1.6)),
               ),
             ]),

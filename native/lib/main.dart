@@ -8,6 +8,7 @@ import 'data.dart';
 import 'login.dart';
 import 'notify.dart';
 import 'onboard.dart';
+import 'webpush.dart';
 import 'usage.dart';
 import 'ui.dart';
 
@@ -257,6 +258,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     _syncNotify();
     Notify.linkFcm(mobile: m, pin: p);
+    webPushLink(m, p);
   }
 
   void _syncNotify() {
