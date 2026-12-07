@@ -955,6 +955,7 @@ function closeBlock(c,s){const st=c.status||"active",ci=c.close_info||{},sec='<d
   `<div style="margin-top:10px"><a data-reopen="${esc(c.id)}" style="color:#555;text-decoration:underline;font-size:13px">தவறுதலா முடிச்சிட்டீங்களா? மீண்டும் நடப்புக்கு</a></div>`}
  else{if(s.n<s.mo&&idleMonths(c)>5)h+=`<div style="background:#fff4e0;border-radius:10px;padding:8px 10px;margin-bottom:10px;color:#8a5300;font-size:13.5px">⚠ ${idleMonths(c)} மாதமாக தவணை வரவில்லை. விதிமுறைப்படி 5 மாதத்துக்கு மேல் கட்டாவிட்டால் திட்டப் பயன் கிடைக்காது.</div>`;
   h+=`<b>கணக்கை முடி</b><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px"><button type="button" class="btn" data-close="redeemed" style="padding:10px 4px;font-size:13px">💍 நகையாக</button><button type="button" class="btn" data-close="refunded" style="padding:10px 4px;font-size:13px">💵 பணம் திருப்பி</button><button type="button" class="btn" data-close="nominee" style="padding:10px 4px;font-size:13px">🕊 Nominee</button></div><div id="clf"></div>`}
+ h+=`<div style="margin-top:16px;padding:12px;border:1.5px dashed #c9b27a;border-radius:12px;background:#fffbf1"><b>🧪 சோதனை / தேவையில்லாத கணக்கு</b><div class="mut" style="font-size:12.5px;margin:4px 0 8px">சும்மா முயற்சிக்கச் சேர்ந்தவர், demo, "வேண்டாம்" என்றவர் — கணக்கு, கடையில் பதிந்த தவணைகள் எல்லாம் முழுசா நீக்கப்படும். Online-ல் உண்மையாகப் பணம் கட்டியவரை நீக்க முடியாது (அவருக்கு "💵 பணம் திருப்பி" பயன்படுத்துங்க).</div><button type="button" data-purge="${esc(c.id)}" style="width:100%;padding:12px;border-radius:12px;border:0;background:#b00020;color:#fff;font-weight:700;cursor:pointer">🧪 முழுசா நீக்கு</button></div>`;
  h+=`<div style="margin-top:16px"><button type="button" data-erase="${esc(c.id)}" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #b00020;background:#fff;color:#b00020;font-weight:700;cursor:pointer">🗑 நீக்கக் கோரிக்கையை நிறைவேற்று</button><div class="mut" style="font-size:12px;margin-top:4px">Login, KYC, email, முகவரி, chat, வருகைகள் அழியும். பெயர், மொபைல், தவணைப் பதிவுகள் சட்டப்படி வைக்கப்படும்.</div></div>`;
  return h+"</div>"}
 function closeForm(c,s,type){const today=new Date(Date.now()+330*60000).toISOString().slice(0,10),I=(id,ph,t,v)=>`<input id="${id}" ${t?`type="${t}"`:""} placeholder="${ph}" value="${v??""}" style="margin-top:6px">`;
@@ -963,7 +964,7 @@ function closeForm(c,s,type){const today=new Date(Date.now()+330*60000).toISOStr
  if(type=="refunded")h+=I("clamt","திருப்பிய தொகை (₹)","number",s.tot)+`<select id="clmode" style="margin-top:6px"><option value="cash">பணம் (Cash)</option><option value="bank">Bank</option><option value="upi">UPI</option></select>`+I("clref","Reference / UTR (இருந்தால்)")+'<div class="mut" style="font-size:12.5px;margin-top:4px">விதிமுறைப்படி: நடுவில் நிறுத்தினால் திட்டப் பயன் (சேதாரம் / செய்கூலி தள்ளுபடி) இல்லை.</div>';
  if(type=="nominee")h+=I("clnom","Nominee பெயர்","",c.nominee||"")+`<select id="clgiven" style="margin-top:6px"><option>நகை</option><option>பணம்</option></select>`+I("clamt","தொகை (₹)","number");
  h+=`<textarea id="clnote" placeholder="குறிப்பு (விருப்பம்)" style="margin-top:6px"></textarea><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" data-clsave="${type}">சேமி</button><button type="button" class="btn" data-clcancel="1" style="background:#eee;color:#333">ரத்து</button></div></div>`;return h}
-document.getElementById("cdv").addEventListener("click",async e=>{const t=e.target.closest("[data-close],[data-clsave],[data-clcancel],[data-erase],[data-reopen],[data-restart],[data-rsgo]");if(!t)return;
+document.getElementById("cdv").addEventListener("click",async e=>{const t=e.target.closest("[data-close],[data-clsave],[data-clcancel],[data-erase],[data-reopen],[data-restart],[data-rsgo],[data-purge]");if(!t)return;
  const id=document.querySelector("#cdv [data-erase]")?.dataset.erase||t.dataset.reopen;const c=(window.CU||[]).find(x=>String(x.id)==String(id));if(!c)return;const s=cuSum(c);
  if(t.dataset.close){$("clf").innerHTML=closeForm(c,s,t.dataset.close);return}
  if(t.dataset.restart){const today=new Date(Date.now()+330*60000).toISOString().slice(0,10);
@@ -983,6 +984,14 @@ document.getElementById("cdv").addEventListener("click",async e=>{const t=e.targ
   t.disabled=true;const {error}=await sb.from("gold_customers").update({status:type,closed_on:v("clon")||null,close_info:ci,closed_by:me}).eq("id",c.id);t.disabled=false;
   if(error)return alert(error.message);await load();openCD(c.id);return}
  if(t.dataset.reopen){if(!confirm("இந்த கணக்கை மீண்டும் நடப்புக்கு மாற்றவா?"))return;const {error}=await sb.from("gold_customers").update({status:"active",closed_on:null,close_info:null,closed_by:me}).eq("id",c.id);if(error)return alert(error.message);await load();openCD(c.id);return}
+ if(t.dataset.purge){const l4=String(c.mobile||"").slice(-4);
+  const v=prompt(`${c.name} (…${l4}) — ${s.n} தவணை, ₹${f(s.tot||0)}\n\nஇந்தக் கணக்கை முழுசா நீக்கவா? திரும்பப் பெற முடியாது.\nஉறுதி செய்ய மொபைல் எண்ணின் கடைசி 4 இலக்கத்தை (${l4}) type செய்யுங்க:`);
+  if(v===null)return;if(v.trim()!==l4)return alert("கடைசி 4 இலக்கம் பொருந்தவில்லை — நீக்கவில்லை.");
+  const note=prompt("காரணம் (விருப்பம்) — உதா: சோதனை / வேண்டாம் என்றார்")||"";
+  const {data,error}=await sb.rpc("gold_purge_customer",{p_id:c.id,p_confirm:v.trim(),p_note:note||null});
+  if(error)return alert(error.message);
+  if(!data||!data.ok)return alert({perm:"இதற்கு Owner / Admin அனுமதி வேண்டும்.",live:`இவர் Online-ல் ${data&&data.live} முறை உண்மையாகப் பணம் கட்டியுள்ளார் — நீக்க முடியாது.\n"கணக்கை முடி → 💵 பணம் திருப்பி" பயன்படுத்துங்க.`,confirm:"கடைசி 4 இலக்கம் பொருந்தவில்லை.",nf:"கணக்கு கிடைக்கவில்லை."}[data&&data.err]||"நீக்க முடியவில்லை");
+  alert("நீக்கப்பட்டது ✅");await load();const cd=document.getElementById("cdv");if(cd)cd.innerHTML="";if(typeof closeCD==="function")closeCD();return}
  if(t.dataset.erase){if(!confirm(c.name+" – கணக்கு நீக்கக் கோரிக்கையை நிறைவேற்றவா?\n\nLogin, KYC, email, முகவரி, chat, வருகைகள் நிரந்தரமாக அழியும். திரும்பப் பெற முடியாது."))return;
   const note=prompt("குறிப்பு (விருப்பம் · உதா: Customer chat-ல் கோரிக்கை, 28-11-2026)","");if(note===null)return;
   const {data,error}=await sb.rpc("gold_erase_customer",{p_id:c.id,p_note:note||null});
