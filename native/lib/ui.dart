@@ -128,6 +128,17 @@ const kBtnHeight = 52.0;
 const kDisabledBg = Color(0xFFEAE4DA);
 const kDisabledFg = Color(0xFF9A8F86);
 
+
+/// Button label that fits any phone: short labels shrink a little to stay on one line
+/// (so a Tamil word is never cut in half); long sentences wrap between words.
+Widget btnLabel(String label) {
+  final words = label.trim().split(RegExp(r'\s+'));
+  if (label.length <= 24 || words.length <= 2) {
+    return FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, textAlign: TextAlign.center));
+  }
+  return Text(label, textAlign: TextAlign.center, maxLines: 3, softWrap: true);
+}
+
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton(this.label, {super.key, required this.onTap, this.gold = false, this.icon, this.busy = false, this.oneLine = false});
   final String label;
@@ -169,7 +180,7 @@ class PrimaryButton extends StatelessWidget {
             ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: fg))
             : Row(mainAxisSize: MainAxisSize.min, children: [
                 if (icon != null) ...[Icon(icon, size: 19), const SizedBox(width: 8)],
-                Flexible(child: oneLine ? FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1)) : Text(label, textAlign: TextAlign.center, maxLines: 2, softWrap: true)),
+                Flexible(child: oneLine ? FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1)) : btnLabel(label)),
               ]),
       ),
     );
@@ -212,7 +223,7 @@ class OutlineBtn extends StatelessWidget {
                 },
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             if (icon != null) ...[Icon(icon, size: 18), const SizedBox(width: 6)],
-            Flexible(child: Text(label, textAlign: TextAlign.center, maxLines: 2, softWrap: true)),
+            Flexible(child: btnLabel(label)),
           ]),
         ),
       );
