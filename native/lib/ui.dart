@@ -129,14 +129,50 @@ const kDisabledBg = Color(0xFFEAE4DA);
 const kDisabledFg = Color(0xFF9A8F86);
 
 
-/// Button label that fits any phone: short labels shrink a little to stay on one line
-/// (so a Tamil word is never cut in half); long sentences wrap between words.
-Widget btnLabel(String label) {
-  final words = label.trim().split(RegExp(r'\s+'));
-  if (label.length <= 24 || words.length <= 2) {
-    return FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, textAlign: TextAlign.center));
+/// Button label that fits any phone without cutting a Tamil word in half:
+/// fits → one line; a little too wide → shrink up to 15 %; much too wide → wrap between words
+/// (a single word that still does not fit is shrunk on its own line).
+Widget btnLabel(String label) => _BtnLabel(label);
+
+class _BtnLabel extends StatelessWidget {
+  const _BtnLabel(this.label);
+  final String label;
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, k) {
+      final style = DefaultTextStyle.of(context).style;
+      final scaler = MediaQuery.textScalerOf(context);
+      double w(String t) => (TextPainter(text: TextSpan(text: t, style: style), textDirection: TextDirection.ltr, textScaler: scaler, maxLines: 1)..layout()).width;
+      final max = k.maxWidth;
+      if (!max.isFinite) return Text(label, maxLines: 1);
+      final full = w(label);
+      if (full <= max) return Text(label, maxLines: 1, textAlign: TextAlign.center);
+      final words = label.trim().split(RegExp(r'\s+'));
+      if (full * .85 <= max || words.length == 1) {
+        return FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, textAlign: TextAlign.center));
+      }
+      return Column(mainAxisSize: MainAxisSize.min, children: [
+        for (final line in _lines(words, max, w))
+          FittedBox(fit: BoxFit.scaleDown, child: Text(line, maxLines: 1, textAlign: TextAlign.center)),
+      ]);
+    });
   }
-  return Text(label, textAlign: TextAlign.center, maxLines: 3, softWrap: true);
+
+  static List<String> _lines(List<String> words, double max, double Function(String) w) {
+    final out = <String>[];
+    var cur = '';
+    for (final x in words) {
+      final t = cur.isEmpty ? x : '$cur $x';
+      if (cur.isNotEmpty && w(t) > max) {
+        out.add(cur);
+        cur = x;
+      } else {
+        cur = t;
+      }
+    }
+    if (cur.isNotEmpty) out.add(cur);
+    return out;
+  }
 }
 
 class PrimaryButton extends StatelessWidget {
