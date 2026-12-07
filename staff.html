@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4A0D18"><script>(function(){var h=document.documentElement;h.setAttribute("data-a5","");h.setAttribute("data-style","3");h.setAttribute("data-s6","");var m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#4A0D18"})()</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap"><script src="lib/supabase.js?v=2.45.4"></script>
 <title>Staff · சுப்புலட்சுமி தங்க மாளிகை</title>
+<link rel="manifest" href="staff.webmanifest"><link rel="apple-touch-icon" href="staff-icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="STM Staff">
 <style>
 /* ===== THEME TOKENS: Style 1 (blue) values; Style 2 (maroon) below ===== */
 :root{--b2161D1:#2161D1;--b174A9C:#174A9C;--b163E9A:#163E9A;--b0F2F73:#0F2F73;--b2F6FE4:#2F6FE4;--b3D7BEA:#3D7BEA;--b2F6FD6:#2F6FD6;--b4A86E0:#4A86E0;--b6FA0F2:#6FA0F2;--b7FA8F5:#7FA8F5;--b9CC0FF:#9CC0FF;--b172033:#172033;--b3B4A66:#3B4A66;--b687386:#687386;--b5F6B7A:#5F6B7A;--b9AA6BA:#9AA6BA;--bB7C3D6:#B7C3D6;--bCBD5E3:#CBD5E3;--bE1E8F3:#E1E8F3;--bD5E0F0:#D5E0F0;--bD5E2F7:#D5E2F7;--bD9E4F7:#D9E4F7;--bD6E4FB:#D6E4FB;--bC9DCFB:#C9DCFB;--bC3D6F8:#C3D6F8;--bE3ECFF:#E3ECFF;--bE8F1FF:#E8F1FF;--bE4EEFF:#E4EEFF;--bCFE0FF:#CFE0FF;--bE8EEF7:#E8EEF7;--bEEF4FE:#EEF4FE;--bEDF2F9:#EDF2F9;--bF1F6FE:#F1F6FE;--bEAF1FE:#EAF1FE;--bEEF3FB:#EEF3FB;--bEEF2F8:#EEF2F8;--bF2F6FD:#F2F6FD;--bF2F5FA:#F2F5FA;--bF5F7FC:#F5F7FC;--r31_95_209:31,95,209;--r33_97_209:33,97,209;--r20_33_61:20,33,61;--r22_62_154:22,62,154;}
@@ -1558,6 +1559,22 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
  bar.querySelectorAll("[data-g]").forEach(b=>{const k=b.dataset.g;if(I[k])b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+I[k]+'</svg><span>'+L[k]+'</span>'});
  const lo=document.getElementById("slo");if(lo)lo.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+I.out+'</svg><span>வெளியேறு</span>';
 })();
+</script>
+<script>
+// 📲 Staff panel-ஐ phone-ல் App-ஆக நிறுவ: install ஆகும் வரை ஒவ்வொரு முறையும் கேட்கும் ("×" = இந்த முறை மட்டும் மறை)
+(function(){if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)return;
+ var ios=/iphone|ipad|ipod/i.test(navigator.userAgent),dp=null,card=null;
+ function later(){try{return sessionStorage.getItem("stf_inst_later")}catch(e){return null}}
+ addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;if(card)btn()});
+ addEventListener("appinstalled",function(){if(card)card.remove()});
+ function btn(){var g=card&&card.querySelector(".go");if(g)g.textContent=dp?"நிறுவு":"எப்படி?"}
+ function show(){if(card||later())return;card=document.createElement("div");
+  card.style.cssText="position:fixed;z-index:99999;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 24px),440px);box-sizing:border-box;background:#fff;border:1px solid #e3cf9f;border-radius:18px;box-shadow:0 12px 34px rgba(60,10,20,.28);padding:14px;display:flex;gap:12px;align-items:center;font-family:inherit;color:#3a1218";
+  card.innerHTML='<img src="staff-icon-192.png" alt="" style="width:48px;height:48px;border-radius:12px;flex:none"><div style="flex:1;min-width:0"><b style="display:block;font-size:15px;color:#6e1423">Staff App-ஆக நிறுவுங்கள்</b><small style="display:block;font-size:12.5px;color:#6b5a55;line-height:1.45">Phone முகப்பில் "STM Staff" icon — ஒரே தொடுதலில் திறக்கலாம்.</small><div class="how" style="display:none;font-size:12.5px;margin-top:6px;line-height:1.5">'+(ios?'Safari-ல் கீழே <b>பகிர் ⬆</b> → <b>Add to Home Screen</b>.':'Chrome-ல் மேலே வலது <b>⋮</b> → <b>Add to Home screen / Install app</b>.')+'</div></div><button type="button" class="go" style="flex:none;border:0;background:#6e1423;color:#fff;font:700 14px inherit;border-radius:999px;padding:10px 16px;cursor:pointer"></button><button type="button" class="x" aria-label="மூடு" style="position:absolute;top:-10px;right:-6px;width:28px;height:28px;border-radius:50%;border:1px solid #e3cf9f;background:#fff;color:#6b5a55;font-size:16px;line-height:1;cursor:pointer">×</button>';
+  document.body.appendChild(card);btn();
+  card.querySelector(".x").onclick=function(){try{sessionStorage.setItem("stf_inst_later","1")}catch(e){}card.remove();card=null};
+  card.querySelector(".go").onclick=function(){if(!dp){var h=card.querySelector(".how");h.style.display=h.style.display==="none"?"block":"none";return}dp.prompt();dp.userChoice.then(function(r){dp=null;if(r&&r.outcome==="accepted"){card.remove();card=null}else btn()})}}
+ addEventListener("load",function(){setTimeout(show,5000)});})();
 </script>
 <!-- adm-pro:start -->
 <style id="admpro">
