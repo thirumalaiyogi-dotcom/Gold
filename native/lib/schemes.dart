@@ -38,8 +38,33 @@ class SchemeCard extends StatelessWidget {
   final double? width;
   @override
   Widget build(BuildContext context) {
+    final light = s.silver ? const Color(0xFFEFF1F4) : const Color(0xFFF6E7D2);
+    final titleGrad = s.silver
+        ? const LinearGradient(colors: [Colors.white, Color(0xFFD5DDE7)])
+        : const LinearGradient(colors: [Color(0xFFFFF3CF), Color(0xFFE9C46A), Color(0xFFD4A24C)]);
+    Widget chip(IconData i, String t) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: .12),
+            borderRadius: BorderRadius.circular(99),
+            border: Border.all(color: Colors.white.withValues(alpha: .22)),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(i, size: 13, color: light),
+            const SizedBox(width: 4),
+            Text(t, style: sans(12, color: light, weight: FontWeight.w600)),
+          ]),
+        );
     final card = Container(
-      decoration: BoxDecoration(color: C.paper, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.cardLine)),
+      decoration: BoxDecoration(
+        color: C.paper,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE8D6AE)),
+        boxShadow: const [
+          BoxShadow(color: Color(0x1A4A0D18), blurRadius: 22, offset: Offset(0, 10)),
+          BoxShadow(color: Color(0x0D4A0D18), blurRadius: 3, offset: Offset(0, 1)),
+        ],
+      ),
       clipBehavior: Clip.antiAlias,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         _grow(InkWell(
@@ -57,10 +82,18 @@ class SchemeCard extends StatelessWidget {
                     child: Text('${s.months} மாத திட்டம்', style: sans(11.5, color: C.navy2, weight: FontWeight.w700)),
                   ),
                   const SizedBox(height: 10),
-                  Text(s.name, softWrap: true, style: serif(20, color: Colors.white, weight: FontWeight.w700, height: 1.3)),
+                  // gold (or silver) lettering for the scheme name
+                  ShaderMask(
+                    shaderCallback: (r) => titleGrad.createShader(r),
+                    child: Text(s.name, softWrap: true, style: serif(22, color: Colors.white, weight: FontWeight.w700, height: 1.3)),
+                  ),
                   const SizedBox(height: 4),
-                  Text(s.tag, style: sans(13, color: s.silver ? const Color(0xFFEFF1F4) : C.navyMute)),
-                  Text(s.amountRange, style: sans(13, color: s.silver ? const Color(0xFFEFF1F4) : C.navyMute)),
+                  Text(s.tag, style: sans(13.5, color: light, height: 1.45)),
+                  const SizedBox(height: 10),
+                  Wrap(spacing: 6, runSpacing: 6, children: [
+                    if (s.amountRange.isNotEmpty) chip(Icons.payments_outlined, s.amountRange),
+                    chip(Icons.event_repeat_outlined, s.silver ? 'மாதத்தில் பல முறை' : 'மாதம் ஒரு தவணை'),
+                  ]),
                 ]),
               ),
               const SizedBox(width: 12),
@@ -68,13 +101,26 @@ class SchemeCard extends StatelessWidget {
             ]),
           ),
         )),
+        if (!s.silver)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(colors: [Color(0xFFFBF1DC), Color(0xFFFFF9EE)]),
+              border: Border(bottom: BorderSide(color: Color(0xFFF0E3C4))),
+            ),
+            child: Row(children: [
+              const Icon(Icons.auto_awesome, size: 15, color: Color(0xFFB8862B)),
+              const SizedBox(width: 6),
+              Expanded(child: Text('சேதாரம் + செய்கூலி 100% தள்ளுபடி', maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(13, color: const Color(0xFF7A5A1E), weight: FontWeight.w700))),
+            ]),
+          ),
         Padding(
           padding: const EdgeInsets.all(12),
           child: IntrinsicHeight(
             child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Expanded(child: OutlineBtn('விவரங்கள்', onTap: () => openScheme(context, s))),
+              Expanded(flex: 2, child: OutlineBtn('விவரங்கள்', onTap: () => openScheme(context, s))),
               const SizedBox(width: 10),
-              Expanded(child: PrimaryButton('இப்போதே சேருங்கள்', onTap: () => openEnrol(context, s))),
+              Expanded(flex: 3, child: PrimaryButton('இப்போதே சேருங்கள்', onTap: () => openEnrol(context, s))),
             ]),
           ),
         ),
@@ -92,9 +138,15 @@ class _Coin extends StatelessWidget {
   final Scheme s;
   @override
   Widget build(BuildContext context) {
-    final img = Image.asset('assets/coin.png', width: 64, height: 64, errorBuilder: (_, __, ___) => const Icon(Icons.circle, size: 64, color: C.gold));
+    final img = Image.asset('assets/coin.png', width: 70, height: 70, errorBuilder: (_, __, ___) => const Icon(Icons.circle, size: 70, color: C.gold));
     return Column(mainAxisSize: MainAxisSize.min, children: [
-      s.silver ? ColorFiltered(colorFilter: const ColorFilter.matrix(<double>[0.33, 0.33, 0.33, 0, 20, 0.33, 0.33, 0.33, 0, 20, 0.33, 0.33, 0.33, 0, 24, 0, 0, 0, 1, 0]), child: img) : img,
+      // soft glow behind the coin
+      Container(
+        decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [
+          BoxShadow(color: (s.silver ? const Color(0xFFDCE4EE) : const Color(0xFFF3C96B)).withValues(alpha: .45), blurRadius: 26, spreadRadius: 2),
+        ]),
+        child: s.silver ? ColorFiltered(colorFilter: const ColorFilter.matrix(<double>[0.33, 0.33, 0.33, 0, 20, 0.33, 0.33, 0.33, 0, 20, 0.33, 0.33, 0.33, 0, 24, 0, 0, 0, 1, 0]), child: img) : img,
+      ),
       Container(
         margin: const EdgeInsets.only(top: 2),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
