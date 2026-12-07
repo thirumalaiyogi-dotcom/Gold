@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <base href="/web/">
+  <meta charset="UTF-8">
+  <meta name="facebook-domain-verification" content="dcm1z3vgtwmpgame1emvogenothyk6" />
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="சுப்புலட்சுமி தங்க மாளிகை, புளியங்குடி — தங்க சேமிப்புத் திட்டம், Passbook, இன்றைய விலை, நகை டிசைன்கள்">
+  <meta name="theme-color" content="#6E1423">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="STM Digi Gold">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+  <title>சுப்புலட்சுமி தங்க மாளிகை</title>
+  <style>
+    html, body { background: #FBF8F1; margin: 0; }
+    #stmi { position: fixed; z-index: 2147483000; left: 50%; transform: translateX(-50%) translateY(140%);
+      bottom: calc(86px + env(safe-area-inset-bottom, 0px)); width: min(calc(100% - 24px), 440px); box-sizing: border-box;
+      background: #fff; border: 1px solid #E3CF9F; border-radius: 18px; box-shadow: 0 12px 34px rgba(60,10,20,.28);
+      padding: 14px; display: flex; gap: 12px; align-items: center; font-family: 'Noto Sans Tamil', system-ui, sans-serif;
+      transition: transform .45s cubic-bezier(.2,.8,.2,1); color: #3A1218; }
+    #stmi.on { transform: translateX(-50%) translateY(0); }
+    #stmi img { width: 48px; height: 48px; border-radius: 12px; flex: none; }
+    #stmi .t { flex: 1; min-width: 0; }
+    #stmi b { display: block; font-size: 15px; line-height: 1.35; color: #6E1423; }
+    #stmi small { display: block; font-size: 12.5px; line-height: 1.45; color: #6B5A55; margin-top: 2px; }
+    #stmi .go { flex: none; border: 0; background: #6E1423; color: #fff; font: 700 14px inherit; font-family: inherit;
+      border-radius: 999px; padding: 10px 16px; cursor: pointer; }
+    #stmi .x { position: absolute; top: -10px; right: -6px; width: 28px; height: 28px; border-radius: 50%;
+      border: 1px solid #E3CF9F; background: #fff; color: #6B5A55; font-size: 16px; line-height: 1; cursor: pointer; }
+
+    #stmn { position: fixed; inset: 0; z-index: 2147483001; display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: rgba(30,6,12,.55); opacity: 0; transition: opacity .3s ease; font-family: 'Noto Sans Tamil', system-ui, sans-serif; }
+    #stmn.on { opacity: 1; }
+    #stmn .box { width: min(100%, 400px); background: #fffdf8; border-radius: 26px; padding: 26px 22px 20px; text-align: center;
+      box-shadow: 0 24px 60px rgba(40,5,12,.45); border: 1px solid #ead8ad; transform: translateY(16px) scale(.97); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+    #stmn.on .box { transform: none; }
+    #stmn .bell { width: 84px; height: 84px; margin: 0 auto 12px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 42px;
+      background: radial-gradient(circle at 35% 30%, #fff3cf, #e9c46a 60%, #b8862b); box-shadow: 0 10px 26px rgba(184,134,43,.45); animation: ring 2.4s ease-in-out infinite; }
+    @keyframes ring { 0%,60%,100% { transform: rotate(0) } 65% { transform: rotate(14deg) } 72% { transform: rotate(-12deg) } 79% { transform: rotate(8deg) } 86% { transform: rotate(-4deg) } }
+    #stmn h2 { margin: 0 0 6px; font-size: 21px; color: #6E1423; line-height: 1.35; }
+    #stmn p { margin: 0 0 14px; font-size: 14.5px; color: #5a4a45; line-height: 1.6; }
+    #stmn ul { list-style: none; margin: 0 0 18px; padding: 0; text-align: left; }
+    #stmn li { display: flex; gap: 10px; align-items: center; padding: 9px 12px; margin-bottom: 7px; background: #fbf3e2; border-radius: 12px; font-size: 14.5px; color: #3A1218; }
+    #stmn .ok { width: 100%; border: 0; border-radius: 999px; padding: 15px; font: 700 17px inherit; font-family: inherit; color: #fff; background: #6E1423;
+      box-shadow: 0 8px 20px rgba(110,20,35,.35); cursor: pointer; }
+    #stmn .later { margin-top: 10px; border: 0; background: none; color: #8a7a74; font: 600 14px inherit; font-family: inherit; cursor: pointer; padding: 8px; }
+    #stmi .how { display: none; font-size: 12.5px; color: #3A1218; margin-top: 6px; line-height: 1.5; }
+    #stmi.showhow .how { display: block; }
+  </style>
+</head>
+<body>
+  <script src="flutter_bootstrap.js" async></script>
+  <script>
+  (function () {
+    var SB = 'https://efvcsxgzxkfcqjhgvniz.supabase.co', KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVmdmNzeGd6eGtmY3FqaGd2bml6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkwMTM3NTQsImV4cCI6MjA5NDU4OTc1NH0.b_y6Hm61BVbDJmERAF_CEGcPIEZi51xL2SgAqZJlqI4';
+    if ('serviceWorker' in navigator) addEventListener('load', function () { navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {}); });
+    var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
+
+    // ---------- 🔔 Notification: big card, asked on every visit until the customer allows ----------
+    var PUSH_OK = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+    var cred = null; // mobile + mPIN from the app after login (links reminders to this customer)
+    function pushCall(b) {
+      return fetch(SB + '/functions/v1/push', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify(b) })
+        .then(function (r) { return r.json(); }).catch(function () { return { ok: false }; });
+    }
+    function b64u8(s) { var p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, function (c) { return c.charCodeAt(0); }); }
+    function pushSync() {
+      if (!PUSH_OK || Notification.permission !== 'granted') return Promise.resolve();
+      return navigator.serviceWorker.ready.then(function (reg) {
+        return reg.pushManager.getSubscription().then(function (sub) {
+          if (sub) return sub;
+          return pushCall({ action: 'key' }).then(function (k) { if (!k.ok) throw 0; return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u8(k.key) }); });
+        });
+      }).then(function (sub) {
+        var b = { action: 'sub', sub: sub.toJSON() };
+        if (cred) { b.mobile = cred[0]; b.pin = cred[1]; }
+        return pushCall(b);
+      }).catch(function () {});
+    }
+    // called by the app right after login
+    window.stmPushLink = function (m, p) { cred = [m, p]; pushSync(); };
+    function askPush(done) {
+      if (!PUSH_OK || Notification.permission !== 'default' || ss('stm_push_later')) { pushSync(); return done(); }
+      var d = document.createElement('div');
+      d.id = 'stmn'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+      d.innerHTML = '<div class="box"><div class="bell">🔔</div><h2>அறிவிப்புகளை இயக்குங்கள்</h2>' +
+        '<p>முக்கியத் தகவல்கள் உடனே உங்கள் phone-க்கு வரும்.</p>' +
+        '<ul><li>📈 இன்றைய தங்க / வெள்ளி விலை மாற்றம்</li><li>📅 தவணை நினைவூட்டல்</li><li>🎁 சலுகைகள், புதிய டிசைன்கள்</li><li>💬 கடையின் பதில்</li></ul>' +
+        '<button type="button" class="ok">🔔 அனுமதி கொடு</button><br><button type="button" class="later">பிறகு</button></div>';
+      document.body.appendChild(d);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { d.classList.add('on'); }); });
+      function close() { d.classList.remove('on'); setTimeout(function () { d.remove(); done(); }, 320); }
+      d.querySelector('.later').onclick = function () { ss('stm_push_later', '1'); close(); };
+      d.querySelector('.ok').onclick = function () {
+        Notification.requestPermission().then(function (r) { if (r === 'granted') pushSync(); close(); });
+      };
+    }
+
+    // ---------- 📲 Install: asked on every visit until installed ("×" hides it for this visit only) ----------
+    var deferred = null, card = null;
+    addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; if (card) setBtn(); });
+    addEventListener('appinstalled', function () { hide(); });
+    function setBtn() {
+      var g = card && card.querySelector('.go'); if (!g) return;
+      g.textContent = deferred ? 'நிறுவு' : 'எப்படி?';
+    }
+    function showInstall() {
+      if (standalone || card || ss('stm_install_later')) return;
+      card = document.createElement('div');
+      card.id = 'stmi'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'App-ஆக நிறுவ');
+      card.innerHTML = '<img src="icons/Icon-192.png" alt=""><div class="t"><b>App-ஆக நிறுவுங்கள்</b><small>முகப்புத் திரையிலிருந்து ஒரே தொடுதலில் திறக்கலாம்.</small>' +
+        '<div class="how">' + (ios ? 'Safari-ல் கீழே உள்ள <b style="display:inline;color:#3A1218;font-size:inherit">பகிர் ⬆</b> → <b style="display:inline;color:#3A1218;font-size:inherit">Add to Home Screen</b>.'
+          : 'Chrome-ல் மேலே வலது <b style="display:inline;color:#3A1218;font-size:inherit">⋮</b> → <b style="display:inline;color:#3A1218;font-size:inherit">Add to Home screen / Install app</b>.') + '</div></div>' +
+        '<button type="button" class="go"></button><button type="button" class="x" aria-label="மூடு">×</button>';
+      document.body.appendChild(card);
+      setBtn();
+      requestAnimationFrame(function () { requestAnimationFrame(function () { card.classList.add('on'); }); });
+      card.querySelector('.x').onclick = function () { ss('stm_install_later', '1'); hide(); };
+      card.querySelector('.go').onclick = function () {
+        if (!deferred) { card.classList.toggle('showhow'); return; }
+        deferred.prompt();
+        deferred.userChoice.then(function (r) { deferred = null; if (r && r.outcome === 'accepted') hide(); else setBtn(); });
+      };
+    }
+    function hide() { if (!card) return; card.classList.remove('on'); var c = card; card = null; setTimeout(function () { c.remove(); }, 500); }
+
+    // order: app opens → 4 s → notification card (if not yet allowed) → 2 s → install card
+    addEventListener('load', function () {
+      setTimeout(function () { askPush(function () { setTimeout(showInstall, 2000); }); }, 4000);
+    });
+  })();
+  </script>
+</body>
+</html>
