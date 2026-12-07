@@ -120,7 +120,7 @@ class SchemeCard extends StatelessWidget {
             child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Expanded(flex: 2, child: OutlineBtn('விவரங்கள்', onTap: () => openScheme(context, s))),
               const SizedBox(width: 10),
-              Expanded(flex: 3, child: PrimaryButton('இப்போதே சேருங்கள்', onTap: () => openEnrol(context, s))),
+              Expanded(flex: 3, child: PrimaryButton('இப்போதே சேருங்கள்', oneLine: true, onTap: () => openEnrol(context, s))),
             ]),
           ),
         ),

@@ -129,8 +129,9 @@ const kDisabledBg = Color(0xFFEAE4DA);
 const kDisabledFg = Color(0xFF9A8F86);
 
 class PrimaryButton extends StatelessWidget {
-  const PrimaryButton(this.label, {super.key, required this.onTap, this.gold = false, this.icon, this.busy = false});
+  const PrimaryButton(this.label, {super.key, required this.onTap, this.gold = false, this.icon, this.busy = false, this.oneLine = false});
   final String label;
+  final bool oneLine; // shrink the text a little instead of wrapping to two lines
   final VoidCallback? onTap;
   final bool gold;
   final IconData? icon;
@@ -168,7 +169,7 @@ class PrimaryButton extends StatelessWidget {
             ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: fg))
             : Row(mainAxisSize: MainAxisSize.min, children: [
                 if (icon != null) ...[Icon(icon, size: 19), const SizedBox(width: 8)],
-                Flexible(child: Text(label, textAlign: TextAlign.center, maxLines: 2, softWrap: true)),
+                Flexible(child: oneLine ? FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1)) : Text(label, textAlign: TextAlign.center, maxLines: 2, softWrap: true)),
               ]),
       ),
     );
