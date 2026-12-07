@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'data.dart';
@@ -318,6 +319,11 @@ class _EnrolPageState extends State<EnrolPage> {
     super.initState();
     Usage.screen('சேர் படிவம்');
     if (app.mobile.length == 10) mobile.text = app.mobile;
+    // website link with a friend's code (…/?ref=CODE) fills the reference box
+    if (kIsWeb) {
+      final r = (Uri.base.queryParameters['ref'] ?? '').trim().toUpperCase();
+      if (RegExp(r'^[A-Z0-9]{3,12}$').hasMatch(r)) refc.text = r;
+    }
     // an old error message disappears as soon as the customer corrects the field
     for (final c in [name, mobile, addr, city, pin, amount, nominee, refc, panC, aadC]) {
       c.addListener(() {

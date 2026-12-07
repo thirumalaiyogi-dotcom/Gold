@@ -13,3 +13,9 @@ cp -r .well-known dist/
 # into branch native-site. If it can't be fetched, the rest of the site still deploys.
 ( mkdir -p dist/web && curl -fsSL --retry 3 https://codeload.github.com/thirumalaiyogi-dotcom/Gold/tar.gz/refs/heads/native-site \
   | tar -xz --strip-components=1 -C dist/web && rm -f dist/web/build-web.log ) || { echo "native-site not available, skipping /web/"; rm -rf dist/web; }
+
+# Main address opens the App: "/" → /web/ (only when the /web/ build is present). The old one-page website stays at /classic.html.
+if [ -f dist/web/index.html ]; then
+  mv dist/index.html dist/classic.html
+  cp home.html dist/index.html
+fi
