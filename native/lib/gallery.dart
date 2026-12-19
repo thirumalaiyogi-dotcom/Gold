@@ -646,6 +646,7 @@ class _DesignPageState extends State<DesignPage> {
                     side: const BorderSide(color: C.gold, width: 1.5),
                     shape: const StadiumBorder(),
                     foregroundColor: C.goldSoft,
+                    backgroundColor: const Color(0x14FFFFFF),
                   ),
                   onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VisitPage())),
                   icon: const Icon(Icons.event_available, size: 19, color: C.goldSoft),
