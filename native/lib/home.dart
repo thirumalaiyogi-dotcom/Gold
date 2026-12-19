@@ -235,28 +235,21 @@ class _BottomNav extends StatelessWidget {
       [Icons.notifications_none, 'அறிவிப்பு', Icons.notifications],
       [Icons.person_outline, 'கணக்கு', Icons.person],
     ];
-    // Floating pill bar: white card with a gold hairline; the selected tab gets a maroon chip with a gold icon.
-    return ColoredBox(
-      color: C.ivory,
+    // 2026-12-19 mockup style: full-width maroon bar with rounded top; selected tab = gold icon, gold label, gold underline.
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF7E1F2E), C.navy2]),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        boxShadow: [BoxShadow(color: Color(0x334A0D18), blurRadius: 18, offset: Offset(0, -4))],
+      ),
       child: SafeArea(
         top: false,
-        minimum: const EdgeInsets.only(bottom: 8),
-        child: Container(
+        child: SizedBox(
           height: 68,
-          margin: const EdgeInsets.fromLTRB(12, 4, 12, 0),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(26),
-            border: Border.all(color: const Color(0xFFEBDDBD)),
-            boxShadow: const [
-              BoxShadow(color: Color(0x1A4A0D18), blurRadius: 22, offset: Offset(0, 8)),
-              BoxShadow(color: Color(0x0A4A0D18), blurRadius: 4, offset: Offset(0, 1)),
-            ],
-          ),
           child: Row(
             children: List.generate(items.length, (i) {
               final on = i == index;
-              final icon = Icon((on ? items[i][2] : items[i][0]) as IconData, color: on ? C.gold : C.mute, size: 23);
+              final icon = Icon((on ? items[i][2] : items[i][0]) as IconData, color: on ? C.gold : const Color(0xFFEAD9B8), size: 24);
               return Expanded(
                 child: Semantics(
                   selected: on,
@@ -265,36 +258,36 @@ class _BottomNav extends StatelessWidget {
                   child: InkResponse(
                     onTap: () => onTap(i),
                     radius: 34,
+                    highlightColor: const Color(0x14FFFFFF),
+                    splashColor: const Color(0x22D6B56D),
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeOutCubic,
-                        padding: EdgeInsets.symmetric(horizontal: on ? 16 : 8, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: on ? C.navy : Colors.transparent,
-                          borderRadius: BorderRadius.circular(99),
-                          boxShadow: on ? const [BoxShadow(color: Color(0x406E1423), blurRadius: 10, offset: Offset(0, 4))] : const [],
-                        ),
-                        child: TweenAnimationBuilder<double>(
-                          key: ValueKey('nav$i$on'),
-                          tween: Tween<double>(begin: on ? 0.78 : 1.0, end: 1.0),
-                          duration: const Duration(milliseconds: 460),
-                          curve: Curves.elasticOut,
-                          builder: (_, v, child) => Transform.scale(scale: v, child: child),
-                          child: i == 3
-                              ? ValueListenableBuilder<int>(
-                                  valueListenable: Notify.unread,
-                                  builder: (_, n, child) => Badge(isLabelVisible: n > 0, label: Text('$n'), backgroundColor: C.red, child: child),
-                                  child: icon,
-                                )
-                              : icon,
-                        ),
+                      TweenAnimationBuilder<double>(
+                        key: ValueKey('nav$i$on'),
+                        tween: Tween<double>(begin: on ? 0.78 : 1.0, end: 1.0),
+                        duration: const Duration(milliseconds: 460),
+                        curve: Curves.elasticOut,
+                        builder: (_, v, child) => Transform.scale(scale: v, child: child),
+                        child: i == 3
+                            ? ValueListenableBuilder<int>(
+                                valueListenable: Notify.unread,
+                                builder: (_, n, child) => Badge(isLabelVisible: n > 0, label: Text('$n'), backgroundColor: C.red, child: child),
+                                child: icon,
+                              )
+                            : icon,
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 3),
                       AnimatedDefaultTextStyle(
                         duration: const Duration(milliseconds: 220),
-                        style: sans(11, color: on ? C.navy : C.mute, weight: on ? FontWeight.w700 : FontWeight.w500),
+                        style: sans(11, color: on ? C.gold : const Color(0xFFEAD9B8), weight: on ? FontWeight.w700 : FontWeight.w500),
                         child: FittedBox(fit: BoxFit.scaleDown, child: Text(items[i][1] as String, maxLines: 1)),
+                      ),
+                      const SizedBox(height: 3),
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 260),
+                        curve: Curves.easeOutCubic,
+                        width: on ? 20 : 0,
+                        height: 2.5,
+                        decoration: BoxDecoration(color: C.gold, borderRadius: BorderRadius.circular(2)),
                       ),
                     ]),
                   ),
@@ -339,8 +332,8 @@ class HomeTab extends StatelessWidget {
         padding: EdgeInsets.fromLTRB(16, top + 8, 16, 18),
         child: Column(children: [
           Row(children: [
-            const SizedBox(width: 48),
-            Expanded(child: Center(child: Hero(tag: 'logo', child: Image.asset('assets/logo.png', height: 46)))),
+            Hero(tag: 'logo', child: Image.asset('assets/logo.png', height: 44)),
+            const Spacer(),
             SizedBox(
               width: 48,
               height: 48,
@@ -359,8 +352,17 @@ class HomeTab extends StatelessWidget {
               ),
             ),
           ]),
-          const SizedBox(height: 6),
-          Text(app.loggedIn ? '${_greet()}, ${Demo.firstName} 🙏' : _greet(), style: sans(16.5, color: C.ink, weight: FontWeight.w700)),
+          const SizedBox(height: 14),
+          // greeting: small line + the customer's name in large maroon serif (mockup "Welcome back, Karthik")
+          Align(
+            alignment: Alignment.centerLeft,
+            child: app.loggedIn
+                ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('${_greet()},', style: sans(14.5, color: C.mute, weight: FontWeight.w600)),
+                    FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(Demo.firstName, maxLines: 1, style: serif(26, color: C.navy, weight: FontWeight.w700, height: 1.3))),
+                  ])
+                : Text(_greet(), style: serif(22, color: C.navy, weight: FontWeight.w700, height: 1.3)),
+          ),
           const FestRibbon(),
           const SizedBox(height: 14),
           if (app.loggedIn && app.pb != null) ...[
@@ -400,7 +402,7 @@ class HomeTab extends StatelessWidget {
           // ---------- நகை வகைகள் (shop photos, swipe) ----------
           if (app.cats.isNotEmpty) ...[
             const SizedBox(height: 28),
-            const SectionTitle('நகை வகைகள்'),
+            const SectionTitle('நகை வகைகள்', center: true),
             const CategoryStrip(),
           ],
           if (app.loggedIn && Demo.payments.isNotEmpty) ...[
@@ -451,42 +453,28 @@ class _RateBoard extends StatelessWidget {
   Widget build(BuildContext context) {
     void open() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RatePage()));
     Widget tile(String label, String value, num change, int dec, String img) => Expanded(
-          child: Material(
-            color: C.paper,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: const BorderSide(color: C.cardLine)),
-            shadowColor: const Color(0x404A0D18),
-            elevation: 2,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(20),
-              onTap: open,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(10, 14, 10, 14),
-                child: Row(children: [
-                  Image.asset(img, width: 38, height: 34, fit: BoxFit.contain),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-                      FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(label, maxLines: 1, style: sans(12.5, color: C.head, weight: FontWeight.w700))),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text.rich(TextSpan(children: [
-                          TextSpan(text: value, style: serif(22, color: C.navy, weight: FontWeight.w700, height: 1.25)),
-                          TextSpan(text: '/g', style: sans(13, color: C.mute)),
-                        ])),
-                      ),
-                      // always one line, so both cards keep the same height
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(change == 0 ? '● மாற்றமில்லை' : '${change > 0 ? '▲' : '▼'} ${rupees(change.abs(), decimals: dec)}',
-                            maxLines: 1, style: sans(12.5, color: change == 0 ? C.mute : C.navy, weight: FontWeight.w700)),
-                      ),
-                    ]),
-                  ),
-                ]),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(8, 14, 8, 14),
+            child: Column(children: [
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Image.asset(img, width: 26, height: 24, fit: BoxFit.contain),
+                const SizedBox(width: 6),
+                Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: sans(13, color: C.head, weight: FontWeight.w700)))),
+              ]),
+              const SizedBox(height: 4),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text.rich(TextSpan(children: [
+                  TextSpan(text: value, style: serif(24, color: C.navy, weight: FontWeight.w700, height: 1.25)),
+                  TextSpan(text: '/g', style: sans(13, color: C.mute)),
+                ])),
               ),
-            ),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(change == 0 ? '● மாற்றமில்லை' : '${change > 0 ? '▲' : '▼'} ${rupees(change.abs(), decimals: dec)}',
+                    maxLines: 1, style: sans(12.5, color: change == 0 ? C.mute : (change > 0 ? C.green : C.red), weight: FontWeight.w700)),
+              ),
+            ]),
           ),
         );
     if (Demo.gold22 == 0 && !app.rateError && app.rate == null) {
@@ -502,41 +490,48 @@ class _RateBoard extends StatelessWidget {
     // header: "இன்றைய விலை" + date chip (amber when it is an older day's rate) — the whole block opens the rate page
     final today = Demo.rateIsToday;
     final u = Demo.rateDay;
-    final header = Semantics(
+    return Semantics(
       button: true,
       label: today ? 'இன்றைய விலை, விலை நிலவரம் பார்க்க' : '$u விலை, இன்றைய விலை இன்னும் பதிவாகவில்லை',
-      child: InkWell(
-        onTap: open,
-        borderRadius: BorderRadius.circular(10),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(4, 0, 0, 8),
-          child: Row(children: [
-            Text('இன்றைய விலை', style: sans(14.5, color: C.ink, weight: FontWeight.w700)),
-            const Spacer(),
-            if (u.isNotEmpty)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                decoration: BoxDecoration(
-                  color: today ? const Color(0xFFF1E8D2) : const Color(0xFFFFEBC7),
-                  borderRadius: BorderRadius.circular(99),
-                  border: Border.all(color: today ? C.line2 : const Color(0xFFE0A33A)),
-                ),
-                child: Text(today ? 'இன்று' : u, style: sans(12, color: today ? C.goldText : const Color(0xFF8A5300), weight: FontWeight.w700)),
-              ),
-            const SizedBox(width: 2),
-            const Icon(Icons.chevron_right, size: 20, color: C.goldText),
+      child: Material(
+        color: C.paper,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: const BorderSide(color: C.line2)),
+        clipBehavior: Clip.antiAlias,
+        elevation: 3,
+        shadowColor: const Color(0x404A0D18),
+        child: InkWell(
+          onTap: open,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            // maroon header strip
+            Container(
+              padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
+              decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF8A2433), C.navy, C.navy2])),
+              child: Row(children: [
+                Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('இன்றைய தங்க விலை', maxLines: 1, style: serif(17, color: Colors.white, weight: FontWeight.w600)))),
+                if (u.isNotEmpty)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: today ? const Color(0x33D6B56D) : const Color(0xFFFFEBC7),
+                      borderRadius: BorderRadius.circular(99),
+                      border: Border.all(color: today ? C.gold : const Color(0xFFE0A33A)),
+                    ),
+                    child: Text(today ? 'இன்று' : u, style: sans(12, color: today ? C.goldSoft : const Color(0xFF8A5300), weight: FontWeight.w700)),
+                  ),
+                const Icon(Icons.chevron_right, size: 22, color: C.goldSoft),
+              ]),
+            ),
+            IntrinsicHeight(
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                tile('தங்கம் 22K', Demo.gold22 > 0 ? rupees(Demo.gold22) : '—', Demo.goldChange, 0, 'assets/gold.png'),
+                const VerticalDivider(width: 1, thickness: 1, indent: 14, endIndent: 14, color: C.line2),
+                tile('வெள்ளி', Demo.silverRate > 0 ? rupees(Demo.silverRate, decimals: _dec(Demo.silverRate)) : '—', Demo.silverChange, _dec(Demo.silverChange.toDouble()), 'assets/silver.png'),
+              ]),
+            ),
           ]),
         ),
       ),
     );
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      header,
-      IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      tile('தங்கம் 22K', Demo.gold22 > 0 ? rupees(Demo.gold22) : '—', Demo.goldChange, 0, 'assets/gold.png'),
-      const SizedBox(width: 12),
-      tile('வெள்ளி', Demo.silverRate > 0 ? rupees(Demo.silverRate, decimals: _dec(Demo.silverRate)) : '—', Demo.silverChange, _dec(Demo.silverChange.toDouble()), 'assets/silver.png'),
-      ])),
-    ]);
   }
 }
 

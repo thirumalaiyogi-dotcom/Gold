@@ -11,7 +11,7 @@ import 'package:google_fonts/google_fonts.dart';
 class C {
   static const navy = Color(0xFF6E1423);
   static const navy2 = Color(0xFF4A0D18);
-  static const ivory = Color(0xFFFAF7EF);
+  static const ivory = Color(0xFFFBF5E8); // 2026-12-19 warmer cream (new mockup style)
   static const navy3 = Color(0xFF801F32);
   static const paper = Color(0xFFFFFFFF);
   static const ink = Color(0xFF392027);
@@ -266,12 +266,41 @@ class OutlineBtn extends StatelessWidget {
 }
 
 class SectionTitle extends StatelessWidget {
-  const SectionTitle(this.text, {super.key, this.action, this.onAction});
+  const SectionTitle(this.text, {super.key, this.action, this.onAction, this.center = false});
   final String text;
   final String? action;
   final VoidCallback? onAction;
+  /// centered title under a small gold lotus divider (2026-12-19 mockup style)
+  final bool center;
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => center ? _centered() : _plain();
+
+  Widget _centered() {
+    Widget line(bool left) => Expanded(
+          child: Container(
+            height: 1.2,
+            decoration: BoxDecoration(gradient: LinearGradient(colors: left ? [const Color(0x00D6B56D), C.gold] : [C.gold, const Color(0x00D6B56D)])),
+          ),
+        );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Column(children: [
+        Row(children: [
+          const SizedBox(width: 40),
+          line(true),
+          const Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Icon(Icons.spa, size: 18, color: C.gold)),
+          line(false),
+          const SizedBox(width: 40),
+        ]),
+        const SizedBox(height: 4),
+        FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1, style: serif(21, color: C.navy, height: 1.3))),
+        if (action != null)
+          InkWell(onTap: onAction, child: Padding(padding: const EdgeInsets.all(4), child: Text(action!, style: sans(13, color: C.goldText, weight: FontWeight.w600)))),
+      ]),
+    );
+  }
+
+  Widget _plain() => Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Expanded(
