@@ -469,10 +469,14 @@ class _RateBoard extends StatelessWidget {
                   TextSpan(text: '/g', style: sans(13, color: C.mute)),
                 ])),
               ),
+              // ▲▼ glyphs are missing from the web Tamil font (showed as boxes) → Material arrow icons
               FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(change == 0 ? '● மாற்றமில்லை' : '${change > 0 ? '▲' : '▼'} ${rupees(change.abs(), decimals: dec)}',
-                    maxLines: 1, style: sans(12.5, color: change == 0 ? C.mute : (change > 0 ? C.green : C.red), weight: FontWeight.w700)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (change != 0) Icon(change > 0 ? Icons.arrow_drop_up : Icons.arrow_drop_down, size: 22, color: change > 0 ? C.green : C.red),
+                  Text(change == 0 ? 'மாற்றமில்லை' : rupees(change.abs(), decimals: dec),
+                      maxLines: 1, style: sans(12.5, color: change == 0 ? C.mute : (change > 0 ? C.green : C.red), weight: FontWeight.w700)),
+                ]),
               ),
             ]),
           ),

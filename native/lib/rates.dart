@@ -129,7 +129,10 @@ class _RatePageState extends State<RatePage> {
               const SizedBox(width: 10),
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
-                child: Text(diff == 0 ? 'மாற்றம் இல்லை' : '${diff > 0 ? '▲' : '▼'} ${rupees(diff.abs(), decimals: dec)} ${diff > 0 ? 'கூடுதல்' : 'குறைவு'}', style: sans(13.5, color: C.navy, weight: FontWeight.w700)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (diff != 0) Icon(diff > 0 ? Icons.arrow_drop_up : Icons.arrow_drop_down, size: 22, color: C.navy),
+                  Text(diff == 0 ? 'மாற்றம் இல்லை' : '${rupees(diff.abs(), decimals: dec)} ${diff > 0 ? 'கூடுதல்' : 'குறைவு'}', style: sans(13.5, color: C.navy, weight: FontWeight.w700)),
+                ]),
               ),
             ]),
             const SizedBox(height: 14),
