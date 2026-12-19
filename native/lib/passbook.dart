@@ -37,8 +37,8 @@ class PaymentRow extends StatelessWidget {
           width: entry ? 30 : 38,
           height: entry ? 30 : 38,
           alignment: Alignment.center,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFFFFF7E0), border: Border.all(color: C.goldLine)),
-          child: Text(entry && p.length > 7 ? '${p[7]}' : n, style: serif(entry ? 13.5 : 16, color: C.goldText)),
+          decoration: BoxDecoration(shape: BoxShape.circle, color: C.navy, border: Border.all(color: C.gold, width: 1.2)),
+          child: Text(entry && p.length > 7 ? '${p[7]}' : n, style: serif(entry ? 13.5 : 16, color: Colors.white)),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -58,7 +58,7 @@ class PaymentRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(rupees(amt), style: serif(17, weight: FontWeight.w700)),
+              Text(rupees(amt), style: serif(17, color: C.green, weight: FontWeight.w700)),
             ]),
             const SizedBox(height: 3),
             Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(12.5, color: C.mute)),
@@ -320,29 +320,35 @@ class _PassbookTabState extends State<PassbookTab> {
       // 1. summary
       LuxCard(
         inner: true,
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+        padding: EdgeInsets.zero,
         child: Column(children: [
-          Text('${Demo.scheme} திட்டம்', textAlign: TextAlign.center, style: sans(15, color: C.goldText, weight: FontWeight.w700, height: 1.35)),
+          // 2026-12-19 mockup: the money part sits on maroon velvet, the details stay on cream below
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+            decoration: velvetDeco(alignment: Alignment.topLeft, silver: Demo.silver),
+            child: Column(children: [
+          Text('${Demo.scheme} திட்டம்', textAlign: TextAlign.center, style: serif(18, color: Demo.silver ? const Color(0xFFE6E9EE) : C.goldSoft, weight: FontWeight.w700, height: 1.35)),
           if (Demo.member.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Text('கணக்கு எண் ${Demo.member}', textAlign: TextAlign.center, style: sans(13, color: C.mute, weight: FontWeight.w600)),
+              child: Text('கணக்கு எண் ${Demo.member}', textAlign: TextAlign.center, style: sans(13, color: C.navyMute, weight: FontWeight.w600)),
             ),
           const SizedBox(height: 12),
-          Text('மொத்த சேமிப்பு', style: sans(12, color: C.goldText, weight: FontWeight.w600).copyWith(letterSpacing: 1.6)),
+          Text('மொத்த சேமிப்பு', style: sans(12, color: C.goldSoft, weight: FontWeight.w600).copyWith(letterSpacing: 1.6)),
           GoldShine(
             delay: const Duration(milliseconds: 1000),
             child: TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: total.toDouble()),
               duration: const Duration(milliseconds: 900),
               curve: Curves.easeOutCubic,
-              builder: (_, v, __) => Text(rupees(v), style: serif(46, height: 1.2, weight: FontWeight.w700)),
+              builder: (_, v, __) => Text(rupees(v), style: serif(46, color: Colors.white, height: 1.2, weight: FontWeight.w700)),
             ),
           ),
           if (Demo.grams)
             Text.rich(TextSpan(children: [
-              TextSpan(text: 'சேர்ந்த தங்கம் ', style: sans(14)),
-              TextSpan(text: '${grams.toStringAsFixed(3)} கிராம்', style: sans(14, color: C.goldText, weight: FontWeight.w700)),
+              TextSpan(text: 'சேர்ந்த தங்கம் ', style: sans(14, color: Colors.white)),
+              TextSpan(text: '${grams.toStringAsFixed(3)} கிராம்', style: sans(14, color: C.goldSoft, weight: FontWeight.w700)),
             ])),
           const SizedBox(height: 14),
           // progress
@@ -351,16 +357,21 @@ class _PassbookTabState extends State<PassbookTab> {
             child: LinearProgressIndicator(
               value: Demo.months == 0 ? 0 : (paid / Demo.months).clamp(0.0, 1.0),
               minHeight: 8,
-              backgroundColor: const Color(0xFFF1E8D2),
+              backgroundColor: const Color(0x33FFFFFF),
               valueColor: const AlwaysStoppedAnimation(C.gold),
             ),
           ),
           const SizedBox(height: 6),
           Row(children: [
-            Text('$paid / ${Demo.months} ${Demo.silver ? 'மாதம்' : 'தவணை'}', style: sans(13, weight: FontWeight.w700)),
+            Text('$paid / ${Demo.months} ${Demo.silver ? 'மாதம்' : 'தவணை'}', style: sans(13, color: Colors.white, weight: FontWeight.w700)),
             const Spacer(),
-            Text(done ? 'நிறைவு ✓' : 'மீதி $left', style: sans(13, color: C.mute)),
+            Text(done ? 'நிறைவு ✓' : 'மீதி $left', style: sans(13, color: C.navyMute)),
           ]),
+            ]),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            child: Column(children: [
           const SizedBox(height: 16),
           const MonthGrid(),
           const SizedBox(height: 14),
@@ -395,6 +406,8 @@ class _PassbookTabState extends State<PassbookTab> {
               child: PrimaryButton('🎉 நிறைவு வாழ்த்து அட்டை', gold: true, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ShareCardPage(certificate: true)))),
             ),
           ],
+            ]),
+          ),
         ]),
       ),
       const SizedBox(height: 16),
@@ -609,18 +622,20 @@ void showReceipt(BuildContext context, List<Object> p) {
             key: key,
             child: Container(
               padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
-              decoration: BoxDecoration(color: C.paper, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.cardLine)),
+              decoration: BoxDecoration(color: const Color(0xFFFFFBF2), borderRadius: BorderRadius.circular(18), border: Border.all(color: C.goldLine)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Center(child: Image.asset('assets/logo.png', height: 48)),
                 const SizedBox(height: 6),
-                Text('தவணை ரசீது', textAlign: TextAlign.center, style: serif(19)),
-                const Divider(height: 22, color: C.line),
+                Text('தவணை ரசீது', textAlign: TextAlign.center, style: serif(20, color: C.navy, weight: FontWeight.w700)),
+                const SizedBox(height: 4),
+                const LotusDivider(width: 40),
+                const SizedBox(height: 6),
                 for (final r in rows)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 5),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       SizedBox(width: 132, child: Text(r[0], style: sans(13.5, color: C.mute))),
-                      Expanded(child: Text(r[1], style: sans(14.5, weight: FontWeight.w700))),
+                      Expanded(child: Text(r[1], style: r[0] == 'தொகை' ? serif(18, color: C.navy, weight: FontWeight.w700) : sans(14.5, weight: FontWeight.w700))),
                     ]),
                   ),
                 const Divider(height: 22, color: C.line),
@@ -645,7 +660,7 @@ void showReceipt(BuildContext context, List<Object> p) {
 Widget _page(String title, Widget body) => Builder(
       builder: (context) => Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(backgroundColor: C.paper, surfaceTintColor: C.paper, foregroundColor: C.navy, title: Text(title, style: sans(16.5, color: C.ink, weight: FontWeight.w700))),
+        appBar: stmBar(title),
         body: AnimatedBuilder(animation: app, builder: (_, __) => body),
       ),
     );
@@ -946,16 +961,31 @@ Widget referralCard(BuildContext context) => LuxCard(
           inner: true,
           padding: const EdgeInsets.all(22),
           child: Column(children: [
-            const RingIcon(Icons.card_giftcard, size: 60),
-            const SizedBox(height: 10),
-            Text('நண்பரை சேர்க்க', style: serif(21)),
-            const SizedBox(height: 6),
+            // gold gift medallion (mockup "Invite friends, get a gift")
+            Container(
+              width: 92,
+              height: 92,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFF6E2A8), C.gold, Color(0xFFB8893A)]),
+                border: Border.all(color: Colors.white, width: 3),
+                boxShadow: [BoxShadow(color: C.gold.withValues(alpha: .45), blurRadius: 22, offset: const Offset(0, 8))],
+              ),
+              child: const Icon(Icons.card_giftcard_rounded, size: 44, color: C.navy),
+            ),
+            const SizedBox(height: 12),
+            Text('நண்பரை சேருங்கள், பரிசு பெறுங்கள்', textAlign: TextAlign.center, style: serif(21, color: C.navy, weight: FontWeight.w700)),
+            const SizedBox(height: 4),
+            const LotusDivider(width: 40),
             Text('உங்கள் Reference Code-ஐ உங்களுடைய நண்பர்களுக்கு அனுப்புங்கள்.', style: sans(14.5, color: C.ink, weight: FontWeight.w600, height: 1.6), textAlign: TextAlign.center),
             const SizedBox(height: 14),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: C.goldLine), color: const Color(0xFFFFF7E0)),
-              child: Text(Demo.member.isEmpty ? '—' : Demo.member, style: serif(26, color: C.goldText).copyWith(letterSpacing: 4)),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: C.goldLine, width: 1.4), color: Colors.white),
+              child: Column(children: [
+                Text('உங்கள் Reference Code', style: sans(12, color: C.mute)),
+                Text(Demo.member.isEmpty ? '—' : Demo.member, style: serif(26, color: C.navy, weight: FontWeight.w700).copyWith(letterSpacing: 4)),
+              ]),
             ),
             const SizedBox(height: 16),
             // how it works (wording from the company owner, 10 Nov 2026)

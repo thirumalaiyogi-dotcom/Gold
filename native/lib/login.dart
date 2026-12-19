@@ -103,10 +103,10 @@ class WelcomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget option({required IconData icon, required String title, required String sub, required bool primary, required VoidCallback onTap}) {
       final card = Material(
-        color: primary ? C.navy : C.paper,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: primary ? Colors.transparent : C.line2)),
+        color: primary ? C.navy : const Color(0xFFFFFBF2),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: primary ? Colors.transparent : C.goldLine)),
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           onTap: () {
             tapFeel();
             onTap();
@@ -114,7 +114,7 @@ class WelcomeScreen extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.fromLTRB(14, 13, 12, 13),
             decoration: primary
-                ? BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0x99C9A24A)))
+                ? BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0x99C9A24A)))
                 : null,
             child: Row(children: [
               RingIcon(icon, size: 48, color: primary ? C.goldSoft : C.navy, ring: primary ? const Color(0x99C9A24A) : C.goldLine, bg: Colors.transparent),
@@ -140,11 +140,13 @@ class WelcomeScreen extends StatelessWidget {
     return _LoginFrame(
       heroHeight: h < 760 ? 150 : (h < 860 ? 175 : 220),
       child: ListView(padding: const EdgeInsets.fromLTRB(22, 22, 22, 18), children: [
-        Text('வணக்கம்.. வருக..!', style: serif(25)),
+        Text('வணக்கம்.. வருக..!', textAlign: TextAlign.center, style: serif(26, color: C.navy, weight: FontWeight.w700)),
+        const SizedBox(height: 4),
+        const LotusDivider(),
+        const SizedBox(height: 4),
+        Text('சுப்புலட்சுமி தங்கமாளிகை-யின் தங்கநகை சேமிப்பிற்கான செயலி (App)-க்கு உங்களை அன்புடன் வரவேற்கிறோம்.', textAlign: TextAlign.center, style: sans(14, color: C.ink, weight: FontWeight.w600, height: 1.5)),
         const SizedBox(height: 6),
-        Text('சுப்புலட்சுமி தங்கமாளிகை-யின் தங்கநகை சேமிப்பிற்கான செயலி (App)-க்கு உங்களை அன்புடன் வரவேற்கிறோம்.', style: sans(14, color: C.ink, weight: FontWeight.w600, height: 1.5)),
-        const SizedBox(height: 6),
-        Text('உங்கள் தங்க சேமிப்பை பார்க்கவோ அல்லது தங்க சேமிப்புத் திட்டங்களைப் பற்றிய விவரங்களைத் தெரிந்து கொள்வதற்கோ கீழே உள்ள விருப்பங்களில் ஒன்றைத் தேர்வு செய்யுங்கள்.', style: sans(13.5, color: C.mute, height: 1.5)),
+        Text('உங்கள் தங்க சேமிப்பை பார்க்கவோ அல்லது தங்க சேமிப்புத் திட்டங்களைப் பற்றிய விவரங்களைத் தெரிந்து கொள்வதற்கோ கீழே உள்ள விருப்பங்களில் ஒன்றைத் தேர்வு செய்யுங்கள்.', textAlign: TextAlign.center, style: sans(13.5, color: C.mute, height: 1.5)),
         const SizedBox(height: 16),
         option(
           icon: Icons.lock_outline,
@@ -176,8 +178,9 @@ class _PadHeader extends StatelessWidget {
   Widget build(BuildContext context) => Column(children: [
         Image.asset('assets/lock.png', height: 58),
         const SizedBox(height: 4),
-        Text(title, style: serif(24)),
+        Text(title, style: serif(24, color: C.navy, weight: FontWeight.w700)),
         const SizedBox(height: 2),
+        const LotusDivider(width: 40),
         Text(sub, style: sans(14, color: C.mute), textAlign: TextAlign.center),
       ]);
 }

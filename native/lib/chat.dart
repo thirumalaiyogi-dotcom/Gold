@@ -224,7 +224,7 @@ class _ChatPageState extends State<ChatPage> {
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
         decoration: BoxDecoration(
           color: mine ? C.navy : C.paper,
-          border: mine ? null : Border.all(color: C.line2),
+          border: mine ? null : Border.all(color: C.goldLine),
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(16),
             topRight: const Radius.circular(16),

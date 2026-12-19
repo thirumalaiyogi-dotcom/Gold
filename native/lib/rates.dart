@@ -39,7 +39,7 @@ class _RatePageState extends State<RatePage> {
 
   @override
   Widget build(BuildContext context) {
-    final appBar = AppBar(backgroundColor: C.paper, surfaceTintColor: C.paper, foregroundColor: C.navy, title: Text('விலை நிலவரம்', style: sans(16.5, color: C.ink, weight: FontWeight.w700)));
+    final appBar = stmBar('விலை நிலவரம்');
     if (rows == null) {
       return Scaffold(
         backgroundColor: Colors.transparent,

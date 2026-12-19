@@ -70,9 +70,9 @@ class LuxCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final card = Container(
       decoration: BoxDecoration(
-        color: C.paper,
+        color: const Color(0xFFFFFBF2), // 2026-12-19 mockup: warm cream card
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: C.cardLine),
+        border: Border.all(color: C.line2),
         boxShadow: const [
           BoxShadow(color: Color(0x0A4A0D18), blurRadius: 3, offset: Offset(0, 1)),
           BoxShadow(color: Color(0x0F4A0D18), blurRadius: 24, offset: Offset(0, 8)),
@@ -123,7 +123,7 @@ class RingIcon extends StatelessWidget {
 /// gold     = champagne #D6B56D, dark burgundy text
 /// outline  = white, maroon text, #E8D9B9 border
 /// disabled = #EAE4DA, muted text. One height (52), one radius (14).
-const kBtnRadius = 14.0;
+const kBtnRadius = 26.0; // 2026-12-19 mockup: pill buttons
 const kBtnHeight = 52.0;
 const kDisabledBg = Color(0xFFEAE4DA);
 const kDisabledFg = Color(0xFF9A8F86);
@@ -1104,22 +1104,49 @@ class InfoBox extends StatelessWidget {
       );
 }
 
+/// Page top bar (2026-12-19 mockup style): ivory, centered maroon serif title with a small gold lotus divider under it.
+PreferredSizeWidget stmBar(String title, {List<Widget>? actions}) => AppBar(
+      backgroundColor: C.ivory,
+      surfaceTintColor: C.ivory,
+      foregroundColor: C.navy,
+      centerTitle: true,
+      actions: actions,
+      title: FittedBox(fit: BoxFit.scaleDown, child: Text(title, maxLines: 1, style: serif(20, color: C.navy, weight: FontWeight.w700))),
+      bottom: const PreferredSize(preferredSize: Size.fromHeight(12), child: LotusDivider(width: 44)),
+    );
+
+/// ── ✿ ── small gold lotus between two fading hairlines.
+class LotusDivider extends StatelessWidget {
+  const LotusDivider({super.key, this.width = 56, this.size = 16});
+  final double width, size;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Container(width: width, height: 1.2, decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0x00D6B56D), C.gold]))),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 7), child: Icon(Icons.spa, size: size, color: C.gold)),
+          Container(width: width, height: 1.2, decoration: const BoxDecoration(gradient: LinearGradient(colors: [C.gold, Color(0x00D6B56D)]))),
+        ]),
+      );
+}
+
 /// Form field look: warm white, champagne border, maroon focus.
-InputDecoration formDeco({String? label, String? hint, String? prefix, TextStyle? prefixStyle}) => InputDecoration(
+InputDecoration formDeco({String? label, String? hint, String? prefix, TextStyle? prefixStyle, IconData? icon}) => InputDecoration(
+      prefixIcon: icon == null ? null : Icon(icon, color: C.navy, size: 21),
       labelText: label,
       hintText: hint,
       prefixText: prefix,
       prefixStyle: prefixStyle,
       filled: true,
-      fillColor: C.formBg,
+      fillColor: const Color(0xFFFFFBF2),
       counterText: '',
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       labelStyle: sans(14, color: C.mute),
       floatingLabelStyle: sans(14, color: C.navy, weight: FontWeight.w600),
       hintStyle: sans(14.5, color: const Color(0xFFB4A99F)),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: C.line2)),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: C.line2)),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: C.navy, width: 1.6)),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: C.goldLine)),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: C.goldLine)),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: C.navy, width: 1.6)),
       disabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFEFE8DC))),
       errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: C.red)),
       focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: C.red, width: 1.6)),

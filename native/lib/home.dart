@@ -421,22 +421,47 @@ class HomeTab extends StatelessWidget {
           const SizedBox(height: 28),
           LuxCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('எங்கள் கடை', style: serif(19)),
-              const SizedBox(height: 12),
+              Center(child: Text('எங்கள் கடை', style: serif(21, color: C.navy, weight: FontWeight.w700))),
+              const LotusDivider(width: 40),
+              const SizedBox(height: 8),
               const ShopPhotos(),
               Text('சுப்புலட்சுமி தங்க மாளிகை', style: sans(15.5, color: C.head, weight: FontWeight.w700)),
               const SizedBox(height: 4),
               Text('51B, கங்கை அம்மன் கோவில் தெரு, காந்தி பஜார், புளியங்குடி – 627855', style: sans(14, height: 1.7)),
               const SizedBox(height: 4),
               Text('திங்கள் – சனி 9:00 – 9:00 · ஞாயிறு 9:00 – 8:00', style: sans(13.5, color: C.mute, height: 1.7)),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
+              // three contact tiles (mockup: Call · WhatsApp · Directions)
               Row(children: [
-                Expanded(child: PrimaryButton('அழை', icon: Icons.call_outlined, onTap: () => callShop(context))),
-                const SizedBox(width: 8),
-                Expanded(child: OutlineBtn('WhatsApp', icon: Icons.chat_outlined, onTap: () => whatsApp(context))),
+                for (final t in [
+                  [Icons.call_outlined, 'அழை', () => callShop(context)],
+                  [Icons.chat_outlined, 'WhatsApp', () => whatsApp(context)],
+                  [Icons.place_outlined, 'வழி காட்டு', () => openMaps(context)],
+                ]) ...[
+                  if (t[1] != 'அழை') const SizedBox(width: 8),
+                  Expanded(
+                    child: Material(
+                      color: Colors.white,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: C.goldLine)),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(18),
+                        onTap: () {
+                          tapFeel();
+                          (t[2] as VoidCallback)();
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          child: Column(children: [
+                            Icon(t[0] as IconData, color: C.navy, size: 26),
+                            const SizedBox(height: 4),
+                            FittedBox(fit: BoxFit.scaleDown, child: Text(t[1] as String, maxLines: 1, style: sans(13.5, color: C.navy, weight: FontWeight.w700))),
+                          ]),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ]),
-              const SizedBox(height: 8),
-              SizedBox(width: double.infinity, child: OutlineBtn('வழி காட்டு', icon: Icons.place_outlined, onTap: () => openMaps(context))),
             ]),
           ),
         ]),
@@ -688,7 +713,7 @@ class SideMenu extends StatelessWidget {
             }, color: C.red),
           Padding(
             padding: const EdgeInsets.all(20),
-            child: Text('சுப்புலட்சுமி தங்க மாளிகை · புளியங்குடி\nApp v0.9.37', textAlign: TextAlign.center, style: sans(12, color: C.mute, height: 1.6)),
+            child: Text('சுப்புலட்சுமி தங்க மாளிகை · புளியங்குடி\nApp v0.9.61', textAlign: TextAlign.center, style: sans(12, color: C.mute, height: 1.6)),
           ),
         ]);
       }),
@@ -716,7 +741,7 @@ class ProfileTab extends StatelessWidget {
               width: 36,
               height: 36,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: color == C.red ? const Color(0xFFFBEAEA) : C.ivory2, borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: color == C.red ? const Color(0xFFFBEAEA) : const Color(0xFFF6ECD4), shape: BoxShape.circle),
               child: Icon(icon, size: 20, color: color == C.red ? C.red : C.navy),
             ),
             const SizedBox(width: 12),
@@ -728,10 +753,15 @@ class ProfileTab extends StatelessWidget {
 
   Widget _group(List<Widget> rows, {String? title}) => Container(
         margin: const EdgeInsets.only(top: 14),
-        decoration: BoxDecoration(color: C.paper, borderRadius: BorderRadius.circular(14), border: Border.all(color: C.cardLine)),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFFBF2),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: C.line2),
+          boxShadow: const [BoxShadow(color: Color(0x0F4A0D18), blurRadius: 16, offset: Offset(0, 6))],
+        ),
         clipBehavior: Clip.antiAlias,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (title != null) Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 4), child: Text(title, style: sans(12, color: C.mute, weight: FontWeight.w600))),
+          if (title != null) Padding(padding: const EdgeInsets.fromLTRB(16, 14, 16, 4), child: Text(title, style: serif(15, color: C.navy, weight: FontWeight.w700))),
           ...rows,
         ]),
       );
@@ -767,8 +797,10 @@ class ProfileTab extends StatelessWidget {
         );
         return SafeArea(
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 18, 16, 24), children: [
-            Text('என் கணக்கு', style: serif(22, color: C.ink, weight: FontWeight.w700)),
-            const SizedBox(height: 12),
+            Text('என் கணக்கு', textAlign: TextAlign.center, style: serif(24, color: C.navy, weight: FontWeight.w700)),
+            const SizedBox(height: 4),
+            const LotusDivider(),
+            const SizedBox(height: 8),
             head,
             if (!app.loggedIn) ...[
               const SizedBox(height: 12),
@@ -819,7 +851,7 @@ class ProfileTab extends StatelessWidget {
                 HapticFeedback.mediumImpact();
                 Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DemoPassbookPage()));
               },
-              child: Center(child: Text('சுப்புலட்சுமி தங்க மாளிகை · புளியங்குடி\nApp v0.9.37', textAlign: TextAlign.center, style: sans(12, color: C.mute, height: 1.6))),
+              child: Center(child: Text('சுப்புலட்சுமி தங்க மாளிகை · புளியங்குடி\nApp v0.9.61', textAlign: TextAlign.center, style: sans(12, color: C.mute, height: 1.6))),
             ),
           ]),
         );

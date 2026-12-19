@@ -307,8 +307,8 @@ class _FavoritesPageState extends State<FavoritesPage> {
               )),
               child: Container(
                 decoration: BoxDecoration(
-                  color: C.paper,
-                  borderRadius: BorderRadius.circular(16),
+                  color: const Color(0xFFFFFBF2),
+                  borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: C.line2),
                   boxShadow: const [BoxShadow(color: Color(0x12000000), blurRadius: 10, offset: Offset(0, 4))],
                 ),
@@ -316,14 +316,14 @@ class _FavoritesPageState extends State<FavoritesPage> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Expanded(
                     child: Stack(fit: StackFit.expand, children: [
-                      NetImage('${p['image_url']}'),
+                      Padding(padding: const EdgeInsets.fromLTRB(6, 6, 6, 0), child: ClipRRect(borderRadius: BorderRadius.circular(15), child: NetImage('${p['image_url']}'))),
                       Positioned(right: 0, top: 0, child: LikeButton(type: '${p['_type']}', id: p['id'], size: 24)),
                     ]),
                   ),
                   if (t.isNotEmpty && t != 'null')
                     Padding(
                       padding: const EdgeInsets.fromLTRB(10, 8, 10, 9),
-                      child: Text(t, maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(14, weight: FontWeight.w600)),
+                      child: Text(t, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: serif(14.5, color: C.navy)),
                     ),
                 ]),
               ),
@@ -334,7 +334,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
     }
     return Scaffold(
       backgroundColor: C.ivory,
-      appBar: AppBar(backgroundColor: C.ivory, surfaceTintColor: C.ivory, foregroundColor: C.navy, title: Text('விருப்பப் பட்டியல்', style: serif(20))),
+      appBar: stmBar('விருப்பப் பட்டியல்'),
       body: body,
     );
   }

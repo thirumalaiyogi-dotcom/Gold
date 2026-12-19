@@ -150,7 +150,7 @@ class _VisitPageState extends State<VisitPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: C.ivory,
-      appBar: AppBar(backgroundColor: C.paper, surfaceTintColor: C.paper, foregroundColor: C.navy, title: Text('நகை வாங்க வருகை', style: sans(16.5, color: C.ink, weight: FontWeight.w700))),
+      appBar: stmBar('நகை வாங்க வருகை'),
       body: !app.loggedIn
           ? Padding(
               padding: const EdgeInsets.all(20),

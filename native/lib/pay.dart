@@ -150,7 +150,7 @@ class _PayPageState extends State<PayPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(backgroundColor: C.paper, surfaceTintColor: C.paper, foregroundColor: C.navy, title: Text('தவணை செலுத்த', style: sans(16.5, color: C.ink, weight: FontWeight.w700))),
+      appBar: stmBar('தவணை செலுத்த'),
       body: SafeArea(child: st == _St.ok ? _done() : (st == _St.fail ? _failed() : _form())),
     );
   }
@@ -161,10 +161,12 @@ class _PayPageState extends State<PayPage> {
     return ListView(padding: const EdgeInsets.fromLTRB(16, 18, 16, 24), children: [
       LuxCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('${Demo.scheme} திட்டம்', style: sans(13, color: C.mute)),
+          Center(child: Text('${Demo.scheme} திட்டம்', textAlign: TextAlign.center, style: sans(13, color: C.goldText, weight: FontWeight.w700))),
           const SizedBox(height: 4),
-          Text(Demo.name, style: serif(20, color: C.ink, weight: FontWeight.w700)),
-          const Divider(height: 24, color: C.line),
+          Center(child: Text(Demo.name, textAlign: TextAlign.center, style: serif(21, color: C.navy, weight: FontWeight.w700))),
+          const SizedBox(height: 6),
+          const LotusDivider(),
+          const SizedBox(height: 6),
           Text(Demo.fixed ? 'மாதத் தவணை (நிலையானது)' : 'தொகை', style: sans(13, color: C.mute, weight: FontWeight.w600)),
           const SizedBox(height: 8),
           TextField(
@@ -178,14 +180,30 @@ class _PayPageState extends State<PayPage> {
           ),
           if (!Demo.fixed) ...[
             const SizedBox(height: 10),
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              for (final v in chips)
-                ChoiceChip(
-                  label: Text(rupees(v)),
-                  selected: amount.text == '$v',
-                  selectedColor: C.goldSoft,
-                  onSelected: busy ? null : (_) => setState(() => amount.text = '$v'),
+            // amount tiles (mockup): selected = maroon
+            Row(children: [
+              for (var k = 0; k < chips.length; k++) ...[
+                if (k > 0) const SizedBox(width: 8),
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: amount.text == '${chips[k]}',
+                    child: GestureDetector(
+                      onTap: busy ? null : () => setState(() => amount.text = '${chips[k]}'),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        padding: const EdgeInsets.symmetric(vertical: 11),
+                        decoration: BoxDecoration(
+                          color: amount.text == '${chips[k]}' ? C.navy : Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: amount.text == '${chips[k]}' ? C.navy : C.goldLine),
+                        ),
+                        child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Text(rupees(chips[k]), maxLines: 1, style: serif(15.5, color: amount.text == '${chips[k]}' ? Colors.white : C.navy, weight: FontWeight.w700)))),
+                      ),
+                    ),
+                  ),
                 ),
+              ],
             ]),
             const SizedBox(height: 8),
             Text('${rupees(minAmt)} முதல் ₹1,00,000 வரை', style: sans(12.5, color: C.mute)),
@@ -207,6 +225,20 @@ class _PayPageState extends State<PayPage> {
         const SizedBox(width: 6),
         Flexible(child: Text('UPI / Card / Net banking · Cashfree மூலம் பாதுகாப்பான payment', textAlign: TextAlign.center, style: sans(12.5, color: C.mute))),
       ]),
+      const SizedBox(height: 12),
+      // payment options shown as a soft card (mockup); the gateway page itself picks the method
+      Container(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+        decoration: BoxDecoration(color: const Color(0xFFEFF7F2), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFBFE0CD))),
+        child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+          for (final o in const [[Icons.qr_code_2, 'UPI'], [Icons.credit_card, 'Card'], [Icons.account_balance_outlined, 'Net Banking']])
+            Column(children: [
+              Icon(o[0] as IconData, color: C.green, size: 24),
+              const SizedBox(height: 3),
+              Text(o[1] as String, style: sans(12, color: C.ink, weight: FontWeight.w600)),
+            ]),
+        ]),
+      ),
     ]);
   }
 
@@ -230,8 +262,10 @@ class _PayPageState extends State<PayPage> {
             ),
           ),
           const SizedBox(height: 20),
-          Text('பணம் பெறப்பட்டது ✓', textAlign: TextAlign.center, style: serif(26, weight: FontWeight.w700)),
-          const SizedBox(height: 8),
+          Text('பணம் பெறப்பட்டது', textAlign: TextAlign.center, style: serif(26, color: C.green, weight: FontWeight.w700)),
+          const SizedBox(height: 6),
+          const LotusDivider(),
+          const SizedBox(height: 4),
           Text('${rupees(paidAmount)} தவணை உங்கள் Passbook-ல் பதிவு செய்யப்பட்டது. நன்றி.', textAlign: TextAlign.center, style: sans(15, color: C.mute, height: 1.6)),
           const SizedBox(height: 28),
           PrimaryButton('Passbook பார்க்க', onTap: () => Navigator.of(context).pop(true)),

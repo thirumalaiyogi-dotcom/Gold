@@ -316,6 +316,7 @@ class StmApp extends StatelessWidget {
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(seedColor: C.navy, primary: C.navy, surface: C.ivory),
       scaffoldBackgroundColor: Colors.transparent, // ivory picture comes from IvoryPageTransitions
+      appBarTheme: const AppBarTheme(centerTitle: true, backgroundColor: C.ivory, surfaceTintColor: C.ivory, foregroundColor: C.navy),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.disabled) ? const Color(0xFFF4F0EA) : Colors.white),
         trackColor: WidgetStateProperty.resolveWith((s) {

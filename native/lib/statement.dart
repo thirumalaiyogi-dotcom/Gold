@@ -177,7 +177,7 @@ class _StatementPageState extends State<StatementPage> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFEDE6D6),
-      appBar: AppBar(backgroundColor: C.paper, surfaceTintColor: C.paper, foregroundColor: C.navy, title: Text('கணக்கு அறிக்கை', style: sans(16.5, color: C.ink, weight: FontWeight.w700))),
+      appBar: stmBar('கணக்கு அறிக்கை'),
       body: ListView(padding: const EdgeInsets.fromLTRB(14, 14, 14, 110), children: [
         Center(
           child: ConstrainedBox(

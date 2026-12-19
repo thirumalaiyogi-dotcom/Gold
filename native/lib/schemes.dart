@@ -16,10 +16,11 @@ class SchemesTab extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnimatedBuilder(animation: app, builder: (context, _) => SafeArea(
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 18, 16, 24), children: [
-        Text('சேமிப்பு திட்டங்கள்', style: serif(22, color: C.ink, weight: FontWeight.w700)),
-        const SizedBox(height: 6),
-        Text('உங்கள் தேவைக்கேற்ற திட்டத்தைத் தேர்வு செய்யுங்கள்', style: sans(14, color: C.mute, height: 1.6)),
-        const SizedBox(height: 14),
+        Text('சேமிப்பு திட்டங்கள்', textAlign: TextAlign.center, style: serif(24, color: C.navy, weight: FontWeight.w700)),
+        const SizedBox(height: 4),
+        const LotusDivider(),
+        Text('உங்கள் தேவைக்கேற்ற திட்டத்தைத் தேர்வு செய்யுங்கள்', textAlign: TextAlign.center, style: sans(14, color: C.mute, height: 1.6)),
+        const SizedBox(height: 16),
         for (final s in app.schemes) ...[SchemeCard(s), const SizedBox(height: 14)],
       ]),
     ));
@@ -154,12 +155,7 @@ class SchemeDetailPage extends StatelessWidget {
     ];
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        backgroundColor: C.paper,
-        surfaceTintColor: C.paper,
-        foregroundColor: C.navy,
-        title: Text('${s.name} திட்டம்', style: sans(16.5, color: C.ink, weight: FontWeight.w700)),
-      ),
+      appBar: stmBar('${s.name} திட்டம்'),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 100), children: [
         Container(
           padding: const EdgeInsets.all(20),
@@ -205,7 +201,7 @@ class SchemeDetailPage extends StatelessWidget {
           ]),
         ),
         const SizedBox(height: 22),
-        Text('ஏன் ${s.name}?', style: serif(19, color: C.ink, weight: FontWeight.w700)),
+        SectionTitle('ஏன் ${s.name}?', center: true),
         const SizedBox(height: 8),
         Text(s.why, style: sans(14.5, height: 1.75)),
         TextButton.icon(
@@ -214,7 +210,7 @@ class SchemeDetailPage extends StatelessWidget {
           label: Text('முழு விதிமுறைகள் & நிபந்தனைகள்', style: sans(14, color: C.navy, weight: FontWeight.w600)),
         ),
         const SizedBox(height: 10),
-        Text('எப்படி வேலை செய்யும்?', style: serif(19, color: C.ink, weight: FontWeight.w700)),
+        SectionTitle('எப்படி வேலை செய்யும்?', center: true),
         const SizedBox(height: 10),
         for (var i = 0; i < steps.length; i++)
           Padding(
@@ -232,11 +228,11 @@ class SchemeDetailPage extends StatelessWidget {
             ]),
           ),
         const SizedBox(height: 8),
-        Text('திட்ட விவரங்கள்', style: serif(19, color: C.ink, weight: FontWeight.w700)),
+        SectionTitle('திட்ட விவரங்கள்', center: true),
         const SizedBox(height: 10),
         for (final a in s.acc) _Acc(a[0], a[1]),
         const SizedBox(height: 14),
-        Text('அடிக்கடி கேட்கப்படும் கேள்விகள்', style: serif(19, color: C.ink, weight: FontWeight.w700)),
+        SectionTitle('அடிக்கடி கேட்கப்படும் கேள்விகள்', center: true),
         const SizedBox(height: 10),
         for (final a in s.faq) _Acc(a[0], a[1]),
         const SizedBox(height: 14),
@@ -254,11 +250,19 @@ class SchemeDetailPage extends StatelessWidget {
           ]),
         ),
       ]),
-      bottomNavigationBar: SafeArea(
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-          decoration: const BoxDecoration(color: C.paper, border: Border(top: BorderSide(color: C.line))),
-          child: PrimaryButton('இப்போதே சேருங்கள்', onTap: () => openEnrol(context, s)),
+      // maroon action bar with a gold button (same as the design page)
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF7E1F2E), C.navy2]),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          boxShadow: [BoxShadow(color: Color(0x334A0D18), blurRadius: 16, offset: Offset(0, -4))],
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            child: PrimaryButton('இப்போதே சேருங்கள்', gold: true, icon: Icons.arrow_forward_rounded, onTap: () => openEnrol(context, s)),
+          ),
         ),
       ),
     );
@@ -408,11 +412,24 @@ class _EnrolPageState extends State<EnrolPage> {
     }
   }
 
-  InputDecoration _dec(String l, {String? hint}) => formDeco(label: l, hint: hint);
+  InputDecoration _dec(String l, {String? hint, IconData? icon}) => formDeco(label: l, hint: hint, icon: icon);
+
+  // field icons (mockup): person / phone / home / place / pin / nominee / ref / money
+  static IconData? _iconFor(String l) {
+    if (l.startsWith('பெயர்')) return Icons.person_outline;
+    if (l.startsWith('மொபைல்')) return Icons.phone_outlined;
+    if (l.startsWith('முகவரி')) return Icons.home_outlined;
+    if (l.startsWith('ஊர்')) return Icons.location_city_outlined;
+    if (l.startsWith('Pincode')) return Icons.pin_drop_outlined;
+    if (l.startsWith('Nominee')) return Icons.people_outline;
+    if (l.startsWith('Reference')) return Icons.card_giftcard_outlined;
+    if (l.contains('தொகை')) return Icons.currency_rupee;
+    return null;
+  }
 
   Widget _field(TextEditingController c, String l, {TextInputType? kb, String? hint, int lines = 1}) => Padding(
         padding: const EdgeInsets.only(bottom: 12),
-        child: TextField(controller: c, keyboardType: kb, maxLines: lines, decoration: _dec(l, hint: hint), style: sans(15)),
+        child: TextField(controller: c, keyboardType: kb, maxLines: lines, decoration: _dec(l, hint: hint, icon: _iconFor(l)), style: sans(15)),
       );
 
   @override
@@ -447,8 +464,8 @@ class _EnrolPageState extends State<EnrolPage> {
               child: Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: s.key == sch.key ? C.ivory2 : C.paper,
-                  borderRadius: BorderRadius.circular(12),
+                  color: s.key == sch.key ? const Color(0xFFFBF1DC) : const Color(0xFFFFFBF2),
+                  borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: s.key == sch.key ? C.gold : C.line2, width: s.key == sch.key ? 1.6 : 1),
                 ),
                 child: Row(children: [
@@ -467,14 +484,37 @@ class _EnrolPageState extends State<EnrolPage> {
         const SizedBox(height: 8),
         Text(sch.silver ? 'தொகை (ஒவ்வொரு முறையும்)' : 'மாத தவணை', style: sans(13, color: C.mute, weight: FontWeight.w600)),
         const SizedBox(height: 8),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final v in chips)
-            ChoiceChip(
-              label: Text(rupees(v)),
-              selected: amount.text == '$v',
-              selectedColor: C.goldSoft,
-              onSelected: (_) => setState(() => amount.text = '$v'),
+        // amount tiles (mockup): selected = maroon with white text
+        Row(children: [
+          for (var k = 0; k < chips.length; k++) ...[
+            if (k > 0) const SizedBox(width: 8),
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: amount.text == '${chips[k]}',
+                child: GestureDetector(
+                  onTap: () {
+                    tapFeel();
+                    setState(() => amount.text = '${chips[k]}');
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    decoration: BoxDecoration(
+                      color: amount.text == '${chips[k]}' ? C.navy : const Color(0xFFFFFBF2),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: amount.text == '${chips[k]}' ? C.navy : C.goldLine),
+                      boxShadow: amount.text == '${chips[k]}' ? const [BoxShadow(color: Color(0x336E1423), blurRadius: 10, offset: Offset(0, 4))] : const [],
+                    ),
+                    child: Column(children: [
+                      FittedBox(fit: BoxFit.scaleDown, child: Text(rupees(chips[k]), maxLines: 1, style: serif(16, color: amount.text == '${chips[k]}' ? Colors.white : C.navy, weight: FontWeight.w700))),
+                      Text(sch.silver ? 'ஒரு முறை' : '/மாதம்', style: sans(11.5, color: amount.text == '${chips[k]}' ? C.goldSoft : C.mute)),
+                    ]),
+                  ),
+                ),
+              ),
             ),
+          ],
         ]),
         const SizedBox(height: 10),
         _field(amount, 'அல்லது தொகையை உள்ளிடவும்', kb: TextInputType.number, hint: '${rupees(sch.minAmount)} – ₹1,00,000'),
@@ -561,7 +601,7 @@ class _EnrolPageState extends State<EnrolPage> {
     }
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(backgroundColor: C.paper, surfaceTintColor: C.paper, foregroundColor: C.navy, title: Text('திட்டத்தில் சேர', style: sans(16.5, color: C.ink, weight: FontWeight.w700))),
+      appBar: stmBar('திட்டத்தில் சேர'),
       body: ListView(padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + MediaQuery.of(context).viewPadding.bottom), children: [
         Row(children: [
           for (var i = 0; i < 4; i++)
@@ -575,7 +615,7 @@ class _EnrolPageState extends State<EnrolPage> {
         ]),
         const SizedBox(height: 12),
         Text('படி ${step + 1} / 4', style: sans(12.5, color: C.goldText, weight: FontWeight.w600)),
-        Text(titles[step], style: serif(21, color: C.ink, weight: FontWeight.w700)),
+        Text(titles[step], style: serif(22, color: C.navy, weight: FontWeight.w700)),
         const SizedBox(height: 16),
         body,
         if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(err, style: sans(13.5, color: C.red))),
