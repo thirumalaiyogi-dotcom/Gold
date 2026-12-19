@@ -220,7 +220,7 @@ class _PassbookTabState extends State<PassbookTab> {
       AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
         child: Container(
-        decoration: velvetDeco(border: const Border(bottom: BorderSide(color: C.gold, width: 2))),
+        decoration: schemeBgDeco(border: const Border(bottom: BorderSide(color: C.gold, width: 2))),
         child: KolamBg(child: Padding(
         padding: EdgeInsets.fromLTRB(12, top + 8, 12, 12),
         child: Row(children: [
@@ -326,7 +326,7 @@ class _PassbookTabState extends State<PassbookTab> {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-            decoration: velvetDeco(alignment: Alignment.topLeft, silver: Demo.silver),
+            decoration: schemeBgDeco(alignment: Alignment.topLeft, silver: Demo.silver),
             child: Column(children: [
           Text('${Demo.scheme} திட்டம்', textAlign: TextAlign.center, style: serif(18, color: Demo.silver ? const Color(0xFFE6E9EE) : C.goldSoft, weight: FontWeight.w700, height: 1.35)),
           if (Demo.member.isNotEmpty)

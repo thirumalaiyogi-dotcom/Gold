@@ -647,7 +647,7 @@ Future<bool> askExit(BuildContext context, ValueChanged<int> go) async {
         else
           Container(
             padding: const EdgeInsets.all(16),
-            decoration: velvetDeco(radius: BorderRadius.circular(18)),
+            decoration: schemeBgDeco(radius: BorderRadius.circular(18)),
             child: Row(children: [
               Image.asset('assets/coin.png', width: 54, height: 54, errorBuilder: (_, __, ___) => const SizedBox(width: 54)),
               const SizedBox(width: 14),

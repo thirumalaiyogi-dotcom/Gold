@@ -753,10 +753,12 @@ BoxDecoration velvetDeco({BorderRadius? radius, Border? border, Alignment alignm
 /// so the scheme name on the left reads clearly. Gold light for gold schemes, silver light for silver.
 const _schemeGold = ResizeImage(AssetImage('assets/scheme-gold.jpg'), width: 1200);
 const _schemeSilver = ResizeImage(AssetImage('assets/scheme-silver.jpg'), width: 1200);
-BoxDecoration schemeBgDeco({bool silver = false, BorderRadius? radius, BoxBorder? frame}) => BoxDecoration(
+// 2026-12-20: also used for the wide maroon cards/headers (passbook, account, home savings, about) — `alignment` is ignored
+BoxDecoration schemeBgDeco({bool silver = false, BorderRadius? radius, BoxBorder? frame, Border? border, List<BoxShadow>? shadow, Alignment? alignment}) => BoxDecoration(
       color: C.navy2,
       borderRadius: radius,
-      border: frame,
+      border: frame ?? border,
+      boxShadow: shadow,
       image: DecorationImage(image: silver ? _schemeSilver : _schemeGold, fit: BoxFit.cover, alignment: Alignment.centerRight),
     );
 

@@ -572,7 +572,7 @@ class _SchemeHero extends StatelessWidget {
     return Stack(children: [
       Container(
         padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
-        decoration: velvetDeco(radius: BorderRadius.circular(18), alignment: Alignment.center, shadow: const [BoxShadow(color: Color(0x336E1423), blurRadius: 18, offset: Offset(0, 8))]),
+        decoration: schemeBgDeco(radius: BorderRadius.circular(18), alignment: Alignment.center, shadow: const [BoxShadow(color: Color(0x336E1423), blurRadius: 18, offset: Offset(0, 8))]),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('சுப்புலட்சுமி தங்க மாளிகை', style: sans(12, color: C.gold, weight: FontWeight.w600).copyWith(letterSpacing: 1.2)),
           const SizedBox(height: 8),
@@ -641,7 +641,7 @@ class SideMenu extends StatelessWidget {
             value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
             child: Container(
             padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).padding.top + 22, 20, 20),
-            decoration: velvetDeco(border: const Border(bottom: BorderSide(color: C.gold, width: 2))),
+            decoration: schemeBgDeco(border: const Border(bottom: BorderSide(color: C.gold, width: 2))),
             child: Column(children: [
               Container(
                 width: 64,
@@ -713,7 +713,7 @@ class SideMenu extends StatelessWidget {
             }, color: C.red),
           Padding(
             padding: const EdgeInsets.all(20),
-            child: Text('சுப்புலட்சுமி தங்க மாளிகை · புளியங்குடி\nApp v0.9.63', textAlign: TextAlign.center, style: sans(12, color: C.mute, height: 1.6)),
+            child: Text('சுப்புலட்சுமி தங்க மாளிகை · புளியங்குடி\nApp v0.9.64', textAlign: TextAlign.center, style: sans(12, color: C.mute, height: 1.6)),
           ),
         ]);
       }),
@@ -774,7 +774,7 @@ class ProfileTab extends StatelessWidget {
         final m = app.mobile;
         final head = Container(
           padding: const EdgeInsets.all(18),
-          decoration: velvetDeco(radius: BorderRadius.circular(20), alignment: Alignment.topLeft, frame: Border.all(color: const Color(0x80D6B56D))),
+          decoration: schemeBgDeco(silver: Demo.silver, radius: BorderRadius.circular(20), frame: Border.all(color: const Color(0x80D6B56D))),
           child: Row(children: [
             Container(
               width: 56,
@@ -851,7 +851,7 @@ class ProfileTab extends StatelessWidget {
                 HapticFeedback.mediumImpact();
                 Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DemoPassbookPage()));
               },
-              child: Center(child: Text('சுப்புலட்சுமி தங்க மாளிகை · புளியங்குடி\nApp v0.9.63', textAlign: TextAlign.center, style: sans(12, color: C.mute, height: 1.6))),
+              child: Center(child: Text('சுப்புலட்சுமி தங்க மாளிகை · புளியங்குடி\nApp v0.9.64', textAlign: TextAlign.center, style: sans(12, color: C.mute, height: 1.6))),
             ),
           ]),
         );
@@ -916,7 +916,7 @@ class _SavingsHero extends StatelessWidget {
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-          decoration: velvetDeco(
+          decoration: schemeBgDeco(
             radius: BorderRadius.circular(20),
             alignment: Alignment.center,
             frame: Border.all(color: const Color(0xA6D6B56D)),
