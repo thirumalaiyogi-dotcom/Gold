@@ -918,7 +918,7 @@ class _SavingsHero extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
           decoration: schemeBgDeco(
             radius: BorderRadius.circular(20),
-            alignment: Alignment.center,
+            alignment: const Alignment(-0.5, 0),
             frame: Border.all(color: const Color(0xA6D6B56D)),
             shadow: const [BoxShadow(color: Color(0x406E1423), blurRadius: 22, offset: Offset(0, 10))],
           ),

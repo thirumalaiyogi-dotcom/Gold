@@ -326,7 +326,7 @@ class _PassbookTabState extends State<PassbookTab> {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-            decoration: schemeBgDeco(alignment: Alignment.center, silver: Demo.silver),
+            decoration: schemeBgDeco(alignment: const Alignment(-0.5, 0), silver: Demo.silver),
             child: Column(children: [
           Text('${Demo.scheme} திட்டம்', textAlign: TextAlign.center, style: serif(18, color: Demo.silver ? const Color(0xFFE6E9EE) : C.goldSoft, weight: FontWeight.w700, height: 1.35)),
           if (Demo.member.isNotEmpty)
