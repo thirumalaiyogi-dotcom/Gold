@@ -749,6 +749,17 @@ BoxDecoration velvetDeco({BorderRadius? radius, Border? border, Alignment alignm
       image: DecorationImage(image: _velvet, fit: BoxFit.cover, alignment: alignment),
     );
 
+/// Scheme cards (2026-12-20): wide maroon velvet with the light only on the right,
+/// so the scheme name on the left reads clearly. Gold light for gold schemes, silver light for silver.
+const _schemeGold = ResizeImage(AssetImage('assets/scheme-gold.jpg'), width: 1200);
+const _schemeSilver = ResizeImage(AssetImage('assets/scheme-silver.jpg'), width: 1200);
+BoxDecoration schemeBgDeco({bool silver = false, BorderRadius? radius, BoxBorder? frame}) => BoxDecoration(
+      color: C.navy2,
+      borderRadius: radius,
+      border: frame,
+      image: DecorationImage(image: silver ? _schemeSilver : _schemeGold, fit: BoxFit.cover, alignment: Alignment.centerRight),
+    );
+
 /// Faint dot-kolam lattice used behind the maroon headers (shop signature).
 class KolamBg extends StatelessWidget {
   const KolamBg({super.key, required this.child, this.festive = false});

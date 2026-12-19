@@ -49,7 +49,7 @@ class SchemeCard extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.fromLTRB(18, 16, 14, 16),
             // silver scheme gets a silver card so gold vs silver reads at a glance (design audit)
-            decoration: velvetDeco(alignment: Alignment.topLeft, silver: s.silver),
+            decoration: schemeBgDeco(silver: s.silver),
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -159,7 +159,7 @@ class SchemeDetailPage extends StatelessWidget {
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 100), children: [
         Container(
           padding: const EdgeInsets.all(20),
-          decoration: velvetDeco(radius: BorderRadius.circular(20), alignment: Alignment.topLeft, frame: Border.all(color: const Color(0x80D6B56D))),
+          decoration: schemeBgDeco(silver: s.silver, radius: BorderRadius.circular(20), frame: Border.all(color: const Color(0x80D6B56D))),
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
