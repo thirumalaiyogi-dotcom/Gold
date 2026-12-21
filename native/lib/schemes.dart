@@ -8,6 +8,7 @@ import 'links.dart';
 import 'main.dart';
 import 'usage.dart';
 import 'ui.dart';
+import 'calculator.dart';
 
 /// திட்டங்கள் tab — list of all schemes (2026-12-21 redesign, design image 06-schemes).
 class SchemesTab extends StatelessWidget {
@@ -23,6 +24,34 @@ class SchemesTab extends StatelessWidget {
         FittedBox(fit: BoxFit.scaleDown, child: Text('உங்கள் தேவைக்கேற்ற திட்டத்தைத் தேர்வு செய்யுங்கள்', textAlign: TextAlign.center, style: sans(16, color: C.ink, weight: FontWeight.w600))),
         const SizedBox(height: 16),
         for (final s in app.schemes) ...[SchemeCard(s), const SizedBox(height: 16)],
+        // savings calculator (Step 5)
+        Material(
+          color: const Color(0xFFFFFBF2),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: const BorderSide(color: Color(0xFFE6CF94), width: 1.4)),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CalculatorPage())),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
+              child: Row(children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(color: const Color(0xFFFBEFCF), shape: BoxShape.circle, border: Border.all(color: C.gold, width: 1.4)),
+                  child: const Icon(Icons.calculate_rounded, color: C.navy, size: 28),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('சேமிப்பு கணக்கிடு', style: serif(19, color: C.navy, weight: FontWeight.w700))),
+                    Text('மாதம் எவ்வளவு கட்டினால் எவ்வளவு தங்கம்?', style: sans(14, color: C.ink)),
+                  ]),
+                ),
+                const Icon(Icons.chevron_right_rounded, size: 30, color: C.navy),
+              ]),
+            ),
+          ),
+        ),
       ]),
     ));
   }
