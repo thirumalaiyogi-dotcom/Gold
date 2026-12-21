@@ -8,6 +8,7 @@ import 'package:flutter_cashfree_pg_sdk/utils/cfenums.dart';
 import 'package:flutter_cashfree_pg_sdk/utils/cfexceptions.dart';
 
 import 'api.dart';
+import 'share_card.dart' show shareImage;
 import 'main.dart';
 import 'usage.dart';
 import 'ui.dart';
@@ -150,7 +151,7 @@ class _PayPageState extends State<PayPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: stmBar('தவணை செலுத்த'),
+      appBar: st == _St.ok ? null : stmBar('தவணை செலுத்த'),
       body: SafeArea(child: st == _St.ok ? _done() : (st == _St.fail ? _failed() : _form())),
     );
   }
@@ -284,37 +285,131 @@ class _PayPageState extends State<PayPage> {
     ]);
   }
 
-  Widget _done() => Stack(children: [
-        Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: 1),
-            duration: const Duration(milliseconds: 700),
-            curve: Curves.elasticOut,
-            builder: (_, v, child) => Transform.scale(scale: v, child: child),
-            child: Center(
-              child: Container(
-                width: 110,
-                height: 110,
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(shape: BoxShape.circle, color: C.goldSoft, boxShadow: [BoxShadow(color: C.gold.withValues(alpha: .5), blurRadius: 30)]),
-                child: GoldShine(loop: true, pause: const Duration(milliseconds: 1600), child: ClipOval(child: Image.asset('assets/coin.png', fit: BoxFit.cover))),
+  final _rcpt = GlobalKey();
+
+  // 2026-12-21 redesign (design image 11-success): confetti, Meenakshi and Kavya, the coin with a green tick,
+  // "பணம் பெறப்பட்டது", a receipt card with the shop coin, then "பகிர" and "முடிந்தது".
+  Widget _done() {
+    final now = nowIst();
+    final date = '${now.day} ${taMonth(now.month)} ${now.year}';
+    final rows = [
+      ['ரசீது எண்', orderId.isEmpty ? '—' : orderId],
+      ['தேதி', date],
+      ['முறை', 'Online'],
+      ['தொகை', rupees(paidAmount)],
+    ];
+    Widget person(String c) => ClipRect(
+          child: Align(alignment: Alignment.topCenter, heightFactor: .52, child: Image.asset('assets/cast/$c.webp', height: 420, filterQuality: FilterQuality.medium)),
+        );
+    return Stack(children: [
+      ListView(padding: const EdgeInsets.fromLTRB(18, 6, 18, 24), children: [
+        Container(
+          height: 270,
+          decoration: const BoxDecoration(gradient: RadialGradient(center: Alignment(0, -.2), radius: .9, colors: [Color(0xFFFFF1C9), Color(0x00FBF5E8)])),
+          child: Stack(alignment: Alignment.bottomCenter, children: [
+            Positioned(left: 0, right: 0, top: 0, child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [person('meenakshi'), person('kavya')])),
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: const Duration(milliseconds: 700),
+              curve: Curves.elasticOut,
+              builder: (_, v, child) => Transform.scale(scale: v, child: child),
+              child: SizedBox(
+                width: 150,
+                height: 150,
+                child: Stack(children: [
+                  Container(
+                    decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: C.gold.withValues(alpha: .55), blurRadius: 26)]),
+                    child: GoldShine(loop: true, pause: const Duration(milliseconds: 1600), child: ClipOval(child: Image.asset('assets/coin_hd.png', fit: BoxFit.cover))),
+                  ),
+                  Positioned(
+                    right: 0,
+                    bottom: 4,
+                    child: Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: C.green, border: Border.all(color: Colors.white, width: 3), boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 6)]),
+                      child: const Icon(Icons.check_rounded, color: Colors.white, size: 30),
+                    ),
+                  ),
+                ]),
+              ),
+            ),
+          ]),
+        ),
+        const SizedBox(height: 14),
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+          decoration: BoxDecoration(color: const Color(0xFFFFFBF2), borderRadius: BorderRadius.circular(99), border: Border.all(color: C.gold, width: 1.4)),
+          child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: HeavyText('பணம் பெறப்பட்டது', weight: .02, style: serif(30, color: C.green, weight: FontWeight.w700)))),
+        ),
+        const SizedBox(height: 6),
+        const LotusDivider(width: 90, size: 22),
+        const SizedBox(height: 6),
+        RepaintBoundary(
+          key: _rcpt,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 10),
+            decoration: BoxDecoration(color: const Color(0xFFFFFBF2), borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFFE6CF94), width: 1.4), boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 12, offset: Offset(0, 4))]),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                Container(
+                  width: 58,
+                  height: 58,
+                  decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.gold, width: 1.4)),
+                  child: ClipOval(child: Image.asset('assets/coin_hd.png', fit: BoxFit.cover)),
+                ),
+                Container(width: 1.4, height: 46, margin: const EdgeInsets.symmetric(horizontal: 14), color: C.gold),
+                Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: HeavyText('தவணை ரசீது', textAlign: TextAlign.left, weight: .02, style: serif(28, color: C.navy, weight: FontWeight.w700)))),
+              ]),
+              Container(height: 1.2, margin: const EdgeInsets.symmetric(vertical: 10), color: const Color(0xFFE6CF94)),
+              for (final r in rows)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(children: [
+                    SizedBox(width: 110, child: Text(r[0], style: serif(18, color: C.navy, weight: FontWeight.w600))),
+                    Text(':  ', style: serif(18, color: C.ink)),
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(r[1], maxLines: 1, style: r[0] == 'தொகை' ? serif(32, color: C.navy, weight: FontWeight.w700) : serif(19, color: C.ink, weight: FontWeight.w700)),
+                      ),
+                    ),
+                  ]),
+                ),
+              const SizedBox(height: 4),
+              const LotusDivider(width: 90, size: 20),
+            ]),
+          ),
+        ),
+        const SizedBox(height: 18),
+        Row(children: [
+          Expanded(
+            child: SizedBox(
+              height: 58,
+              child: OutlinedButton(
+                onPressed: () => shareImage(context, _rcpt, 'சுப்புலட்சுமி தங்க மாளிகை · தவணை ரசீது\n${Demo.name} · ${Demo.scheme}\n$date · தொகை ${rupees(paidAmount)}', 'receipt.png'),
+                style: OutlinedButton.styleFrom(backgroundColor: const Color(0xFFFFFBF2), side: const BorderSide(color: C.gold, width: 1.6), shape: const StadiumBorder()),
+                child: Text('பகிர', style: serif(22, color: C.navy, weight: FontWeight.w700)),
               ),
             ),
           ),
-          const SizedBox(height: 20),
-          Text('பணம் பெறப்பட்டது', textAlign: TextAlign.center, style: serif(26, color: C.green, weight: FontWeight.w700)),
-          const SizedBox(height: 6),
-          const LotusDivider(),
-          const SizedBox(height: 4),
-          Text('${rupees(paidAmount)} தவணை உங்கள் Passbook-ல் பதிவு செய்யப்பட்டது. நன்றி.', textAlign: TextAlign.center, style: sans(15, color: C.mute, height: 1.6)),
-          const SizedBox(height: 28),
-          PrimaryButton('Passbook பார்க்க', onTap: () => Navigator.of(context).pop(true)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: SizedBox(
+              height: 58,
+              child: ElevatedButton(
+                onPressed: () => Navigator.of(context).pop(true),
+                style: ElevatedButton.styleFrom(backgroundColor: C.navy, elevation: 3, shape: const StadiumBorder(side: BorderSide(color: C.gold, width: 1.6))),
+                child: Text('முடிந்தது', style: serif(22, color: Colors.white, weight: FontWeight.w700)),
+              ),
+            ),
+          ),
         ]),
-        ),
-        const Positioned.fill(child: GoldConfetti()),
-      ]);
+      ]),
+      const Positioned.fill(child: IgnorePointer(child: GoldConfetti())),
+    ]);
+  }
 
   Widget _failed() => Padding(
         padding: const EdgeInsets.all(24),

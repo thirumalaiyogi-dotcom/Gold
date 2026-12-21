@@ -652,9 +652,12 @@ void showReceipt(BuildContext context, List<Object> p) {
               padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
               decoration: BoxDecoration(color: const Color(0xFFFFFBF2), borderRadius: BorderRadius.circular(18), border: Border.all(color: C.goldLine)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Center(child: Image.asset('assets/logo.png', height: 48)),
-                const SizedBox(height: 6),
-                Text('தவணை ரசீது', textAlign: TextAlign.center, style: serif(20, color: C.navy, weight: FontWeight.w700)),
+                // 2026-12-21 redesign: Lakshmi coin + "தவணை ரசீது" (same as the payment receipt)
+                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Container(width: 46, height: 46, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.gold, width: 1.2)), child: ClipOval(child: Image.asset('assets/coin_hd.png', fit: BoxFit.cover))),
+                  Container(width: 1.3, height: 36, margin: const EdgeInsets.symmetric(horizontal: 12), color: C.gold),
+                  HeavyText('தவணை ரசீது', weight: .02, style: serif(23, color: C.navy, weight: FontWeight.w700)),
+                ]),
                 const SizedBox(height: 4),
                 const LotusDivider(width: 40),
                 const SizedBox(height: 6),
