@@ -155,61 +155,113 @@ class _PayPageState extends State<PayPage> {
     );
   }
 
+  // 2026-12-21 redesign (design image 10-pay): velvet card with scheme, name and the amount;
+  // amount tiles; soft green "UPI · Card · Net Banking" card; Cashfree line; big maroon pay pill.
   Widget _form() {
-    final chips = Demo.silver ? [100, 200, 500, 1000] : [1000, 2000, 5000, 10000];
+    final chips = Demo.silver ? [100, 500, 1000] : [1000, 2000, 5000];
     final busy = st == _St.busy;
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 18, 16, 24), children: [
-      LuxCard(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Center(child: Text('${Demo.scheme} திட்டம்', textAlign: TextAlign.center, style: sans(13, color: C.goldText, weight: FontWeight.w700))),
-          const SizedBox(height: 4),
-          Center(child: Text(Demo.name, textAlign: TextAlign.center, style: serif(21, color: C.navy, weight: FontWeight.w700))),
-          const SizedBox(height: 6),
-          const LotusDivider(),
-          const SizedBox(height: 6),
-          Text(Demo.fixed ? 'மாதத் தவணை (நிலையானது)' : 'தொகை', style: sans(13, color: C.mute, weight: FontWeight.w600)),
-          const SizedBox(height: 8),
-          TextField(
-            controller: amount,
-            enabled: !busy && !(Demo.fixed && Demo.monthly > 0),
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
-            style: serif(28, color: C.navy, weight: FontWeight.w700),
-            decoration: formDeco(prefix: '₹ ', prefixStyle: serif(28, color: C.navy, weight: FontWeight.w700), hint: '${minAmt}'),
-            onChanged: (_) => setState(() => msg = ''),
-          ),
-          if (!Demo.fixed) ...[
-            const SizedBox(height: 10),
-            // amount tiles (mockup): selected = maroon
-            Row(children: [
-              for (var k = 0; k < chips.length; k++) ...[
-                if (k > 0) const SizedBox(width: 8),
-                Expanded(
-                  child: Semantics(
-                    button: true,
-                    selected: amount.text == '${chips[k]}',
-                    child: GestureDetector(
-                      onTap: busy ? null : () => setState(() => amount.text = '${chips[k]}'),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
-                        padding: const EdgeInsets.symmetric(vertical: 11),
-                        decoration: BoxDecoration(
-                          color: amount.text == '${chips[k]}' ? C.navy : Colors.white,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: amount.text == '${chips[k]}' ? C.navy : C.goldLine),
-                        ),
-                        child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Text(rupees(chips[k]), maxLines: 1, style: serif(15.5, color: amount.text == '${chips[k]}' ? Colors.white : C.navy, weight: FontWeight.w700)))),
-                      ),
-                    ),
-                  ),
+    final a = int.tryParse(amount.text) ?? 0;
+    final fixed = Demo.fixed && Demo.monthly > 0;
+    Widget tile(int v) {
+      final on = amount.text == '$v';
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: on,
+          child: GestureDetector(
+            onTap: busy || fixed
+                ? null
+                : () {
+                    tapFeel();
+                    setState(() {
+                      amount.text = '$v';
+                      msg = '';
+                    });
+                  },
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              height: 92,
+              decoration: BoxDecoration(
+                color: on ? C.navy : const Color(0xFFFFFBF2),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: on ? C.gold : const Color(0xFFE6CF94), width: on ? 2.2 : 1.4),
+                boxShadow: on ? const [BoxShadow(color: Color(0x336E1423), blurRadius: 10, offset: Offset(0, 4))] : const [],
+              ),
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                if (on) const Icon(Icons.check_circle, size: 24, color: Colors.white),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: FittedBox(fit: BoxFit.scaleDown, child: Text(rupees(v), maxLines: 1, style: serif(24, color: on ? Colors.white : C.navy, weight: FontWeight.w700))),
                 ),
-              ],
-            ]),
-            const SizedBox(height: 8),
-            Text('${rupees(minAmt)} முதல் ₹1,00,000 வரை', style: sans(12.5, color: C.mute)),
-          ],
+              ]),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
+      Container(
+        padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
+        decoration: schemeBgDeco(silver: Demo.silver, radius: BorderRadius.circular(22), frame: Border.all(color: const Color(0xB3D6B56D), width: 1.4), shadow: const [BoxShadow(color: Color(0x336E1423), blurRadius: 18, offset: Offset(0, 8))]),
+        child: Column(children: [
+          FittedBox(fit: BoxFit.scaleDown, child: GoldText('${Demo.scheme} திட்டம்', style: serif(28, weight: FontWeight.w700))),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 6),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), gradient: const LinearGradient(colors: [Color(0xFFFBE6A6), Color(0xFFE2BE68)])),
+            child: Text(Demo.name, style: serif(22, color: C.navy2, weight: FontWeight.w700)),
+          ),
+          Container(height: 1.4, margin: const EdgeInsets.fromLTRB(30, 14, 30, 6), color: const Color(0xB3E2BE68)),
+          FittedBox(fit: BoxFit.scaleDown, child: HeavyText(a > 0 ? rupees(a) : '₹ —', weight: .02, style: serif(54, color: Colors.white, weight: FontWeight.w700))),
+          if (fixed) Text('மாதத் தவணை (நிலையானது)', style: sans(13.5, color: C.goldSoft, weight: FontWeight.w600)),
         ]),
       ),
+      if (!fixed) ...[
+        const SizedBox(height: 16),
+        Row(children: [
+          for (var k = 0; k < chips.length; k++) ...[
+            if (k > 0) const SizedBox(width: 12),
+            tile(chips[k]),
+          ],
+        ]),
+        const SizedBox(height: 12),
+        TextField(
+          controller: amount,
+          enabled: !busy,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
+          style: serif(20, color: C.navy, weight: FontWeight.w700),
+          decoration: formDeco(label: 'அல்லது வேறு தொகை', hint: '${rupees(minAmt)} – ₹1,00,000', icon: Icons.currency_rupee_rounded),
+          onChanged: (_) => setState(() => msg = ''),
+        ),
+      ],
+      const SizedBox(height: 16),
+      // payment options shown as a soft green card; the gateway page itself picks the method
+      Container(
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+        decoration: BoxDecoration(color: const Color(0xFFEDF7E3), borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFC9E3B4), width: 1.4)),
+        child: IntrinsicHeight(
+          child: Row(children: [
+            for (final (i, o) in const [(0, [Icons.double_arrow_rounded, 'UPI']), (1, [Icons.credit_card, 'Card']), (2, [Icons.account_balance, 'Net Banking'])]) ...[
+              if (i > 0) Container(width: 1.4, margin: const EdgeInsets.symmetric(vertical: 6), color: C.gold),
+              Expanded(
+                child: Column(children: [
+                  Icon(o[0] as IconData, color: C.navy, size: 36),
+                  const SizedBox(height: 6),
+                  FittedBox(fit: BoxFit.scaleDown, child: Text(o[1] as String, maxLines: 1, style: sans(17, color: C.navy, weight: FontWeight.w700))),
+                ]),
+              ),
+            ],
+          ]),
+        ),
+      ),
+      const SizedBox(height: 18),
+      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        const Icon(Icons.lock, size: 22, color: C.navy),
+        const SizedBox(width: 8),
+        Flexible(child: Text('Cashfree மூலம் பாதுகாப்பான payment', textAlign: TextAlign.center, style: sans(15.5, color: C.ink, weight: FontWeight.w600))),
+      ]),
       const SizedBox(height: 14),
       if (msg.isNotEmpty)
         Padding(
@@ -218,27 +270,17 @@ class _PayPageState extends State<PayPage> {
         ),
       busy
           ? const Center(child: Padding(padding: EdgeInsets.all(8), child: CircularProgressIndicator(color: C.navy)))
-          : PrimaryButton(amount.text.isEmpty ? 'தொடரவும்' : '${rupees(int.tryParse(amount.text) ?? 0)} செலுத்த', icon: Icons.lock_outline, onTap: _start),
-      const SizedBox(height: 14),
-      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        const Icon(Icons.verified_user_outlined, size: 16, color: C.mute),
-        const SizedBox(width: 6),
-        Flexible(child: Text('UPI / Card / Net banking · Cashfree மூலம் பாதுகாப்பான payment', textAlign: TextAlign.center, style: sans(12.5, color: C.mute))),
-      ]),
-      const SizedBox(height: 12),
-      // payment options shown as a soft card (mockup); the gateway page itself picks the method
-      Container(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-        decoration: BoxDecoration(color: const Color(0xFFEFF7F2), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFBFE0CD))),
-        child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-          for (final o in const [[Icons.qr_code_2, 'UPI'], [Icons.credit_card, 'Card'], [Icons.account_balance_outlined, 'Net Banking']])
-            Column(children: [
-              Icon(o[0] as IconData, color: C.green, size: 24),
-              const SizedBox(height: 3),
-              Text(o[1] as String, style: sans(12, color: C.ink, weight: FontWeight.w600)),
-            ]),
-        ]),
-      ),
+          : SizedBox(
+              height: 60,
+              child: ElevatedButton(
+                onPressed: () {
+                  tapFeel();
+                  _start();
+                },
+                style: ElevatedButton.styleFrom(backgroundColor: C.navy, foregroundColor: Colors.white, elevation: 3, shadowColor: const Color(0x556E1423), shape: const StadiumBorder(side: BorderSide(color: C.gold, width: 2))),
+                child: FittedBox(fit: BoxFit.scaleDown, child: Text(a > 0 ? '${rupees(a)} செலுத்து' : 'தொடரவும்', style: serif(24, color: Colors.white, weight: FontWeight.w700))),
+              ),
+            ),
     ]);
   }
 
