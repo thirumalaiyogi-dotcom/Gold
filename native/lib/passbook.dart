@@ -136,7 +136,7 @@ class MonthGrid extends StatelessWidget {
               border: Border.all(color: const Color(0xFFD6B56D)),
               boxShadow: const [BoxShadow(color: Color(0x26B98A3C), blurRadius: 6, offset: Offset(0, 3))],
             ),
-            child: const Center(child: Icon(Icons.check_rounded, size: 30, color: C.navy2)),
+            child: const Center(child: Icon(Icons.check_rounded, size: 26, color: C.navy2)),
           ),
         _Box.late => Container(
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: const Color(0xFFFFF1DC), border: Border.all(color: const Color(0xFFE0A33A), width: 1.6)),
@@ -175,12 +175,12 @@ class MonthGrid extends StatelessWidget {
         ]);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       GridView.count(
-        crossAxisCount: 5,
+        crossAxisCount: 6,
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: .82,
+        mainAxisSpacing: 10,
+        crossAxisSpacing: 8,
+        childAspectRatio: .78,
         children: [for (var k = 0; k < total; k++) box(k)],
       ),
       const SizedBox(height: 10),
