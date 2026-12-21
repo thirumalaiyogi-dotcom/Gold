@@ -896,6 +896,12 @@ void showWhyGold(BuildContext context) {
 class _SavingsHero extends StatelessWidget {
   const _SavingsHero({required this.go});
   final ValueChanged<int> go;
+  static String _schemeTitle() {
+    final n = Demo.scheme.trim();
+    final t = n.contains('திட்டம்') ? n : '$n திட்டம்';
+    final i = t.lastIndexOf(' ');
+    return i > 0 ? '${t.substring(0, i)}\n${t.substring(i + 1)}' : t;
+  }
   @override
   Widget build(BuildContext context) {
     final paid = Demo.paidCount, months = Demo.months;
@@ -940,18 +946,23 @@ class _SavingsHero extends StatelessWidget {
               flex: 42,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(10, 12, 12, 12),
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  FittedBox(fit: BoxFit.scaleDown, child: GoldText(Demo.scheme.replaceFirst(' ', '\n'), style: serif(22, weight: FontWeight.w700).copyWith(height: 1.2))),
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  FittedBox(fit: BoxFit.scaleDown, child: GoldText(_schemeTitle(), style: serif(22, weight: FontWeight.w700).copyWith(height: 1.2))),
                   const SizedBox(height: 6),
                   FittedBox(fit: BoxFit.scaleDown, child: Text('$paid / $months மாதம்', style: sans(17, color: Colors.white, weight: FontWeight.w700))),
                   const SizedBox(height: 8),
-                  Container(
+                  SizedBox(
                     height: 12,
-                    decoration: BoxDecoration(color: const Color(0x55000000), borderRadius: BorderRadius.circular(99), border: Border.all(color: const Color(0x80D6B56D))),
-                    child: FractionallySizedBox(
-                      alignment: Alignment.centerLeft,
-                      widthFactor: months == 0 ? 0 : (paid / months).clamp(0.0, 1.0),
-                      child: Container(decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), gradient: const LinearGradient(colors: [Color(0xFFE2BE68), Color(0xFFFBE6A6)]))),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(color: const Color(0x66000000), borderRadius: BorderRadius.circular(99), border: Border.all(color: const Color(0x80D6B56D))),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: FractionallySizedBox(
+                          widthFactor: months == 0 ? 0 : (paid / months).clamp(0.0, 1.0),
+                          heightFactor: 1,
+                          child: DecoratedBox(decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), gradient: const LinearGradient(colors: [Color(0xFFE2BE68), Color(0xFFFBE6A6)]))),
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -965,7 +976,7 @@ class _SavingsHero extends StatelessWidget {
                         decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFBE6A6), Color(0xFFE2BE68)])),
                         child: InkWell(
                           onTap: onPill,
-                          child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: serif(16, color: C.navy2, weight: FontWeight.w700)))),
+                          child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: serif(16, color: C.navy2, weight: FontWeight.w700))))),
                         ),
                       ),
                     ),
