@@ -592,7 +592,7 @@ class _EnrolPageState extends State<EnrolPage> {
           ],
         ]),
         const SizedBox(height: 10),
-        _field(amount, 'அல்லது தொகையை உள்ளிடவும்', kb: TextInputType.number, hint: '${rupees(sch.minAmount)} – ₹1,00,000'),
+        _field(amount, 'அல்லது வேறு தொகை', kb: TextInputType.number, hint: '${rupees(sch.minAmount)} – ₹1,00,000'),
         if (sch.fixed) Text('குறிப்பு: குபேரலட்சுமியில் முதல் மாதத் தொகையையே 11 மாதமும் செலுத்த வேண்டும்.', style: sans(12.5, color: C.goldText, height: 1.5)),
       ]);
     } else {
