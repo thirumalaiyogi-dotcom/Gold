@@ -214,41 +214,65 @@ class _ChatPageState extends State<ChatPage> {
     return h < 9 || h >= 21;
   }
 
+  // 2026-12-21 redesign (design image 15-chat): maroon bubbles for the customer, cream with a gold rim
+  // for the shop (with the coin avatar), bigger text, the time under each bubble.
   Widget _bubble(Map<String, dynamic> m) {
     final mine = m['s'] == 'c';
-    return Align(
-      alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * .78),
-        margin: const EdgeInsets.symmetric(vertical: 3),
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
-        decoration: BoxDecoration(
-          color: mine ? C.navy : C.paper,
-          border: mine ? null : Border.all(color: C.goldLine),
-          borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(16),
-            topRight: const Radius.circular(16),
-            bottomLeft: Radius.circular(mine ? 16 : 4),
-            bottomRight: Radius.circular(mine ? 4 : 16),
-          ),
+    final hasImg = '${m['i'] ?? ''}'.isNotEmpty && '${m['i']}' != 'null';
+    final parts = chatBodyParts('${m['b']}');
+    final bubble = Container(
+      constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * (mine ? .78 : .68)),
+      padding: EdgeInsets.fromLTRB(16, hasImg || parts.$2 != null ? 8 : 12, 16, 12),
+      decoration: BoxDecoration(
+        color: mine ? C.navy : const Color(0xFFFFFBF2),
+        border: mine ? null : Border.all(color: C.gold, width: 1.4),
+        borderRadius: BorderRadius.only(
+          topLeft: const Radius.circular(22),
+          topRight: const Radius.circular(22),
+          bottomLeft: Radius.circular(mine ? 22 : 6),
+          bottomRight: Radius.circular(mine ? 6 : 22),
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          if ('${m['i'] ?? ''}'.isNotEmpty && '${m['i']}' != 'null') _photo('${m['i']}'),
-          // catalogue enquiry: show the jewel picture instead of its long link
-          if (chatBodyParts('${m['b']}').$2 != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: Image.network(chatBodyParts('${m['b']}').$2!, width: 200, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+        boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 8, offset: Offset(0, 3))],
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (hasImg) _photo('${m['i']}'),
+        // catalogue enquiry: show the jewel picture instead of its long link
+        if (parts.$2 != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Container(
+                decoration: BoxDecoration(border: Border.all(color: C.gold, width: 1.4), borderRadius: BorderRadius.circular(14)),
+                child: Image.network(parts.$2!, width: 220, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
               ),
             ),
-          if (!('${m['i'] ?? ''}'.isNotEmpty && '${m['i']}' != 'null' && '${m['b']}' == '📷 படம்') && chatBodyParts('${m['b']}').$1.isNotEmpty)
-            SelectableText(chatBodyParts('${m['b']}').$1, style: sans(15, color: mine ? Colors.white : C.ink, height: 1.5)),
-          const SizedBox(height: 2),
-          Text(_hm(_t(m)), style: sans(11, color: mine ? const Color(0xFFF1D9DD) : C.mute)),
-        ]),
-      ),
+          ),
+        if (!(hasImg && '${m['b']}' == '📷 படம்') && parts.$1.isNotEmpty)
+          SelectableText(parts.$1, style: serif(18, color: mine ? Colors.white : C.ink, weight: FontWeight.w600, height: 1.45)),
+      ]),
+    );
+    final time = Padding(
+      padding: const EdgeInsets.only(top: 4, left: 4, right: 4),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Text(_hm(_t(m)), style: sans(13, color: C.mute)),
+        if (mine) ...[const SizedBox(width: 4), const Icon(Icons.done_all, size: 16, color: C.mute)],
+      ]),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: mine
+          ? Column(crossAxisAlignment: CrossAxisAlignment.end, children: [bubble, time])
+          : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Container(
+                width: 44,
+                height: 44,
+                margin: const EdgeInsets.only(right: 8),
+                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.gold, width: 1.2)),
+                child: ClipOval(child: Image.asset('assets/coin_hd.png', fit: BoxFit.cover)),
+              ),
+              Flexible(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [bubble, time])),
+            ]),
     );
   }
 
@@ -307,22 +331,50 @@ class _ChatPageState extends State<ChatPage> {
     }
 
     return Scaffold(
+      // ONE header: back, small coin, shop name, reply-time line with a status dot
       appBar: AppBar(
         backgroundColor: C.ivory,
         surfaceTintColor: C.ivory,
         foregroundColor: C.navy,
         titleSpacing: 0,
+        toolbarHeight: 76,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 8),
+          child: Center(
+            child: Material(
+              color: C.navy,
+              shape: const CircleBorder(),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () => Navigator.of(context).maybePop(),
+                child: const SizedBox(width: 44, height: 44, child: Icon(Icons.arrow_back, color: Colors.white, size: 26)),
+              ),
+            ),
+          ),
+        ),
+        leadingWidth: 60,
         title: Row(children: [
-          ClipOval(child: Image.asset('assets/coin.png', width: 36, height: 36, errorBuilder: (_, __, ___) => const SizedBox(width: 36))),
+          Container(
+            width: 50,
+            height: 50,
+            decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: C.gold.withValues(alpha: .35), blurRadius: 8)]),
+            child: ClipOval(child: Image.asset('assets/coin_hd.png', fit: BoxFit.cover)),
+          ),
           const SizedBox(width: 10),
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('எங்களிடம் கேளுங்கள்', maxLines: 1, style: serif(18))),
-              Text(_afterHours ? 'காலை 9 மணிக்குப் பிறகு பதில்' : 'பொதுவாக சில மணி நேரத்தில் பதில்', maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(12, color: C.mute)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: HeavyText('சுப்புலட்சுமி\nதங்க மாளிகை', textAlign: TextAlign.left, weight: .02, style: serif(19, color: C.navy, weight: FontWeight.w700, height: 1.15))),
+              const SizedBox(height: 3),
+              Row(children: [
+                Container(width: 10, height: 10, decoration: BoxDecoration(shape: BoxShape.circle, color: _afterHours ? C.mute : C.green)),
+                const SizedBox(width: 6),
+                Flexible(child: Text(_afterHours ? 'காலை 9 மணிக்குப் பிறகு பதில்' : 'கடை திறந்திருக்கு · விரைவில் பதில்', maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(13, color: _afterHours ? C.mute : C.green, weight: FontWeight.w700))),
+              ]),
             ]),
           ),
         ]),
-        actions: [IconButton(tooltip: 'கடைக்கு அழை', onPressed: () => callShop(context), icon: const Icon(Icons.call_outlined))],
+        actions: [IconButton(tooltip: 'கடைக்கு அழை', onPressed: () => callShop(context), icon: const Icon(Icons.call, size: 26))],
+        bottom: const PreferredSize(preferredSize: Size.fromHeight(1.4), child: ColoredBox(color: C.gold, child: SizedBox(height: 1.4, width: double.infinity))),
       ),
       body: Column(children: [
         Expanded(
@@ -355,50 +407,48 @@ class _ChatPageState extends State<ChatPage> {
           ),
         SafeArea(
           top: false,
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
-            decoration: const BoxDecoration(color: C.paper, border: Border(top: BorderSide(color: C.line2))),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              SizedBox(
-                width: 44,
-                height: 50,
-                child: IconButton(tooltip: 'படம் அனுப்ப', onPressed: sending ? null : _pickPhoto, icon: const Icon(Icons.photo_camera_outlined, color: C.navy)),
-              ),
-              Expanded(
-                child: TextField(
-                  controller: _in,
-                  minLines: 1,
-                  maxLines: 5,
-                  maxLength: 1000,
-                  textCapitalization: TextCapitalization.sentences,
-                  style: sans(15.5),
-                  decoration: InputDecoration(
-                    counterText: '',
-                    hintText: 'உங்கள் கேள்வி…',
-                    hintStyle: sans(14.5, color: C.mute),
-                    filled: true,
-                    fillColor: C.ivory,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: const BorderSide(color: C.line2)),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: const BorderSide(color: C.line2)),
-                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: const BorderSide(color: C.navy, width: 1.4)),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(6, 4, 4, 4),
+              decoration: BoxDecoration(color: const Color(0xFFFFFBF2), borderRadius: BorderRadius.circular(36), border: Border.all(color: C.gold, width: 1.6), boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 10, offset: Offset(0, 3))]),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                IconButton(tooltip: 'படம் அனுப்ப', onPressed: sending ? null : _pickPhoto, icon: const Icon(Icons.image_outlined, color: C.navy, size: 30)),
+                Container(width: 1.4, height: 30, color: C.gold),
+                Expanded(
+                  child: TextField(
+                    controller: _in,
+                    minLines: 1,
+                    maxLines: 5,
+                    maxLength: 1000,
+                    textCapitalization: TextCapitalization.sentences,
+                    style: sans(17),
+                    decoration: InputDecoration(
+                      counterText: '',
+                      hintText: 'செய்தி எழுதுங்கள்…',
+                      hintStyle: sans(17, color: C.mute),
+                      filled: false,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              SizedBox(
-                width: 50,
-                height: 50,
-                child: IconButton.filled(
-                  tooltip: 'அனுப்பு',
-                  onPressed: sending ? null : _send,
-                  style: IconButton.styleFrom(backgroundColor: C.navy, disabledBackgroundColor: C.mute),
-                  icon: sending
-                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : const Icon(Icons.send_rounded, color: Colors.white),
+                SizedBox(
+                  width: 56,
+                  height: 56,
+                  child: IconButton.filled(
+                    tooltip: 'அனுப்பு',
+                    onPressed: sending ? null : _send,
+                    style: IconButton.styleFrom(backgroundColor: C.navy, disabledBackgroundColor: C.mute),
+                    icon: sending
+                        ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                        : const Icon(Icons.send_rounded, color: Colors.white, size: 26),
+                  ),
                 ),
-              ),
-            ]),
+              ]),
+            ),
           ),
         ),
       ]),
