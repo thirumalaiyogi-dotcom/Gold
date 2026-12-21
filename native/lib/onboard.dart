@@ -123,7 +123,9 @@ Future<bool> _seenIntro() async {
   }
 }
 
-/// 4 intro slides — same content as the website's first-open slides.
+/// 2026-12-21 redesign (design image 02-onboarding): 3 slides. Top = the family on maroon velvet,
+/// bottom = ivory sheet with an arched gold edge, maroon serif title, lotus, one grey line,
+/// maroon "அடுத்து" pill and page dots. Same family (cut-outs from the character sheet) on every slide.
 class Onboarding extends StatefulWidget {
   const Onboarding({super.key});
   @override
@@ -133,7 +135,12 @@ class Onboarding extends StatefulWidget {
 class _OnboardingState extends State<Onboarding> {
   final pc = PageController();
   int page = 0;
-  static const n = 4;
+  static const n = 3;
+  static const _slides = [
+    ('11 மாதம் சேமியுங்கள்,\n12-வது மாதம்\nநகை வாங்குங்கள்', 'மாதம் ₹1,000 முதல்'),
+    ('0 சேதாரம்,\nசெய்கூலி தள்ளுபடி', 'தங்க காயினுக்கு GST இல்லை'),
+    ('உங்க Passbook\nஉங்க மொபைல்ல', 'சேமிப்பு, தவணை, இன்றைய தங்க விலை'),
+  ];
 
   Future<void> _done() async {
     try {
@@ -153,185 +160,156 @@ class _OnboardingState extends State<Onboarding> {
     super.dispose();
   }
 
-  TextStyle get _h => serif(28, color: C.goldSoft, weight: FontWeight.w700).copyWith(height: 1.35);
-
-  Widget _slide1() => Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        TweenAnimationBuilder<double>(
-          tween: Tween(begin: .6, end: 1),
-          duration: const Duration(milliseconds: 900),
-          curve: Curves.elasticOut,
-          builder: (_, v, c) => Transform.scale(scale: v, child: c),
-          child: Container(
-            width: 150,
-            height: 150,
-            padding: const EdgeInsets.all(5),
-            decoration: BoxDecoration(shape: BoxShape.circle, color: C.goldSoft, boxShadow: [BoxShadow(color: C.gold.withValues(alpha: .45), blurRadius: 40)]),
-            child: ClipOval(child: Image.asset('assets/coin.png', fit: BoxFit.cover)),
-          ),
-        ),
-        const SizedBox(height: 34),
-        Text('11 மாதம் சேமியுங்கள்,\n12 ஆம் மாதம்\nதங்க நகையாக வாங்குங்கள்', textAlign: TextAlign.center, style: _h),
-        const SizedBox(height: 18),
-        Text('தங்கநகை சேமிப்புத் திட்டம்', style: sans(16, color: Colors.white, weight: FontWeight.w700)),
-        const SizedBox(height: 4),
-        Text('தனலட்சுமி · குபேரலட்சுமி', style: sans(14.5, color: C.navyMute)),
-      ]);
-
-  Widget _slide2() {
-    Widget b(String big, String small) => Container(
-          padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 10),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: .06),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0x66C9A45C)),
-          ),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            FittedBox(child: Text(big, style: serif(26, color: C.goldSoft, weight: FontWeight.w700))),
-            const SizedBox(height: 6),
-            Text(small, textAlign: TextAlign.center, style: sans(13.5, color: Colors.white, height: 1.4)),
-          ]),
-        );
-    return Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-      Text('உங்களுக்கான\nசலுகைகள்', textAlign: TextAlign.center, style: _h),
-      const SizedBox(height: 26),
-      GridView.count(
-        crossAxisCount: 2,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 1.15,
-        children: [
-          b('₹1,000', 'முதல் சேமிக்கலாம்'),
-          b('11 மாதம்', 'எளிய தவணை'),
-          b('0 சேதாரம்', 'செய்கூலி தள்ளுபடி'),
-          b('GST இல்லை', 'தங்க காயினுக்கு'),
-        ],
+  /// Top picture of slide [i], filling a box of [h] height; lower bodies go under the sheet.
+  Widget _top(int i, double w, double h) {
+    if (i == 0) {
+      return Image.asset('assets/onb1.jpg', width: w, height: h, fit: BoxFit.cover, alignment: Alignment.bottomCenter);
+    }
+    final pair = i == 1 ? const ['meenakshi', 'ramasamy'] : const ['kavya', 'kamatchi'];
+    final fh = h * 1.35;
+    return Stack(clipBehavior: Clip.hardEdge, children: [
+      Positioned.fill(child: Image.asset('assets/splash-bg.jpg', fit: BoxFit.cover, alignment: Alignment.topCenter)),
+      Positioned(
+        left: 0,
+        right: 0,
+        top: h * .06,
+        height: fh,
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (final c in pair)
+            Transform.translate(
+              offset: Offset(c == pair[0] ? fh * .03 : -fh * .03, 0),
+              child: Image.asset('assets/cast/$c.webp', height: fh, fit: BoxFit.contain, filterQuality: FilterQuality.medium),
+            ),
+        ]),
       ),
     ]);
   }
-
-  Widget _slide3() {
-    Widget step(int i, String t) => Padding(
-          padding: const EdgeInsets.only(bottom: 16),
-          child: Row(children: [
-            Container(
-              width: 44,
-              height: 44,
-              alignment: Alignment.center,
-              decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [C.goldSoft, C.gold])),
-              child: Text('$i', style: serif(20, color: C.navy, weight: FontWeight.w700)),
-            ),
-            const SizedBox(width: 14),
-            Expanded(child: Text(t, style: sans(15.5, color: Colors.white, weight: FontWeight.w600, height: 1.5))),
-          ]),
-        );
-    return Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text('எப்படி\nவேலை செய்யும்?', textAlign: TextAlign.center, style: _h),
-      const SizedBox(height: 30),
-      step(1, 'கடையில் சேர்ந்து Passbook பெறுங்க'),
-      step(2, 'மாதம் 1 முதல் 7 ஆம் தேதிக்குள் தவணை கட்டுங்க'),
-      step(3, '12 வது மாதம் நகை / காயின் வாங்குங்கள்'),
-    ]);
-  }
-
-  Widget _slide4() => Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Text('உங்க Passbook\nமொபைல்ல', textAlign: TextAlign.center, style: _h),
-        const SizedBox(height: 26),
-        Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(color: C.ivory, borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 24, offset: Offset(0, 10))]),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Text('மொத்த சேமிப்பு', style: sans(13, color: C.goldText, weight: FontWeight.w600)),
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), border: Border.all(color: C.goldLine)),
-                child: Text('மாதிரி', style: sans(11, color: C.goldText)),
-              ),
-            ]),
-            const SizedBox(height: 4),
-            Text('₹ — —', style: serif(30, color: C.navy, weight: FontWeight.w700)),
-            const SizedBox(height: 10),
-            ClipRRect(borderRadius: BorderRadius.circular(99), child: const LinearProgressIndicator(value: 3 / 11, minHeight: 8, backgroundColor: Color(0xFFF1E9D8), color: C.gold)),
-            const SizedBox(height: 8),
-            Text('தவணை 3/11 · நகை வாங்கலாம்: மாதம்', style: sans(12.5, color: C.mute)),
-          ]),
-        ),
-        const SizedBox(height: 22),
-        for (final t in ['சேமிப்பு எவ்வளவு', 'எத்தனை தவணை', 'இன்றைய தங்க விலை'])
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              const Icon(Icons.check_circle, color: C.goldSoft, size: 20),
-              const SizedBox(width: 8),
-              Text(t, style: sans(15, color: Colors.white, weight: FontWeight.w600)),
-            ]),
-          ),
-      ]);
 
   @override
   Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    final w = mq.size.width, hAll = mq.size.height;
+    final topH = hAll * .58;
+    const arch = 40.0;
     final last = page == n - 1;
     return Scaffold(
-      backgroundColor: C.navy,
-      body: Container(
-        decoration: velvetDeco(alignment: Alignment.center),
-        child: SafeArea(
-          child: Column(children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: AnimatedOpacity(
-                duration: const Duration(milliseconds: 200),
-                opacity: last ? 0 : 1,
-                child: TextButton(onPressed: last ? null : _done, child: Text('Skip', style: sans(15, color: C.goldSoft, weight: FontWeight.w600))),
-              ),
-            ),
-            Expanded(
-              child: PageView(
-                controller: pc,
-                onPageChanged: (i) {
-                  HapticFeedback.selectionClick();
-                  setState(() => page = i);
-                },
-                children: [
-                  for (final w in [_slide1(), _slide2(), _slide3(), _slide4()])
-                    SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(horizontal: 28),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(minHeight: MediaQuery.of(context).size.height * .62),
-                        child: w,
-                      ),
+      backgroundColor: C.ivory,
+      body: Stack(children: [
+        PageView.builder(
+          controller: pc,
+          itemCount: n,
+          onPageChanged: (i) {
+            HapticFeedback.selectionClick();
+            setState(() => page = i);
+          },
+          itemBuilder: (_, i) => Stack(children: [
+            Positioned(left: 0, right: 0, top: 0, height: topH + arch, child: _top(i, w, topH + arch)),
+            Positioned(
+              left: 0,
+              right: 0,
+              top: topH,
+              bottom: 0,
+              child: CustomPaint(
+                painter: _ArchSheet(arch),
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(26, arch + 6, 26, 0),
+                  child: Column(children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(_slides[i].$1, textAlign: TextAlign.center, style: serif(29, color: C.navy, weight: FontWeight.w700).copyWith(height: 1.3)),
                     ),
-                ],
-              ),
-            ),
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              for (var i = 0; i < n; i++)
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 250),
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: i == page ? 26 : 8,
-                  height: 8,
-                  decoration: BoxDecoration(color: i == page ? C.goldSoft : const Color(0x55E5C98B), borderRadius: BorderRadius.circular(99)),
-                ),
-            ]),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
-              child: SizedBox(
-                width: double.infinity,
-                height: 54,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: C.goldSoft, foregroundColor: C.navy, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
-                  onPressed: () => last ? _done() : pc.nextPage(duration: const Duration(milliseconds: 380), curve: Curves.easeOutCubic),
-                  child: Text(last ? 'தொடங்குவோம்' : 'அடுத்து', style: sans(16.5, color: C.navy, weight: FontWeight.w700)),
+                    const SizedBox(height: 10),
+                    LotusDivider(width: w * .3, size: 22),
+                    const SizedBox(height: 6),
+                    Text(_slides[i].$2, textAlign: TextAlign.center, style: serif(19, color: C.ink, weight: FontWeight.w600)),
+                  ]),
                 ),
               ),
             ),
           ]),
         ),
-      ),
+        // Skip (top-right) and the button + dots stay still while the slides move.
+        Positioned(
+          top: mq.padding.top + 4,
+          right: 8,
+          child: AnimatedOpacity(
+            duration: const Duration(milliseconds: 200),
+            opacity: last ? 0 : 1,
+            child: TextButton(
+              onPressed: last ? null : _done,
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text('Skip', style: serif(19, color: Colors.white, weight: FontWeight.w600)),
+                Container(width: 40, height: 2, margin: const EdgeInsets.only(top: 2), color: C.gold),
+              ]),
+            ),
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(36, 0, 36, 18),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                SizedBox(
+                  width: double.infinity,
+                  height: 56,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), border: Border.all(color: C.gold, width: 1.6), boxShadow: [BoxShadow(color: C.navy.withValues(alpha: .25), blurRadius: 14, offset: const Offset(0, 6))]),
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(backgroundColor: C.navy, foregroundColor: Colors.white, elevation: 0, shape: const StadiumBorder()),
+                      onPressed: () => last ? _done() : pc.nextPage(duration: const Duration(milliseconds: 380), curve: Curves.easeOutCubic),
+                      child: Text(last ? 'தொடங்குவோம்' : 'அடுத்து', style: serif(21, color: Colors.white, weight: FontWeight.w700)),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  for (var i = 0; i < n; i++)
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 250),
+                      margin: const EdgeInsets.symmetric(horizontal: 5),
+                      width: i == page ? 34 : 11,
+                      height: 11,
+                      decoration: BoxDecoration(color: i == page ? C.navy : C.goldSoft, borderRadius: BorderRadius.circular(99)),
+                    ),
+                ]),
+              ]),
+            ),
+          ),
+        ),
+      ]),
     );
   }
+}
+
+/// Ivory sheet whose top edge is a gentle arch with a thin gold line (design image 02).
+class _ArchSheet extends CustomPainter {
+  _ArchSheet(this.arch);
+  final double arch;
+  @override
+  void paint(Canvas canvas, Size s) {
+    final p = Path()
+      ..moveTo(0, arch)
+      ..quadraticBezierTo(s.width / 2, -arch * .9, s.width, arch)
+      ..lineTo(s.width, s.height)
+      ..lineTo(0, s.height)
+      ..close();
+    canvas.drawShadow(p, Colors.black, 6, false);
+    canvas.drawPath(p, Paint()..color = C.ivory);
+    final edge = Path()
+      ..moveTo(0, arch)
+      ..quadraticBezierTo(s.width / 2, -arch * .9, s.width, arch);
+    canvas.drawPath(
+        edge,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3
+          ..shader = const LinearGradient(colors: [Color(0xFFB98A3C), Color(0xFFF1DCA4), Color(0xFFB98A3C)]).createShader(Offset.zero & s));
+  }
+
+  @override
+  bool shouldRepaint(covariant _ArchSheet o) => o.arch != arch;
 }
