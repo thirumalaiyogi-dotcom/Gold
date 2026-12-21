@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -224,14 +225,23 @@ class AppState extends ChangeNotifier {
   bool schemeGrams(String k) => _s(k)?.grams ?? (k == 'kubera');
   bool schemeFixed(String k) => _s(k)?.fixed ?? (k == 'kubera');
 
+  /// true when the first public load could not reach the server at all (no internet)
+  bool offline = false;
+  Timer? _retry;
+
   Future<void> loadPublic() async {
     try {
       rate = await Api.rate();
       rateError = rate == null;
+      offline = false;
     } catch (_) {
       rateError = true;
+      offline = rate == null && cats.isEmpty;
     }
     notifyListeners();
+    // "இணைப்பு வந்ததும் தானாக ஏற்றும்": try again every 8 s while offline
+    _retry?.cancel();
+    if (offline) _retry = Timer(const Duration(seconds: 8), loadPublic);
     try {
       notices = await Api.notices();
       noticesLoaded = true;
@@ -328,6 +338,13 @@ class StmApp extends StatelessWidget {
       colorScheme: ColorScheme.fromSeed(seedColor: C.navy, primary: C.navy, surface: C.ivory),
       scaffoldBackgroundColor: Colors.transparent, // ivory picture comes from IvoryPageTransitions
       appBarTheme: const AppBarTheme(centerTitle: true, backgroundColor: C.ivory, surfaceTintColor: C.ivory, foregroundColor: C.navy),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: C.navy2,
+        contentTextStyle: sans(15.5, color: C.goldSoft, weight: FontWeight.w700),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        insetPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+      ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.disabled) ? const Color(0xFFF4F0EA) : Colors.white),
         trackColor: WidgetStateProperty.resolveWith((s) {

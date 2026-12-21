@@ -436,15 +436,64 @@ class _ShakeState extends State<Shake> with SingleTickerProviderStateMixin {
       );
 }
 
-void showNote(BuildContext context, String text, {bool ok = true}) {
+/// Small message bar (2026-12-21 redesign, design 23): rounded 16px bar with an icon and one line.
+/// ok → deep maroon with a green tick and soft-gold text; error → soft red with white text;
+/// [light] → white with a gold rim (e.g. "added to favourites").
+void showNote(BuildContext context, String text, {bool ok = true, bool light = false, IconData? icon}) {
+  final bg = light ? Colors.white : (ok ? C.navy2 : const Color(0xFFD9534F));
+  final fg = light ? C.ink : (ok ? C.goldSoft : Colors.white);
+  final ic = icon ?? (ok ? Icons.check_circle : Icons.error_outline);
+  final icColor = light ? C.navy : (ok ? const Color(0xFF4CAF6A) : Colors.white);
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
-      content: Text(text, style: sans(14, color: Colors.white)),
-      backgroundColor: ok ? C.navy : C.red,
+      content: Row(children: [
+        Icon(ic, color: icColor, size: 26),
+        const SizedBox(width: 12),
+        Expanded(child: Text(text, style: sans(15.5, color: fg, weight: FontWeight.w700, height: 1.35))),
+      ]),
+      backgroundColor: bg,
+      elevation: 6,
       behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      margin: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: light ? const BorderSide(color: C.gold, width: 1.4) : BorderSide.none),
     ));
+}
+
+/// "Internet இணைப்பு இல்லை" (design 22): grandmother Kamatchi with a phone, a calm line and a retry pill.
+class OfflineView extends StatelessWidget {
+  const OfflineView({super.key, required this.onRetry});
+  final VoidCallback onRetry;
+  @override
+  Widget build(BuildContext context) => SafeArea(
+        child: ListView(padding: const EdgeInsets.fromLTRB(24, 30, 24, 24), children: [
+          SizedBox(
+            height: 260,
+            child: Stack(alignment: Alignment.bottomCenter, children: [
+              Container(width: 240, height: 230, decoration: const BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [Color(0xFFFBEBC0), Color(0x00FBF5E8)]))),
+              ClipRect(child: SizedBox(width: 180, height: 240, child: FittedBox(fit: BoxFit.fitWidth, alignment: Alignment.topCenter, child: Image.asset('assets/cast/kamatchi.webp', filterQuality: FilterQuality.medium)))),
+              Positioned(
+                top: 0,
+                right: 40,
+                child: Container(
+                  width: 58,
+                  height: 58,
+                  decoration: BoxDecoration(color: const Color(0xFFFFFBF2), shape: BoxShape.circle, border: Border.all(color: C.gold, width: 1.4)),
+                  child: const Icon(Icons.cloud_off_rounded, size: 30, color: C.navy),
+                ),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 16),
+          Center(child: FittedBox(fit: BoxFit.scaleDown, child: HeavyText('Internet இணைப்பு இல்லை', style: serif(26, color: C.navy, weight: FontWeight.w700)))),
+          LotusDivider(width: MediaQuery.of(context).size.width * .3, size: 22),
+          const SizedBox(height: 4),
+          Text('இணைப்பு வந்ததும் தானாக ஏற்றும்', textAlign: TextAlign.center, style: sans(17, color: C.ink, weight: FontWeight.w600)),
+          const SizedBox(height: 22),
+          OutlineBtn('மீண்டும் முயற்சி', icon: Icons.refresh_rounded, onTap: onRetry),
+        ]),
+      );
 }
 
 /// Swipe-to-pay: drag the gold coin to the right to start a payment.
