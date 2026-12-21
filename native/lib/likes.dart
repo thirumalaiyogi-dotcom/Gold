@@ -275,14 +275,39 @@ class _FavoritesPageState extends State<FavoritesPage> {
     if (loading) {
       body = const Center(child: CircularProgressIndicator(color: C.navy));
     } else if (items.isEmpty) {
-      body = ListView(padding: const EdgeInsets.fromLTRB(24, 70, 24, 24), children: [
-        const Icon(Icons.favorite_border, size: 54, color: C.goldText),
+      // 2026-12-21 redesign (design 21): Kavya with a gold necklace, a calm line and one button
+      body = ListView(padding: const EdgeInsets.fromLTRB(24, 24, 24, 24), children: [
+        if (!failed)
+          Center(
+            child: SizedBox(
+              height: 230,
+              child: Stack(alignment: Alignment.center, children: [
+                Container(width: 210, height: 210, decoration: const BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [Color(0xFFFBEBC0), Color(0x00FBF5E8)]))),
+                ClipRect(child: SizedBox(width: 190, height: 230, child: FittedBox(fit: BoxFit.fitWidth, alignment: Alignment.topCenter, child: Image.asset('assets/cast/kavya.webp', filterQuality: FilterQuality.medium)))),
+                Positioned(right: 18, top: 40, child: Container(width: 46, height: 46, decoration: BoxDecoration(color: const Color(0xFFFFFBF2), shape: BoxShape.circle, border: Border.all(color: C.gold, width: 1.4)), child: const Icon(Icons.favorite_border, color: C.navy, size: 26))),
+              ]),
+            ),
+          )
+        else
+          const Icon(Icons.wifi_off_rounded, size: 64, color: C.navy),
         const SizedBox(height: 14),
-        Text(failed ? 'விருப்பப் பட்டியலைப் பெற இயலவில்லை' : 'இன்னும் எதுவும் சேர்க்கவில்லை', textAlign: TextAlign.center, style: serif(20)),
-        const SizedBox(height: 8),
-        Text(failed ? 'இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.' : 'நகை படங்களில் ♡ அழுத்தினால் அவை இங்கே சேமிக்கப்படும்.',
-            textAlign: TextAlign.center, style: sans(15, color: C.mute, height: 1.5)),
-        if (failed) ...[const SizedBox(height: 20), OutlineBtn('மீண்டும் முயற்சி', icon: Icons.refresh, onTap: _load)],
+        Center(child: FittedBox(fit: BoxFit.scaleDown, child: HeavyText(failed ? 'விருப்பப் பட்டியலைப் பெற இயலவில்லை' : 'இன்னும் எதுவும் விரும்பவில்லை', style: serif(24, color: C.navy, weight: FontWeight.w700)))),
+        LotusDivider(width: MediaQuery.of(context).size.width * .3, size: 22),
+        const SizedBox(height: 6),
+        // the ♡ glyph is missing from the Tamil web font → a real heart icon inside the sentence
+        Text.rich(
+          failed
+              ? const TextSpan(text: 'இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.')
+              : const TextSpan(children: [
+                  TextSpan(text: 'பிடித்த டிசைனில் '),
+                  WidgetSpan(alignment: PlaceholderAlignment.middle, child: Icon(Icons.favorite_border, size: 20, color: C.navy)),
+                  TextSpan(text: ' தொட்டால் இங்கே சேரும்'),
+                ]),
+          textAlign: TextAlign.center,
+          style: sans(17, color: C.ink, height: 1.5),
+        ),
+        const SizedBox(height: 22),
+        if (failed) OutlineBtn('மீண்டும் முயற்சி', icon: Icons.refresh, onTap: _load) else PrimaryButton('டிசைன்களைப் பார்க்க', onTap: () => Navigator.of(context).popUntil((r) => r.isFirst)),
       ]);
     } else {
       final photos = [
@@ -293,7 +318,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
         onRefresh: _load,
         child: GridView.builder(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: .8),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 14, crossAxisSpacing: 12, childAspectRatio: .72),
           itemCount: photos.length,
           itemBuilder: (context, i) {
             final p = photos[i];
@@ -305,26 +330,55 @@ class _FavoritesPageState extends State<FavoritesPage> {
                 pageBuilder: (_, __, ___) => PhotoViewer(photos: photos, start: i, category: ''),
                 transitionsBuilder: (_, a, __, child) => FadeTransition(opacity: a, child: child),
               )),
+              // 2026-12-21 redesign (design image 18-favourites): gold-rimmed card, photo in a gold frame,
+              // filled heart top-right, share bottom-right, big serif name
               child: Container(
                 decoration: BoxDecoration(
                   color: const Color(0xFFFFFBF2),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: C.line2),
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: const Color(0xFFE6CF94), width: 1.4),
                   boxShadow: const [BoxShadow(color: Color(0x12000000), blurRadius: 10, offset: Offset(0, 4))],
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Expanded(
                     child: Stack(fit: StackFit.expand, children: [
-                      Padding(padding: const EdgeInsets.fromLTRB(6, 6, 6, 0), child: ClipRRect(borderRadius: BorderRadius.circular(15), child: NetImage('${p['image_url']}', thumb: true))),
-                      Positioned(right: 0, top: 0, child: LikeButton(type: '${p['_type']}', id: p['id'], size: 24)),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                        child: Container(
+                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: C.gold, width: 1.4)),
+                          child: ClipRRect(borderRadius: BorderRadius.circular(15), child: NetImage('${p['image_url']}', thumb: true)),
+                        ),
+                      ),
+                      Positioned(
+                        right: 4,
+                        top: 4,
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: const BoxDecoration(color: Color(0xFFFFFBF2), shape: BoxShape.circle),
+                          child: Center(child: LikeButton(type: '${p['_type']}', id: p['id'], size: 26)),
+                        ),
+                      ),
+                      Positioned(
+                        right: 4,
+                        bottom: -2,
+                        child: Material(
+                          color: const Color(0xFFFFFBF2),
+                          shape: const CircleBorder(),
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: () => shareJewel(context, imageUrl: '${p['image_url']}', title: t == 'null' ? '' : t, category: '${p['note'] ?? ''}'),
+                            child: const SizedBox(width: 42, height: 42, child: Icon(Icons.share, size: 22, color: C.navy)),
+                          ),
+                        ),
+                      ),
                     ]),
                   ),
-                  if (t.isNotEmpty && t != 'null')
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(10, 8, 10, 9),
-                      child: Text(t, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: serif(14.5, color: C.navy)),
-                    ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 10, 8, 12),
+                    child: FittedBox(fit: BoxFit.scaleDown, child: HeavyText(t.isNotEmpty && t != 'null' ? t : 'டிசைன்', weight: .02, style: serif(19, color: C.navy, weight: FontWeight.w700))),
+                  ),
                 ]),
               ),
             );
