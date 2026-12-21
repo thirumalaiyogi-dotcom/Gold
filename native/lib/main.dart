@@ -290,8 +290,19 @@ class AppState extends ChangeNotifier {
 
 final app = AppState();
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // 2026-12-21: Tamil text showed as boxes for a moment at start — the first frames were drawn
+  // before the Noto Tamil fonts finished loading. Load every weight we use first (bundled asset
+  // files, so this is quick); never wait more than 5 s so a slow phone still opens.
+  try {
+    await GoogleFonts.pendingFonts([
+      for (final w in const [FontWeight.w400, FontWeight.w500, FontWeight.w600, FontWeight.w700]) ...[
+        GoogleFonts.notoSansTamil(fontWeight: w),
+        GoogleFonts.notoSerifTamil(fontWeight: w),
+      ],
+    ]).timeout(const Duration(seconds: 5));
+  } catch (_) {}
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: C.navy,

@@ -54,6 +54,15 @@
   </style>
 </head>
 <body>
+  <!-- 2026-12-21: shown while the app downloads (first visit on mobile data takes a few seconds); removed on Flutter's first frame -->
+  <div id="stml" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#FBF5E8;z-index:1;font-family:'Noto Sans Tamil','Latha',sans-serif;color:#781D2A">
+    <img src="icons/Icon-192.png" alt="" width="84" height="84" style="border-radius:22px;box-shadow:0 10px 26px rgba(110,20,35,.25)">
+    <div style="margin-top:18px;font-size:18px;font-weight:700">சுப்புலட்சுமி தங்க மாளிகை</div>
+    <div style="margin-top:14px;width:120px;height:4px;border-radius:4px;background:#EADFC6;overflow:hidden"><div id="stmlb" style="width:40%;height:100%;background:#D6B56D;border-radius:4px;animation:stmlb 1.1s ease-in-out infinite"></div></div>
+    <div style="margin-top:10px;font-size:13px;color:#8a7a74">ஏற்றுகிறது…</div>
+  </div>
+  <style>@keyframes stmlb{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}@media (prefers-reduced-motion:reduce){#stmlb{animation:none}}</style>
+  <script>addEventListener('flutter-first-frame',function(){var e=document.getElementById('stml');if(e){e.style.transition='opacity .3s';e.style.opacity='0';setTimeout(function(){e.remove()},350)}});</script>
   <script src="flutter_bootstrap.js" async></script>
   <script>
   (function () {

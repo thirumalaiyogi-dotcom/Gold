@@ -36,6 +36,22 @@ jobs:
         with:
           channel: stable
           cache: true
+      - name: Bundle Noto Tamil fonts (google_fonts uses asset files when present)
+        run: |
+          mkdir -p assets/google_fonts
+          B=https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts
+          for fam in NotoSansTamil NotoSerifTamil; do
+            for w in Regular Medium SemiBold Bold; do
+              curl -fsSL --retry 3 -o "assets/google_fonts/$fam-$w.ttf" "$B/$fam/hinted/ttf/$fam-$w.ttf"
+            done
+          done
+          ls -la assets/google_fonts
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path("pubspec.yaml"); s = p.read_text()
+          s = s.replace("    - assets/\n", "    - assets/\n    - assets/google_fonts/\n", 1)
+          p.write_text(s)
+          PY
       - name: Cache Gradle downloads (survives GitHub download outages)
         uses: actions/cache@v4
         with:
