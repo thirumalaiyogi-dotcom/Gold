@@ -43,34 +43,77 @@ class _BootState extends State<Boot> {
     ));
   }
 
+  // 2026-12-21 redesign (design image 01-splash): velvet, big Lakshmi coin, two-line gold name,
+  // lotus divider, town, thin gold loading line at the bottom.
   @override
-  Widget build(BuildContext context) => Scaffold(
-        backgroundColor: C.navy2,
-        body: Container(
-          decoration: velvetDeco(alignment: Alignment.center),
-          child: KolamBg(
-          child: SizedBox.expand(
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              TweenAnimationBuilder<double>(
-                tween: Tween<double>(begin: 0.0, end: 1.0),
-                duration: const Duration(milliseconds: 700),
-                curve: Curves.easeOutCubic,
-                builder: (_, v, child) => Opacity(opacity: v, child: Transform.scale(scale: .85 + v * .15, child: child)),
-                child: GoldShine(delay: const Duration(milliseconds: 650), child: Image.asset('assets/logo.png', width: 210)),
+  Widget build(BuildContext context) {
+    final w = MediaQuery.of(context).size.width;
+    final coin = (w * .62).clamp(180.0, 300.0);
+    Widget fade(int ms, Widget c) => TweenAnimationBuilder<double>(
+          tween: Tween<double>(begin: 0.0, end: 1.0),
+          duration: Duration(milliseconds: ms),
+          curve: Curves.easeOut,
+          builder: (_, v, child) => Opacity(opacity: v, child: child),
+          child: c,
+        );
+    return Scaffold(
+      backgroundColor: C.navy2,
+      body: Container(
+        decoration: velvetDeco(alignment: Alignment.center),
+        child: SafeArea(
+          child: Column(children: [
+            const Spacer(flex: 3),
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0.0, end: 1.0),
+              duration: const Duration(milliseconds: 700),
+              curve: Curves.easeOutCubic,
+              builder: (_, v, child) => Opacity(opacity: v, child: Transform.scale(scale: .88 + v * .12, child: child)),
+              child: Container(
+                width: coin,
+                height: coin,
+                decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [
+                  BoxShadow(color: Colors.black.withValues(alpha: .35), blurRadius: 30, offset: const Offset(0, 14)),
+                  BoxShadow(color: C.gold.withValues(alpha: .25), blurRadius: 40),
+                ]),
+                child: GoldShine(delay: const Duration(milliseconds: 650), child: ClipOval(child: Image.asset('assets/coin_hd.png', fit: BoxFit.cover))),
               ),
-              const SizedBox(height: 18),
-              TweenAnimationBuilder<double>(
-                tween: Tween<double>(begin: 0.0, end: 1.0),
-                duration: const Duration(milliseconds: 900),
-                curve: Curves.easeOut,
-                builder: (_, v, child) => Opacity(opacity: v, child: child),
-                child: Text('சுப்புலட்சுமி தங்க மாளிகை · புளியங்குடி', style: sans(14, color: C.goldSoft, weight: FontWeight.w600).copyWith(letterSpacing: 1)),
+            ),
+            const Spacer(flex: 2),
+            fade(
+              900,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text('சுப்புலட்சுமி\nதங்க மாளிகை',
+                      textAlign: TextAlign.center,
+                      style: serif(40, color: C.goldSoft, weight: FontWeight.w700).copyWith(height: 1.3, shadows: const [Shadow(color: Color(0x88000000), blurRadius: 10, offset: Offset(0, 3))])),
+                ),
               ),
-            ]),
-          ),
+            ),
+            const SizedBox(height: 14),
+            fade(1100, LotusDivider(width: w * .32, size: 26)),
+            const SizedBox(height: 10),
+            fade(1200, Text('புளியங்குடி', style: sans(20, color: C.goldSoft, weight: FontWeight.w600))),
+            const Spacer(flex: 4),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: w * .17),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(99),
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0.05, end: 1.0),
+                  duration: const Duration(milliseconds: 1700),
+                  curve: Curves.easeInOut,
+                  builder: (_, v, __) => LinearProgressIndicator(value: v, minHeight: 5, backgroundColor: const Color(0x33F1DCA4), color: C.gold),
+                ),
+              ),
+            ),
+            const SizedBox(height: 48),
+          ]),
         ),
-        ),
-      );
+      ),
+    );
+  }
 }
 
 Future<bool> _seenIntro() async {
