@@ -1139,12 +1139,12 @@ class _PendingPaymentsState extends State<PendingPayments> {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Expanded(child: Text(failed ? 'பணம் செலுத்துவது தோல்வி' : 'பணம் சரிபார்க்கப்படுகிறது', style: serif(17, color: fg, weight: FontWeight.w700))),
-              Text(rupees((o['amount'] as num?) ?? 0), style: serif(18, color: C.ink, weight: FontWeight.w700)),
-            ]),
+            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(failed ? 'பணம் செலுத்துதல் தோல்வி' : 'பணம் சரிபார்க்கப்படுகிறது', maxLines: 1, style: serif(18, color: fg, weight: FontWeight.w700))),
             const SizedBox(height: 2),
-            Text(when, style: sans(13, color: C.mute, weight: FontWeight.w600)),
+            Row(children: [
+              Expanded(child: Text(when, style: sans(13.5, color: C.mute, weight: FontWeight.w600))),
+              Text(rupees((o['amount'] as num?) ?? 0), style: serif(19, color: C.ink, weight: FontWeight.w700)),
+            ]),
             const SizedBox(height: 4),
             Text(
               failed
