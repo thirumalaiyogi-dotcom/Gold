@@ -992,30 +992,54 @@ Widget referralCard(BuildContext context) => LuxCard(
           inner: true,
           padding: const EdgeInsets.all(22),
           child: Column(children: [
-            // gold gift medallion (mockup "Invite friends, get a gift")
-            Container(
-              width: 92,
-              height: 92,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFF6E2A8), C.gold, Color(0xFFB8893A)]),
-                border: Border.all(color: Colors.white, width: 3),
-                boxShadow: [BoxShadow(color: C.gold.withValues(alpha: .45), blurRadius: 22, offset: const Offset(0, 8))],
-              ),
-              child: const Icon(Icons.card_giftcard_rounded, size: 44, color: C.navy),
+            // 2026-12-21 redesign (design image 19-referral): Meenakshi from the character sheet with a gold gift
+            SizedBox(
+              height: 210,
+              child: Stack(alignment: Alignment.bottomCenter, children: [
+                Container(width: 230, height: 200, decoration: const BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [Color(0xFFFBEBC0), Color(0x00FFFBF2)]))),
+                ClipRect(child: SizedBox(width: 170, height: 210, child: FittedBox(fit: BoxFit.fitWidth, alignment: Alignment.topCenter, child: Image.asset('assets/cast/meenakshi.webp', filterQuality: FilterQuality.medium)))),
+                Positioned(
+                  right: 18,
+                  bottom: 14,
+                  child: Container(
+                    width: 78,
+                    height: 78,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFF6E2A8), C.gold, Color(0xFFB8893A)]),
+                      border: Border.all(color: Colors.white, width: 3),
+                      boxShadow: [BoxShadow(color: C.gold.withValues(alpha: .45), blurRadius: 18, offset: const Offset(0, 6))],
+                    ),
+                    child: const Icon(Icons.card_giftcard_rounded, size: 40, color: C.navy),
+                  ),
+                ),
+              ]),
             ),
             const SizedBox(height: 12),
-            Text('நண்பரை சேருங்கள், பரிசு பெறுங்கள்', textAlign: TextAlign.center, style: serif(21, color: C.navy, weight: FontWeight.w700)),
+            FittedBox(fit: BoxFit.scaleDown, child: HeavyText('நண்பரை சேருங்கள்,\nபரிசு பெறுங்கள்', style: serif(28, color: C.navy, weight: FontWeight.w700, height: 1.3))),
+            LotusDivider(width: MediaQuery.of(context).size.width * .3, size: 22),
             const SizedBox(height: 4),
-            const LotusDivider(width: 40),
-            Text('உங்கள் Reference Code-ஐ உங்களுடைய நண்பர்களுக்கு அனுப்புங்கள்.', style: sans(14.5, color: C.ink, weight: FontWeight.w600, height: 1.6), textAlign: TextAlign.center),
+            Text('உங்கள் Reference Code-ஐ உங்களுடைய நண்பர்களுக்கு அனுப்புங்கள்.', style: sans(16.5, color: C.ink, weight: FontWeight.w600, height: 1.55), textAlign: TextAlign.center),
             const SizedBox(height: 14),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: C.goldLine, width: 1.4), color: Colors.white),
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: C.gold, width: 1.6), color: Colors.white),
               child: Column(children: [
-                Text('உங்கள் Reference Code', style: sans(12, color: C.mute)),
-                Text(Demo.member.isEmpty ? '—' : Demo.member, style: serif(26, color: C.navy, weight: FontWeight.w700).copyWith(letterSpacing: 4)),
+                Text('உங்கள் Reference Code', style: serif(18, color: C.ink, weight: FontWeight.w700)),
+                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: HeavyText(Demo.member.isEmpty ? '—' : Demo.member, weight: .02, style: serif(40, color: C.navy, weight: FontWeight.w700).copyWith(letterSpacing: 2)))),
+                  if (Demo.member.isNotEmpty)
+                    IconButton(
+                      tooltip: 'Copy',
+                      onPressed: () {
+                        Clipboard.setData(ClipboardData(text: Demo.member));
+                        HapticFeedback.selectionClick();
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Code copy ஆனது', style: sans(14, color: Colors.white))));
+                      },
+                      icon: const Icon(Icons.copy_rounded, size: 30, color: C.navy),
+                    ),
+                ]),
               ]),
             ),
             const SizedBox(height: 16),
@@ -1050,6 +1074,6 @@ Widget referralCard(BuildContext context) => LuxCard(
             ],
             ],
             const SizedBox(height: 14),
-            SizedBox(width: double.infinity, child: PrimaryButton('WhatsApp-ல் பகிர்', icon: Icons.share_outlined, onTap: () => shareWhatsApp(context, 'சுப்புலட்சுமி தங்கமாளிகை தங்கநகை சேமிப்புத் திட்டத்தில் சேருங்கள்! App-ல் சேரும்போது "Reference code" box-ல் என் code ${Demo.member} கொடுங்கள்.\n${appLink()}'))),
+            SizedBox(width: double.infinity, child: PrimaryButton('WhatsApp-ல் பகிர்', icon: Icons.chat_rounded, onTap: () => shareWhatsApp(context, 'சுப்புலட்சுமி தங்கமாளிகை தங்கநகை சேமிப்புத் திட்டத்தில் சேருங்கள்! App-ல் சேரும்போது "Reference code" box-ல் என் code ${Demo.member} கொடுங்கள்.\n${appLink()}'))),
           ]),
         );
