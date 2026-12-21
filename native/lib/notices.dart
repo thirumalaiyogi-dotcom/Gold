@@ -56,25 +56,25 @@ class NoticesTab extends StatelessWidget {
                       ),
                       child: Stack(children: [
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
+                          padding: const EdgeInsets.fromLTRB(12, 16, 10, 14),
                           child: IntrinsicHeight(
                             child: Row(children: [
                               Container(
-                                width: 66,
-                                height: 66,
+                                width: 62,
+                                height: 62,
                                 decoration: BoxDecoration(color: const Color(0xFFFFFBF2), shape: BoxShape.circle, border: Border.all(color: C.gold, width: 1.6)),
-                                child: Icon(_icon('$title $body'), size: 32, color: C.navy),
+                                child: Icon(_icon('$title $body'), size: 36, color: C.navy),
                               ),
-                              Container(width: 1.4, margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4), color: C.gold),
+                              Container(width: 1.4, margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), color: C.gold),
                               Expanded(
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
                                   Padding(
                                     padding: EdgeInsets.only(right: isNew ? 66 : 0),
-                                    child: HeavyText(title, textAlign: TextAlign.left, weight: .018, style: serif(19, color: C.navy, weight: FontWeight.w700, height: 1.35)),
+                                    child: HeavyText(title, textAlign: TextAlign.left, weight: .018, style: serif(17.5, color: C.navy, weight: FontWeight.w700, height: 1.35)),
                                   ),
                                   if (body.isNotEmpty) ...[
                                     const SizedBox(height: 4),
-                                    Text(body, style: sans(15.5, color: C.ink, height: 1.55)),
+                                    Text(body, style: sans(15, color: C.ink, height: 1.5)),
                                   ],
                                   const SizedBox(height: 8),
                                   Row(children: [
@@ -116,10 +116,10 @@ class NoticesTab extends StatelessWidget {
 IconData _icon(String t) {
   final s = t.toLowerCase();
   if (RegExp(r'தவணை|நினைவூட்டல்|due|reminder').hasMatch(s)) return Icons.calendar_month;
-  if (RegExp(r'விலை|rate|price').hasMatch(s)) return Icons.trending_up_rounded;
+  if (RegExp(r'விலை|rate|price').hasMatch(s)) return Icons.bar_chart_rounded;
   if (RegExp(r'சலுகை|தள்ளுபடி|offer|discount|%').hasMatch(s)) return Icons.local_offer_outlined;
   if (RegExp(r'திட்ட|scheme|சேமிப்பு').hasMatch(s)) return Icons.diamond_outlined;
+  if (RegExp(r'நகை|டிசைன்|collection|design').hasMatch(s)) return Icons.diamond;
   if (RegExp(r'வாழ்த்து|பண்டிகை|தீபாவளி|பொங்கல்|festival|wishes|பிறந்த').hasMatch(s)) return Icons.card_giftcard;
-  if (RegExp(r'நகை|டிசைன்|collection|design').hasMatch(s)) return Icons.auto_awesome_outlined;
   return Icons.campaign_outlined;
 }
