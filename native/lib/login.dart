@@ -97,37 +97,59 @@ Future<void> openPassbookLogin(BuildContext context) async {
   Navigator.of(context).push(MaterialPageRoute(builder: (_) => m != null ? PinScreen(mobile: m) : const MobileScreen()));
 }
 
+/// 2026-12-21 redesign (design image 03-welcome): velvet top with the coin and gold name,
+/// ivory page with the greeting and two big choice cards, grandmother Kamatchi waving at the bottom.
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
   @override
   Widget build(BuildContext context) {
-    Widget option({required IconData icon, required String title, required String sub, required bool primary, required VoidCallback onTap}) {
+    final mq = MediaQuery.of(context);
+    final w = mq.size.width, h = mq.size.height;
+    final topH = (h * .33).clamp(220.0, 300.0) + mq.padding.top;
+    final showGran = h >= 700;
+
+    Widget chip(String t, {required bool onMaroon}) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(99),
+            gradient: onMaroon ? const LinearGradient(colors: [Color(0xFFFBE6A6), Color(0xFFE2BE68)]) : null,
+            color: onMaroon ? null : const Color(0xFFF6E7BF),
+          ),
+          child: Text(t, textAlign: TextAlign.center, style: sans(14.5, color: onMaroon ? C.navy2 : C.ink, weight: FontWeight.w700)),
+        );
+
+    Widget option({required Widget icon, required String title, required String sub, required bool primary, required VoidCallback onTap}) {
       final card = Material(
-        color: primary ? C.navy : const Color(0xFFFFFBF2),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: primary ? Colors.transparent : C.goldLine)),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: () {
-            tapFeel();
-            onTap();
-          },
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(14, 13, 12, 13),
-            decoration: primary
-                ? BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0x99C9A24A)))
-                : null,
-            child: Row(children: [
-              RingIcon(icon, size: 48, color: primary ? C.goldSoft : C.navy, ring: primary ? const Color(0x99C9A24A) : C.goldLine, bg: Colors.transparent),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(title, style: sans(15, color: primary ? Colors.white : C.navy, weight: FontWeight.w700, height: 1.35)),
-                  const SizedBox(height: 2),
-                  Text(sub, style: sans(13, color: primary ? C.navyMute : C.mute)),
+        color: Colors.transparent,
+        child: Ink(
+          decoration: primary
+              ? velvetDeco(radius: BorderRadius.circular(22), frame: Border.all(color: C.gold, width: 1.6), alignment: Alignment.centerRight, shadow: [BoxShadow(color: C.navy.withValues(alpha: .28), blurRadius: 16, offset: const Offset(0, 6))])
+              : BoxDecoration(color: const Color(0xFFFFFBF2), borderRadius: BorderRadius.circular(22), border: Border.all(color: C.gold, width: 1.4), boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 12, offset: Offset(0, 4))]),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(22),
+            onTap: () {
+              tapFeel();
+              onTap();
+            },
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 14, 16),
+              child: IntrinsicHeight(
+                child: Row(children: [
+                  SizedBox(width: 70, child: Center(child: icon)),
+                  Container(width: 1.4, margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4), color: primary ? C.gold : C.goldLine),
+                  Expanded(
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: HeavyText(title, weight: .02, style: serif(21, color: primary ? Colors.white : C.navy, weight: FontWeight.w700).copyWith(height: 1.3)),
+                      ),
+                      const SizedBox(height: 8),
+                      chip(sub, onMaroon: primary),
+                    ]),
+                  ),
                 ]),
               ),
-              Icon(Icons.chevron_right, color: primary ? C.gold : C.goldText),
-            ]),
+            ),
           ),
         ),
       );
@@ -136,37 +158,144 @@ class WelcomeScreen extends StatelessWidget {
           : card;
     }
 
-    final h = MediaQuery.of(context).size.height;
-    return _LoginFrame(
-      heroHeight: h < 760 ? 150 : (h < 860 ? 175 : 220),
-      child: ListView(padding: const EdgeInsets.fromLTRB(22, 22, 22, 18), children: [
-        Text('வணக்கம்.. வருக..!', textAlign: TextAlign.center, style: serif(26, color: C.navy, weight: FontWeight.w700)),
-        const SizedBox(height: 4),
-        const LotusDivider(),
-        const SizedBox(height: 4),
-        // 2026-12-19: short and simple — one line, then the two choices
-        Text('உங்கள் தங்க சேமிப்பு, உங்கள் கையில்.', textAlign: TextAlign.center, style: sans(14.5, color: C.ink, weight: FontWeight.w600, height: 1.5)),
-        const SizedBox(height: 16),
-        option(
-          icon: Icons.lock_outline,
-          title: 'என் சேமிப்பு (Passbook)',
-          sub: 'மொபைல் எண் + mPIN',
-          primary: true,
-          onTap: () => openPassbookLogin(context),
-        ),
-        const SizedBox(height: 10),
-        option(
-          icon: Icons.diamond_outlined,
-          title: 'திட்டங்கள் & டிசைன்கள் பார்க்க',
-          sub: 'Login தேவையில்லை',
-          primary: false,
-          onTap: () => Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const MainShell()), (_) => false),
-        ),
-        const SizedBox(height: 18),
-        Center(child: Text('சுப்புலட்சுமி தங்க மாளிகை · புளியங்குடி', style: sans(12, color: C.mute))),
-      ]),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+      child: Scaffold(
+        backgroundColor: C.ivory,
+        body: Stack(children: [
+          // bottom maroon wave + grandmother waving (behind the scrolling content)
+          Positioned(left: 0, right: 0, bottom: 0, height: 56 + mq.padding.bottom, child: const CustomPaint(painter: _BottomWave())),
+          if (showGran)
+            Positioned(
+              right: 0,
+              bottom: 0,
+              child: Image.asset('assets/cast/kamatchi_wave.webp', height: (h * .2).clamp(130.0, 190.0), filterQuality: FilterQuality.medium),
+            ),
+          ListView(padding: EdgeInsets.zero, children: [
+            // velvet top with the coin and the shop name; its bottom edge bows down with a gold rim
+            SizedBox(
+              height: topH + 26,
+              child: CustomPaint(
+                painter: _BowEdge(),
+                child: ClipPath(
+                  clipper: _BowClip(),
+                  child: Container(
+                    decoration: const BoxDecoration(color: C.navy2, image: DecorationImage(image: AssetImage('assets/splash-bg.jpg'), fit: BoxFit.cover, alignment: Alignment.topCenter)),
+                    padding: EdgeInsets.only(top: mq.padding.top + 10, bottom: 30),
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Flexible(
+                        child: Container(
+                          constraints: const BoxConstraints(maxWidth: 118, maxHeight: 118),
+                          decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .35), blurRadius: 18, offset: const Offset(0, 8))]),
+                          child: Hero(tag: 'logo', child: ClipOval(child: Image.asset('assets/coin_hd.png', fit: BoxFit.cover))),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      FittedBox(fit: BoxFit.scaleDown, child: GoldText('சுப்புலட்சுமி\nதங்க மாளிகை', style: serif(29, weight: FontWeight.w700).copyWith(height: 1.25))),
+                      const SizedBox(height: 4),
+                      LotusDivider(width: w * .26, size: 20),
+                      GoldText('புளியங்குடி', style: sans(16, weight: FontWeight.w700)),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(20, 10, 20, showGran ? (h * .2).clamp(130.0, 190.0) - 30 : 30),
+              child: Column(children: [
+                FittedBox(fit: BoxFit.scaleDown, child: HeavyText('வணக்கம்.. வருக..!', style: serif(32, color: C.navy, weight: FontWeight.w700))),
+                const SizedBox(height: 6),
+                LotusDivider(width: w * .32, size: 22),
+                const SizedBox(height: 4),
+                FittedBox(fit: BoxFit.scaleDown, child: Text('உங்கள் தங்க சேமிப்பு, உங்கள் கையில்.', style: sans(17, color: C.ink, weight: FontWeight.w700))),
+                const SizedBox(height: 18),
+                option(
+                  icon: Image.asset('assets/lock_gold.webp', height: 62),
+                  title: 'என் சேமிப்பு\n(Passbook)',
+                  sub: 'மொபைல் எண் + mPIN',
+                  primary: true,
+                  onTap: () => openPassbookLogin(context),
+                ),
+                const SizedBox(height: 14),
+                option(
+                  icon: const Icon(Icons.diamond_outlined, size: 54, color: C.navy),
+                  title: 'திட்டங்கள் &\nடிசைன்கள் பார்க்க',
+                  sub: 'Login தேவையில்லை',
+                  primary: false,
+                  onTap: () => Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const MainShell()), (_) => false),
+                ),
+              ]),
+            ),
+          ]),
+        ]),
+      ),
     );
   }
+}
+
+Path _bowPath(Size s, {double bow = 26}) => Path()
+  ..moveTo(0, 0)
+  ..lineTo(s.width, 0)
+  ..lineTo(s.width, s.height - bow)
+  ..quadraticBezierTo(s.width / 2, s.height + bow * .6, 0, s.height - bow)
+  ..close();
+
+class _BowClip extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) => _bowPath(size);
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+}
+
+class _BowEdge extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size s) {
+    canvas.drawShadow(_bowPath(s), Colors.black, 6, false);
+    const bow = 26.0;
+    final edge = Path()
+      ..moveTo(0, s.height - bow)
+      ..quadraticBezierTo(s.width / 2, s.height + bow * .6, s.width, s.height - bow);
+    // painted after the child via foregroundPainter-like order: CustomPaint paints before child, so draw the rim slightly below
+    canvas.save();
+    canvas.translate(0, 2);
+    canvas.drawPath(
+        edge,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 4
+          ..shader = const LinearGradient(colors: [Color(0xFFB98A3C), Color(0xFFF1DCA4), Color(0xFFB98A3C)]).createShader(Offset.zero & s));
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// Maroon wave with a gold top line along the bottom of the welcome page.
+class _BottomWave extends CustomPainter {
+  const _BottomWave();
+  @override
+  void paint(Canvas canvas, Size s) {
+    final p = Path()
+      ..moveTo(0, s.height * .45)
+      ..quadraticBezierTo(s.width * .45, -s.height * .15, s.width, s.height * .35)
+      ..lineTo(s.width, s.height)
+      ..lineTo(0, s.height)
+      ..close();
+    canvas.drawPath(p, Paint()..shader = const LinearGradient(colors: [C.navy2, C.navy]).createShader(Offset.zero & s));
+    final edge = Path()
+      ..moveTo(0, s.height * .45)
+      ..quadraticBezierTo(s.width * .45, -s.height * .15, s.width, s.height * .35);
+    canvas.drawPath(
+        edge,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3
+          ..shader = const LinearGradient(colors: [Color(0xFFB98A3C), Color(0xFFF1DCA4), Color(0xFFB98A3C)]).createShader(Offset.zero & s));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 /// Shared top part of the mobile / mPIN pages: lock image + title.
