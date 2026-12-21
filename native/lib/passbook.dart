@@ -11,6 +11,7 @@ import 'schemes.dart' show SchemesTab;
 import 'share_card.dart';
 import 'statement.dart';
 import 'chat.dart' show requestAccountDeletion;
+import 'celebrate.dart';
 import 'likes.dart' show appLink;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -227,7 +228,7 @@ class _PassbookTabState extends State<PassbookTab> {
       if (sp.getBool(k) == true || !mounted) return;
       await sp.setBool(k, true);
       if (!mounted) return;
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ShareCardPage(certificate: true)));
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CelebrationPage()));
     } catch (_) {}
   }
 
