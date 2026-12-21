@@ -59,7 +59,7 @@ class _BootState extends State<Boot> {
     return Scaffold(
       backgroundColor: C.navy2,
       body: Container(
-        decoration: velvetDeco(alignment: Alignment.center),
+        decoration: const BoxDecoration(color: C.navy2, image: DecorationImage(image: AssetImage('assets/splash-bg.jpg'), fit: BoxFit.cover)),
         child: SafeArea(
           child: Column(children: [
             const Spacer(flex: 3),
