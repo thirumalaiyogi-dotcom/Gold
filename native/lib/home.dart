@@ -414,52 +414,59 @@ class HomeTab extends StatelessWidget {
             SectionTitle('அறிவிப்புகள்', action: 'அனைத்தும் ›', onAction: () => go(3)),
             _NoticePreview(app.notices.first, onTap: () => go(3)),
           ],
-          const SizedBox(height: 28),
-          LuxCard(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Center(child: Text('எங்கள் கடை', style: serif(21, color: C.navy, weight: FontWeight.w700))),
-              const LotusDivider(width: 40),
-              const SizedBox(height: 8),
-              const ShopPhotos(),
-              Text('சுப்புலட்சுமி தங்க மாளிகை', style: sans(15.5, color: C.head, weight: FontWeight.w700)),
-              const SizedBox(height: 4),
-              Text('51B, கங்கை அம்மன் கோவில் தெரு, காந்தி பஜார், புளியங்குடி – 627855', style: sans(14, height: 1.7)),
-              const SizedBox(height: 4),
-              Text('திங்கள் – சனி 9:00 – 9:00 · ஞாயிறு 9:00 – 8:00', style: sans(13.5, color: C.mute, height: 1.7)),
-              const SizedBox(height: 14),
-              // three contact tiles (mockup: Call · WhatsApp · Directions)
-              Row(children: [
-                for (final t in [
-                  [Icons.call_outlined, 'அழை', () => callShop(context)],
-                  [Icons.chat_outlined, 'WhatsApp', () => whatsApp(context)],
-                  [Icons.place_outlined, 'வழி காட்டு', () => openMaps(context)],
-                ]) ...[
-                  if (t[1] != 'அழை') const SizedBox(width: 8),
-                  Expanded(
-                    child: Material(
-                      color: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: C.goldLine)),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(18),
-                        onTap: () {
-                          tapFeel();
-                          (t[2] as VoidCallback)();
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          child: Column(children: [
-                            Icon(t[0] as IconData, color: C.navy, size: 26),
-                            const SizedBox(height: 4),
-                            FittedBox(fit: BoxFit.scaleDown, child: Text(t[1] as String, maxLines: 1, style: sans(13.5, color: C.navy, weight: FontWeight.w700))),
-                          ]),
-                        ),
-                      ),
+          // ---------- எங்கள் கடை (2026-12-21 redesign, design image 16-our-shop) ----------
+          const SizedBox(height: 30),
+          const SectionTitle('எங்கள் கடை', center: true),
+          const ShopPhotos(),
+          const SizedBox(height: 4),
+          Center(child: FittedBox(fit: BoxFit.scaleDown, child: HeavyText('சுப்புலட்சுமி தங்க மாளிகை', weight: .022, style: serif(27, color: C.navy, weight: FontWeight.w700)))),
+          LotusDivider(width: MediaQuery.of(context).size.width * .32, size: 24),
+          const SizedBox(height: 8),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Padding(padding: EdgeInsets.only(top: 2), child: Icon(Icons.location_on, size: 30, color: C.navy)),
+            const SizedBox(width: 10),
+            Expanded(child: Text('51B, கங்கை அம்மன் கோவில் தெரு, காந்தி பஜார், புளியங்குடி – 627855', style: sans(16.5, color: C.ink, weight: FontWeight.w600, height: 1.55))),
+          ]),
+          Container(height: 1.2, margin: const EdgeInsets.symmetric(vertical: 12), color: const Color(0xFFE6CF94)),
+          Row(children: [
+            const Icon(Icons.schedule, size: 30, color: C.navy),
+            const SizedBox(width: 10),
+            Expanded(child: Text('திங்கள் – சனி 9:00 – 9:00 · ஞாயிறு 9:00 – 8:00', style: sans(16, color: C.mute, weight: FontWeight.w600, height: 1.5))),
+          ]),
+          const SizedBox(height: 16),
+          // three contact tiles: Call · WhatsApp · Directions
+          Row(children: [
+            for (final t in [
+              [Icons.call, 'அழை', () => callShop(context)],
+              [Icons.chat, 'WhatsApp', () => whatsApp(context)],
+              [Icons.map_outlined, 'வழி காட்டு', () => openMaps(context)],
+            ]) ...[
+              if (t[1] != 'அழை') const SizedBox(width: 10),
+              Expanded(
+                child: Material(
+                  color: const Color(0xFFFFFBF2),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: const BorderSide(color: Color(0xFFE6CF94), width: 1.4)),
+                  elevation: 1.5,
+                  shadowColor: const Color(0x334A0D18),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(20),
+                    onTap: () {
+                      tapFeel();
+                      (t[2] as VoidCallback)();
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 6),
+                      child: Column(children: [
+                        Icon(t[0] as IconData, color: C.navy, size: 40),
+                        const SizedBox(height: 8),
+                        FittedBox(fit: BoxFit.scaleDown, child: Text(t[1] as String, maxLines: 1, style: serif(19, color: C.navy, weight: FontWeight.w700))),
+                      ]),
                     ),
                   ),
-                ],
-              ]),
-            ]),
-          ),
+                ),
+              ),
+            ],
+          ]),
         ]),
       ),
     ])));
@@ -529,6 +536,7 @@ class _RateBoard extends StatelessWidget {
               decoration: schemeBgDeco(),
               child: Row(children: [
                 Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: HeavyText('இன்றைய தங்க விலை', textAlign: TextAlign.left, weight: .02, style: serif(21, color: C.goldSoft, weight: FontWeight.w700)))),
+                const SizedBox(width: 10),
                 if (u.isNotEmpty)
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
