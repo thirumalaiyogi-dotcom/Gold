@@ -450,7 +450,7 @@ class _DesignPageState extends State<DesignPage> {
     final similar = widget.all.where((x) => x['id'] != d['id']).toList();
     final tag = _sv(d['tag']);
     if (tag.isNotEmpty) similar.sort((a, b) => (_sv(b['tag']) == tag ? 1 : 0) - (_sv(a['tag']) == tag ? 1 : 0));
-    final imgH = MediaQuery.of(context).size.width * 1.1;
+    final imgH = MediaQuery.of(context).size.width * .95;
     return Scaffold(
       backgroundColor: C.ivory,
       body: Stack(children: [
