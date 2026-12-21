@@ -105,8 +105,9 @@ class WelcomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
     final w = mq.size.width, h = mq.size.height;
-    final topH = (h * .33).clamp(220.0, 300.0) + mq.padding.top;
+    final topH = (h * .3).clamp(200.0, 280.0) + mq.padding.top;
     final showGran = h >= 700;
+    final granH = (h * .18).clamp(120.0, 165.0);
 
     Widget chip(String t, {required bool onMaroon}) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -132,7 +133,7 @@ class WelcomeScreen extends StatelessWidget {
               onTap();
             },
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 14, 16),
+              padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
               child: IntrinsicHeight(
                 child: Row(children: [
                   SizedBox(width: 70, child: Center(child: icon)),
@@ -141,9 +142,9 @@ class WelcomeScreen extends StatelessWidget {
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                       FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: HeavyText(title, weight: .02, style: serif(21, color: primary ? Colors.white : C.navy, weight: FontWeight.w700).copyWith(height: 1.3)),
+                        child: HeavyText(title, weight: .02, style: serif(20, color: primary ? Colors.white : C.navy, weight: FontWeight.w700).copyWith(height: 1.25)),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 6),
                       chip(sub, onMaroon: primary),
                     ]),
                   ),
@@ -169,7 +170,7 @@ class WelcomeScreen extends StatelessWidget {
             Positioned(
               right: 0,
               bottom: 0,
-              child: Image.asset('assets/cast/kamatchi_wave.webp', height: (h * .2).clamp(130.0, 190.0), filterQuality: FilterQuality.medium),
+              child: Image.asset('assets/cast/kamatchi_wave.webp', height: granH, filterQuality: FilterQuality.medium),
             ),
           ListView(padding: EdgeInsets.zero, children: [
             // velvet top with the coin and the shop name; its bottom edge bows down with a gold rim
@@ -201,14 +202,14 @@ class WelcomeScreen extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: EdgeInsets.fromLTRB(20, 10, 20, showGran ? (h * .2).clamp(130.0, 190.0) - 30 : 30),
+              padding: EdgeInsets.fromLTRB(20, 6, 20, showGran ? granH + 6 : 30),
               child: Column(children: [
                 FittedBox(fit: BoxFit.scaleDown, child: HeavyText('வணக்கம்.. வருக..!', style: serif(32, color: C.navy, weight: FontWeight.w700))),
                 const SizedBox(height: 6),
                 LotusDivider(width: w * .32, size: 22),
                 const SizedBox(height: 4),
                 FittedBox(fit: BoxFit.scaleDown, child: Text('உங்கள் தங்க சேமிப்பு, உங்கள் கையில்.', style: sans(17, color: C.ink, weight: FontWeight.w700))),
-                const SizedBox(height: 18),
+                const SizedBox(height: 14),
                 option(
                   icon: Image.asset('assets/lock_gold.webp', height: 62),
                   title: 'என் சேமிப்பு\n(Passbook)',
@@ -216,9 +217,9 @@ class WelcomeScreen extends StatelessWidget {
                   primary: true,
                   onTap: () => openPassbookLogin(context),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
                 option(
-                  icon: const Icon(Icons.diamond_outlined, size: 54, color: C.navy),
+                  icon: const Icon(Icons.diamond_outlined, size: 62, color: C.navy),
                   title: 'திட்டங்கள் &\nடிசைன்கள் பார்க்க',
                   sub: 'Login தேவையில்லை',
                   primary: false,
