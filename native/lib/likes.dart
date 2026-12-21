@@ -71,10 +71,11 @@ class Likes {
       if (d is! Map || d['ok'] != true) throw 'x';
       final liked = d['liked'] == true;
       keys.value = liked ? {...keys.value, k} : ({...keys.value}..remove(k));
+      if (liked && context.mounted) showNote(context, 'விருப்பப் பட்டியலில் சேர்க்கப்பட்டது', light: true, icon: Icons.favorite);
     } catch (_) {
       keys.value = was ? {...keys.value, k} : ({...keys.value}..remove(k));
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('இப்போது சேமிக்க இயலவில்லை. மீண்டும் முயற்சிக்கவும்.')));
+        showNote(context, 'இணைப்பு இல்லை, மீண்டும் முயற்சிக்கவும்', ok: false);
       }
     }
   }

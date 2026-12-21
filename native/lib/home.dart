@@ -145,9 +145,9 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      HomeTab(onOpenMenu: () => _key.currentState?.openEndDrawer(), go: go),
+      AnimatedBuilder(animation: app, builder: (_, __) => app.offline && !app.loggedIn ? OfflineView(onRetry: app.loadPublic) : HomeTab(onOpenMenu: () => _key.currentState?.openEndDrawer(), go: go)),
       const SchemesTab(),
-      app.loggedIn ? PassbookTab(onBack: () => go(0)) : _GuestPassbook(go: go),
+      AnimatedBuilder(animation: app, builder: (_, __) => app.loggedIn ? PassbookTab(onBack: () => go(0)) : _GuestPassbook(go: go)),
       const NoticesTab(),
       ProfileTab(go: go),
     ];
