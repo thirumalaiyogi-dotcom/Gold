@@ -305,12 +305,13 @@ class _PayPageState extends State<PayPage> {
       ['தொகை', rupees(paidAmount)],
     ];
     Widget person(String c) => ClipRect(
-          child: Align(alignment: Alignment.topCenter, heightFactor: .5, child: Image.asset('assets/cast/$c.webp', height: 300, filterQuality: FilterQuality.medium)),
+          child: Align(alignment: Alignment.topCenter, heightFactor: .52, child: Image.asset('assets/cast/$c.webp', height: 420, filterQuality: FilterQuality.medium)),
         );
     return Stack(children: [
       ListView(padding: const EdgeInsets.fromLTRB(18, 6, 18, 24), children: [
-        SizedBox(
-          height: 200,
+        Container(
+          height: 270,
+          decoration: const BoxDecoration(gradient: RadialGradient(center: Alignment(0, -.2), radius: .9, colors: [Color(0xFFFFF1C9), Color(0x00FBF5E8)])),
           child: Stack(alignment: Alignment.bottomCenter, children: [
             Positioned(left: 0, right: 0, top: 0, child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [person('meenakshi'), person('kavya')])),
             TweenAnimationBuilder<double>(
@@ -319,8 +320,8 @@ class _PayPageState extends State<PayPage> {
               curve: Curves.elasticOut,
               builder: (_, v, child) => Transform.scale(scale: v, child: child),
               child: SizedBox(
-                width: 132,
-                height: 132,
+                width: 150,
+                height: 150,
                 child: Stack(children: [
                   Container(
                     decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: C.gold.withValues(alpha: .55), blurRadius: 26)]),
@@ -390,10 +391,26 @@ class _PayPageState extends State<PayPage> {
         const SizedBox(height: 18),
         Row(children: [
           Expanded(
-            child: OutlineBtn('பகிர', icon: Icons.share_outlined, onTap: () => shareImage(context, _rcpt, 'சுப்புலட்சுமி தங்க மாளிகை · தவணை ரசீது\n${Demo.name} · ${Demo.scheme}\n$date · தொகை ${rupees(paidAmount)}', 'receipt.png')),
+            child: SizedBox(
+              height: 58,
+              child: OutlinedButton(
+                onPressed: () => shareImage(context, _rcpt, 'சுப்புலட்சுமி தங்க மாளிகை · தவணை ரசீது\n${Demo.name} · ${Demo.scheme}\n$date · தொகை ${rupees(paidAmount)}', 'receipt.png'),
+                style: OutlinedButton.styleFrom(backgroundColor: const Color(0xFFFFFBF2), side: const BorderSide(color: C.gold, width: 1.6), shape: const StadiumBorder()),
+                child: Text('பகிர', style: serif(22, color: C.navy, weight: FontWeight.w700)),
+              ),
+            ),
           ),
           const SizedBox(width: 12),
-          Expanded(child: PrimaryButton('முடிந்தது', onTap: () => Navigator.of(context).pop(true))),
+          Expanded(
+            child: SizedBox(
+              height: 58,
+              child: ElevatedButton(
+                onPressed: () => Navigator.of(context).pop(true),
+                style: ElevatedButton.styleFrom(backgroundColor: C.navy, elevation: 3, shape: const StadiumBorder(side: BorderSide(color: C.gold, width: 1.6))),
+                child: Text('முடிந்தது', style: serif(22, color: Colors.white, weight: FontWeight.w700)),
+              ),
+            ),
+          ),
         ]),
       ]),
       const Positioned.fill(child: IgnorePointer(child: GoldConfetti())),
