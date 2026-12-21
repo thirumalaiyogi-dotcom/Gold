@@ -368,7 +368,7 @@ class _ChatPageState extends State<ChatPage> {
               Row(children: [
                 Container(width: 10, height: 10, decoration: BoxDecoration(shape: BoxShape.circle, color: _afterHours ? C.mute : C.green)),
                 const SizedBox(width: 6),
-                Flexible(child: Text(_afterHours ? 'காலை 9 மணிக்குப் பிறகு பதில்' : 'கடை திறந்திருக்கு · விரைவில் பதில்', maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(13, color: _afterHours ? C.mute : C.green, weight: FontWeight.w700))),
+                Flexible(child: Text(_afterHours ? 'காலை 9 மணிக்கு பதில்' : 'விரைவில் பதில்', maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(13, color: _afterHours ? C.mute : C.green, weight: FontWeight.w700))),
               ]),
             ]),
           ),
