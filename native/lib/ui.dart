@@ -1126,14 +1126,18 @@ class InfoBox extends StatelessWidget {
 }
 
 /// Page top bar (2026-12-19 mockup style): ivory, centered maroon serif title with a small gold lotus divider under it.
+/// Inner-page header (2026-12-21 redesign): ONE simple header — back arrow, centred heavy maroon title,
+/// gold lotus under it. An empty [title] gives just the back arrow (the page's hero carries the name).
 PreferredSizeWidget stmBar(String title, {List<Widget>? actions}) => AppBar(
       backgroundColor: C.ivory,
       surfaceTintColor: C.ivory,
       foregroundColor: C.navy,
       centerTitle: true,
+      toolbarHeight: 60,
+      iconTheme: const IconThemeData(color: C.navy, size: 28),
       actions: actions,
-      title: FittedBox(fit: BoxFit.scaleDown, child: Text(title, maxLines: 1, style: serif(20, color: C.navy, weight: FontWeight.w700))),
-      bottom: const PreferredSize(preferredSize: Size.fromHeight(12), child: LotusDivider(width: 44)),
+      title: title.isEmpty ? null : FittedBox(fit: BoxFit.scaleDown, child: HeavyText(title, weight: .022, style: serif(25, color: C.navy, weight: FontWeight.w700))),
+      bottom: title.isEmpty ? null : const PreferredSize(preferredSize: Size.fromHeight(26), child: LotusDivider(width: 110, size: 22)),
     );
 
 /// ── ✿ ── small gold lotus between two fading hairlines.
