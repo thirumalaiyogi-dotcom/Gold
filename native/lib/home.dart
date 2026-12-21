@@ -748,7 +748,7 @@ class ProfileTab extends StatelessWidget {
               child: Icon(icon, size: 26, color: color == C.red ? C.red : C.navy),
             ),
             const SizedBox(width: 14),
-            Expanded(child: Text(label, style: serif(18, color: color, weight: FontWeight.w600, height: 1.3))),
+            Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(label, maxLines: 1, style: serif(18, color: color, weight: FontWeight.w600, height: 1.3)))),
             trailing ?? const Icon(Icons.chevron_right_rounded, size: 30, color: C.navy),
           ]),
         ),
@@ -801,7 +801,7 @@ class ProfileTab extends StatelessWidget {
                 height: 84,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFFFFFBF2), border: Border.all(color: C.gold, width: 2.4)),
-                child: app.loggedIn ? HeavyText(Demo.name.characters.first, style: serif(40, color: C.navy, weight: FontWeight.w700)) : const Icon(Icons.person, size: 44, color: C.navy),
+                child: app.loggedIn ? HeavyText(String.fromCharCode(Demo.name.runes.first), style: serif(40, color: C.navy, weight: FontWeight.w700)) : const Icon(Icons.person, size: 44, color: C.navy),
               ),
               Container(width: 1.4, margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 4), color: C.gold),
               Expanded(
