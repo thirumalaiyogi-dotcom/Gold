@@ -6,6 +6,8 @@ name: Native website build (/web/)
 on:
   workflow_dispatch:
   push:
+    # 2026-12-21: live website only from main — design pull requests build the preview + APK, never the live /web/
+    branches: [main]
     paths:
       - "native/**"
       - ".github/workflows/native-site.yml"
