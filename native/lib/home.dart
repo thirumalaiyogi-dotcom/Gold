@@ -321,74 +321,70 @@ class HomeTab extends StatelessWidget {
         await app.refreshPassbook();
       },
       child: ListView(padding: EdgeInsets.zero, children: [
-      // ---------- Header: warm ivory; only the savings card / promos wear velvet ----------
-      Container(
-        // final polish: a soft champagne wash behind logo + rates, fading into the ivory page (one quiet brand moment)
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFF1E2C8), Color(0x99F1E2C8), Color(0x00F1E2C8)], stops: [0, .5, 1]),
-        ),
-        child: Stack(children: [
-        KolamBg(festive: Fest.today != null, child: Padding(
-        padding: EdgeInsets.fromLTRB(16, top + 8, 16, 18),
-        child: Column(children: [
+      // ---------- Header (2026-12-21 redesign, design image 05-home): small coin, shop name, bell; greeting; rate; savings ----------
+      Padding(
+        padding: EdgeInsets.fromLTRB(16, top + 10, 12, 6),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Hero(tag: 'logo', child: Image.asset('assets/logo.png', height: 44)),
-            const Spacer(),
-            SizedBox(
-              width: 48,
-              height: 48,
-              // ☰ menu duplicated the கணக்கு tab → bell with unread count instead (design audit)
-              child: ValueListenableBuilder<int>(
-                valueListenable: Notify.unread,
-                builder: (_, n, __) => IconButton(
-                  tooltip: 'அறிவிப்புகள்',
-                  onPressed: () {
-                    tapFeel();
-                    go(3);
-                  },
-                  style: IconButton.styleFrom(backgroundColor: C.paper, side: const BorderSide(color: C.line2)),
-                  icon: Badge(isLabelVisible: n > 0, label: Text('$n'), backgroundColor: C.red, child: const Icon(Icons.notifications_none, color: C.navy)),
-                ),
+            Hero(
+              tag: 'logo',
+              child: Container(
+                width: 54,
+                height: 54,
+                decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: C.gold.withValues(alpha: .35), blurRadius: 10)]),
+                child: ClipOval(child: Image.asset('assets/coin_hd.png', fit: BoxFit.cover)),
+              ),
+            ),
+            Container(width: 1.4, height: 46, margin: const EdgeInsets.symmetric(horizontal: 12), color: C.gold),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: HeavyText('சுப்புலட்சுமி\nதங்க மாளிகை', textAlign: TextAlign.left, weight: .02, style: serif(19, color: C.navy, weight: FontWeight.w700).copyWith(height: 1.15))),
+                const SizedBox(height: 2),
+                Row(children: [
+                  Container(width: 22, height: 1.2, color: C.gold),
+                  Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: Text('புளியங்குடி', style: sans(12.5, color: C.ink, weight: FontWeight.w600))),
+                  Container(width: 22, height: 1.2, color: C.gold),
+                ]),
+              ]),
+            ),
+            ValueListenableBuilder<int>(
+              valueListenable: Notify.unread,
+              builder: (_, n, __) => IconButton(
+                tooltip: 'அறிவிப்புகள்',
+                onPressed: () {
+                  tapFeel();
+                  go(3);
+                },
+                icon: Badge(isLabelVisible: n > 0, smallSize: 10, backgroundColor: C.red, child: const Icon(Icons.notifications_none_rounded, size: 34, color: C.navy)),
               ),
             ),
           ]),
-          const SizedBox(height: 14),
-          // greeting: small line + the customer's name in large maroon serif (mockup "Welcome back, Karthik")
-          Align(
-            alignment: Alignment.centerLeft,
-            child: app.loggedIn
-                ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('${_greet()},', style: sans(14.5, color: C.mute, weight: FontWeight.w600)),
-                    FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(Demo.firstName, maxLines: 1, style: serif(26, color: C.navy, weight: FontWeight.w700, height: 1.3))),
-                  ])
-                : Text(_greet(), style: serif(22, color: C.navy, weight: FontWeight.w700, height: 1.3)),
-          ),
+          const SizedBox(height: 16),
+          // greeting: small grey line + the customer's name in big maroon serif
+          app.loggedIn
+              ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${_greet()},', style: sans(19, color: C.mute, weight: FontWeight.w600)),
+                  FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: HeavyText(Demo.firstName, textAlign: TextAlign.left, style: serif(38, color: C.navy, weight: FontWeight.w700).copyWith(height: 1.3))),
+                ])
+              : HeavyText(_greet(), textAlign: TextAlign.left, style: serif(30, color: C.navy, weight: FontWeight.w700).copyWith(height: 1.3)),
           const FestRibbon(),
           const SizedBox(height: 14),
-          if (app.loggedIn && app.pb != null) ...[
-            _SavingsHero(go: go),
-            const SizedBox(height: 12),
-            const _RateBoard(),
-          ] else
-            const _RateBoard(),
-          // 2026-11-21: date chip lives in the rate board header; no banner, no extra button
+          const _RateBoard(),
           if (Demo.gold22 == 0 && app.rateError) ...[
             const SizedBox(height: 8),
             Text(Demo.rateStamp, textAlign: TextAlign.center, style: sans(12.5, color: C.mute)),
           ],
+          if (app.loggedIn && app.pb != null) ...[
+            const SizedBox(height: 14),
+            _SavingsHero(go: go),
+          ],
         ]),
-      )),
-      ]),
       ),
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 24, 16, 96), // room under the last card for the floating chat button
+        padding: const EdgeInsets.fromLTRB(16, 22, 16, 96), // room under the last card for the floating chat button
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           // Order (design audit): saver → due card first; guest → scheme hero. Quick-action row and contact chips removed (same as bottom tabs / shop card).
-          if (app.loggedIn && app.pb != null) ...[
-            const _NextDue(),
-            const SizedBox(height: 28),
-          ],
-          // ---------- புதுசு என்ன (stories) ----------
+          // ---------- புதியவை (stories) ----------
           if (app.stories.isNotEmpty) ...[
             StoryBox(go: go),
             const SizedBox(height: 28),
@@ -402,7 +398,7 @@ class HomeTab extends StatelessWidget {
           // ---------- நகை வகைகள் (shop photos, swipe) ----------
           if (app.cats.isNotEmpty) ...[
             const SizedBox(height: 28),
-            const SectionTitle('நகை வகைகள்', center: true),
+            const SectionTitle('நகை வகைகள்', center: true, lotus: true),
             const CategoryStrip(),
           ],
           if (app.loggedIn && Demo.payments.isNotEmpty) ...[
@@ -479,19 +475,15 @@ class _RateBoard extends StatelessWidget {
     void open() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RatePage()));
     Widget tile(String label, String value, num change, int dec, String img) => Expanded(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 14, 8, 14),
+            padding: const EdgeInsets.fromLTRB(10, 12, 10, 12),
             child: Column(children: [
-              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Image.asset(img, width: 26, height: 24, fit: BoxFit.contain),
-                const SizedBox(width: 6),
-                Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: sans(13, color: C.head, weight: FontWeight.w700)))),
-              ]),
-              const SizedBox(height: 4),
+              FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: sans(16, color: C.ink, weight: FontWeight.w600))),
+              const SizedBox(height: 2),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text.rich(TextSpan(children: [
-                  TextSpan(text: value, style: serif(24, color: C.navy, weight: FontWeight.w700, height: 1.25)),
-                  TextSpan(text: '/g', style: sans(13, color: C.mute)),
+                  TextSpan(text: value, style: serif(30, color: C.navy, weight: FontWeight.w700, height: 1.2)),
+                  TextSpan(text: '/g', style: serif(22, color: C.navy, weight: FontWeight.w600)),
                 ])),
               ),
               // ▲▼ glyphs are missing from the web Tamil font (showed as boxes) → Material arrow icons
@@ -523,8 +515,8 @@ class _RateBoard extends StatelessWidget {
       button: true,
       label: today ? 'இன்றைய விலை, விலை நிலவரம் பார்க்க' : '$u விலை, இன்றைய விலை இன்னும் பதிவாகவில்லை',
       child: Material(
-        color: C.paper,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: const BorderSide(color: C.line2)),
+        color: const Color(0xFFFFFBF2),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: const BorderSide(color: Color(0xFFE8D6A8), width: 1.2)),
         clipBehavior: Clip.antiAlias,
         elevation: 3,
         shadowColor: const Color(0x404A0D18),
@@ -533,19 +525,20 @@ class _RateBoard extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             // maroon header strip
             Container(
-              padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
-              decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF8A2433), C.navy, C.navy2])),
+              padding: const EdgeInsets.fromLTRB(18, 10, 12, 10),
+              decoration: schemeBgDeco(),
               child: Row(children: [
-                Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('இன்றைய தங்க விலை', maxLines: 1, style: serif(17, color: Colors.white, weight: FontWeight.w600)))),
+                Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: HeavyText('இன்றைய தங்க விலை', textAlign: TextAlign.left, weight: .02, style: serif(21, color: C.goldSoft, weight: FontWeight.w700)))),
                 if (u.isNotEmpty)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
                     decoration: BoxDecoration(
-                      color: today ? const Color(0x33D6B56D) : const Color(0xFFFFEBC7),
+                      gradient: today ? const LinearGradient(colors: [Color(0xFFFBE6A6), Color(0xFFE2BE68)]) : null,
+                      color: today ? null : const Color(0xFFFFEBC7),
                       borderRadius: BorderRadius.circular(99),
-                      border: Border.all(color: today ? C.gold : const Color(0xFFE0A33A)),
+                      border: Border.all(color: today ? const Color(0xFFF1DCA4) : const Color(0xFFE0A33A)),
                     ),
-                    child: Text(today ? 'இன்று' : u, style: sans(12, color: today ? C.goldSoft : const Color(0xFF8A5300), weight: FontWeight.w700)),
+                    child: Text(today ? 'இன்று' : u, style: serif(15, color: today ? C.navy2 : const Color(0xFF8A5300), weight: FontWeight.w700)),
                   ),
                 const Icon(Icons.chevron_right, size: 22, color: C.goldSoft),
               ]),
@@ -553,7 +546,7 @@ class _RateBoard extends StatelessWidget {
             IntrinsicHeight(
               child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 tile('தங்கம் 22K', Demo.gold22 > 0 ? rupees(Demo.gold22) : '—', Demo.goldChange, 0, 'assets/gold.png'),
-                const VerticalDivider(width: 1, thickness: 1, indent: 14, endIndent: 14, color: C.line2),
+                const VerticalDivider(width: 1, thickness: 1.4, indent: 18, endIndent: 18, color: C.gold),
                 tile('வெள்ளி', Demo.silverRate > 0 ? rupees(Demo.silverRate, decimals: _dec(Demo.silverRate)) : '—', Demo.silverChange, _dec(Demo.silverChange.toDouble()), 'assets/silver.png'),
               ]),
             ),
@@ -898,133 +891,105 @@ void showWhyGold(BuildContext context) {
 }
 
 
-/// Home hero for logged-in customers: their own savings first, the rate second.
+/// Home savings card (2026-12-21 redesign, design image 05-home): maroon velvet, the family on the left,
+/// scheme name, months paid, gold progress bar and a gold "தவணை செலுத்த" pill on the right.
 class _SavingsHero extends StatelessWidget {
   const _SavingsHero({required this.go});
   final ValueChanged<int> go;
+  static String _schemeTitle() {
+    final n = Demo.scheme.trim();
+    final t = n.contains('திட்டம்') ? n : '$n திட்டம்';
+    final i = t.lastIndexOf(' ');
+    return i > 0 ? '${t.substring(0, i)}\n${t.substring(i + 1)}' : t;
+  }
   @override
   Widget build(BuildContext context) {
     final paid = Demo.paidCount, months = Demo.months;
+    final pay = Demo.canPay;
+    final label = pay ? (Demo.silver && Demo.paidThisMonth ? 'மேலும் சேமிக்க' : 'தவணை செலுத்த') : 'Passbook பார்க்க';
+    Future<void> onPill() async {
+      tapFeel();
+      if (!pay) return go(2);
+      final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => const PayPage()));
+      if (ok == true) app.refreshPassbook();
+    }
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
         onTap: () {
           tapFeel();
           go(2);
         },
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+        child: Ink(
+          height: 176,
           decoration: schemeBgDeco(
-            radius: BorderRadius.circular(20),
-            alignment: const Alignment(-0.5, 0),
+            silver: Demo.silver,
+            radius: BorderRadius.circular(22),
             frame: Border.all(color: const Color(0xA6D6B56D)),
             shadow: const [BoxShadow(color: Color(0x406E1423), blurRadius: 22, offset: Offset(0, 10))],
           ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('உங்க சேமிப்பு', style: sans(13, color: Demo.silver ? const Color(0xFFE6E9EE) : C.goldSoft, weight: FontWeight.w700).copyWith(letterSpacing: 1.1)),
-                  Text(Demo.scheme, style: sans(14, color: Colors.white, weight: FontWeight.w600, height: 1.4)),
-                ]),
-              ),
-              SizedBox(width: 58, height: 58, child: DecoratedBox(
-                decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: C.gold.withValues(alpha: .45), blurRadius: 16)]),
-                child: GoldShine(loop: true, pause: const Duration(seconds: 5), child: coinImage(silver: Demo.silver)),
-              )),
-            ]),
-            const SizedBox(height: 2),
-            GoldShine(
-              delay: const Duration(milliseconds: 1100),
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0, end: Demo.total.toDouble()),
-                duration: const Duration(milliseconds: 1000),
-                curve: Curves.easeOutCubic,
-                builder: (_, v, __) => FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(rupees(v), style: serif(40, color: Colors.white, weight: FontWeight.w700, height: 1.2)),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Expanded(
+              flex: 58,
+              child: ClipRRect(
+                borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(22)),
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 4, top: 14),
+                  child: Image.asset('assets/cast/family.webp', fit: BoxFit.cover, alignment: Alignment.topCenter, filterQuality: FilterQuality.medium),
                 ),
               ),
             ),
-            if (Demo.grams)
-              Text('${Demo.gramsTotal.toStringAsFixed(3)} கிராம் தங்கம் சேர்ந்தது', style: sans(13.5, color: C.goldSoft, weight: FontWeight.w700)),
-            const SizedBox(height: 12),
-            SingleChildScrollView(scrollDirection: Axis.horizontal, child: CoinDots(total: months, paid: paid, silver: Demo.silver)),
-            const SizedBox(height: 8),
-            Text('$paid / $months ${Demo.silver ? 'மாதம்' : 'தவணை'} · நகை வாங்கலாம்: ${Demo.buyMonth}', style: sans(12.5, color: C.navyMute)),
-            if (Demo.fixed && !Demo.schemeDone) ...[
-              const SizedBox(height: 10),
-              Container(height: 1, color: const Color(0x40E8D29A)),
-              const SizedBox(height: 10),
-              Row(children: [
-                Text('மாதத் தவணை', style: sans(12.5, color: C.navyMute)),
-                const Spacer(),
-                Text(rupees(Demo.monthly), style: serif(16, color: C.goldSoft, weight: FontWeight.w700)),
-              ]),
-            ],
+            Container(width: 1.4, margin: const EdgeInsets.symmetric(vertical: 18), color: C.gold),
+            Expanded(
+              flex: 42,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 12, 12, 12),
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  FittedBox(fit: BoxFit.scaleDown, child: GoldText(_schemeTitle(), style: serif(22, weight: FontWeight.w700).copyWith(height: 1.2))),
+                  const SizedBox(height: 6),
+                  FittedBox(fit: BoxFit.scaleDown, child: Text('$paid / $months மாதம்', style: sans(17, color: Colors.white, weight: FontWeight.w700))),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 12,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(color: const Color(0x66000000), borderRadius: BorderRadius.circular(99), border: Border.all(color: const Color(0x80D6B56D))),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: FractionallySizedBox(
+                          widthFactor: months == 0 ? 0 : (paid / months).clamp(0.0, 1.0),
+                          heightFactor: 1,
+                          child: DecoratedBox(decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), gradient: const LinearGradient(colors: [Color(0xFFE2BE68), Color(0xFFFBE6A6)]))),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 40,
+                    child: Material(
+                      shape: const StadiumBorder(side: BorderSide(color: Color(0xFFF1DCA4))),
+                      clipBehavior: Clip.antiAlias,
+                      child: Ink(
+                        decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFBE6A6), Color(0xFFE2BE68)])),
+                        child: InkWell(
+                          onTap: onPill,
+                          child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: serif(16, color: C.navy2, weight: FontWeight.w700))))),
+                        ),
+                      ),
+                    ),
+                  ),
+                ]),
+              ),
+            ),
           ]),
         ),
       ),
     );
   }
 }
-
-/// Next installment card on home (logged-in): due date + swipe to pay, in thumb reach.
-class _NextDue extends StatelessWidget {
-  const _NextDue();
-  @override
-  Widget build(BuildContext context) {
-    final paid = Demo.paidCount;
-    final done = Demo.schemeDone;
-    final title = Demo.closed
-        ? Demo.closeTitle
-        : done
-        ? 'எல்லா தவணையும் முடிந்தது ✓'
-        : Demo.paidThisMonth && !Demo.silver
-            ? 'இந்த மாத தவணை செலுத்தப்பட்டது ✓'
-            : (Demo.silver ? (Demo.paidThisMonth ? 'இந்த மாதம் ${rupees(Demo.thisMonthTotal)} சேமிப்பு ✓' : 'இந்த மாத சேமிப்பு') : 'தவணை ${paid + 1} / ${Demo.months}');
-    return LuxCard(
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          if (done || Demo.paidThisMonth) const Padding(padding: EdgeInsets.only(right: 8), child: Icon(Icons.check_circle_rounded, size: 22, color: C.green)),
-          Expanded(child: Text(title.replaceAll(' ✓', ''), style: serif(18, color: C.head))),
-          if (!done && Demo.fixed) Text(rupees(Demo.monthly), style: serif(20, weight: FontWeight.w700)),
-        ]),
-        if (Demo.closed && Demo.closedOn.isNotEmpty)
-          Padding(padding: const EdgeInsets.only(top: 4), child: Text(Demo.closedOn, style: sans(13, color: C.mute))),
-        if (!done) ...[
-          const SizedBox(height: 4),
-          Row(children: [
-            const Icon(Icons.event_outlined, size: 16, color: C.mute),
-            const SizedBox(width: 6),
-            Expanded(
-                child: Text(
-                    Demo.silver
-                        ? (Demo.paidThisMonth ? 'இந்த மாதம் எத்தனை முறை வேண்டுமானாலும் மேலும் சேர்க்கலாம்' : '₹100 முதல் · ${Demo.dueText}')
-                        : (Demo.paidThisMonth ? 'அடுத்த தவணை ${Demo.dueText}' : Demo.dueText),
-                    style: sans(13, color: C.mute))),
-          ]),
-        ],
-        if (Demo.canPay) ...[
-          const SizedBox(height: 14),
-          SwipeToPay(
-            label: Demo.silver && Demo.paidThisMonth ? 'மேலும் சேமிக்க' : 'தவணை செலுத்த',
-            silver: Demo.silver,
-            onDone: () async {
-              final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => const PayPage()));
-              if (ok == true) app.refreshPassbook();
-            },
-          ),
-        ],
-      ]),
-    );
-  }
-}
-
 
 /// Sample passbook (owner preview): pick a scheme and how many installments are paid.
 /// Data lives only in memory; nothing is written to the shop database and no payment runs.
