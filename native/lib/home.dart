@@ -417,11 +417,8 @@ class HomeTab extends StatelessWidget {
           // ---------- எங்கள் கடை (2026-12-21 redesign, design image 16-our-shop) ----------
           const SizedBox(height: 30),
           const SectionTitle('எங்கள் கடை', center: true),
-          Container(
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: C.gold, width: 1.6), boxShadow: const [BoxShadow(color: Color(0x1A4A0D18), blurRadius: 14, offset: Offset(0, 6))]),
-            child: ClipRRect(borderRadius: BorderRadius.circular(18), child: const ShopPhotos()),
-          ),
-          const SizedBox(height: 10),
+          const ShopPhotos(),
+          const SizedBox(height: 4),
           Center(child: FittedBox(fit: BoxFit.scaleDown, child: HeavyText('சுப்புலட்சுமி தங்க மாளிகை', weight: .022, style: serif(27, color: C.navy, weight: FontWeight.w700)))),
           LotusDivider(width: MediaQuery.of(context).size.width * .32, size: 24),
           const SizedBox(height: 8),
