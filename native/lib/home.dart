@@ -574,7 +574,7 @@ class _SchemeHero extends StatelessWidget {
           Text('ஒவ்வொரு மாதமும் சிறிது சிறிதாக சேமித்து 12 வது மாதம் உங்கள் கனவு தங்க நகையை சேதாரம், செய்கூலி இல்லாமல் வாங்கிச் செல்லுங்கள்.', style: sans(14.5, color: const Color(0xFFEAD9B8), height: 1.7)),
           const SizedBox(height: 16),
           Row(children: [
-            Expanded(child: PrimaryButton('திட்டங்கள் பார்க்க', gold: true, onTap: () => go(1))),
+            Expanded(child: PrimaryButton('திட்டங்கள் பார்க்க', gold: true, oneLine: true, onTap: () => go(1))),
             const SizedBox(width: 10),
             Expanded(child: OutlineBtn('என் சேமிப்பு', light: true, onTap: () => go(2))),
           ]),
