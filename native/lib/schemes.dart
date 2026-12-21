@@ -9,19 +9,20 @@ import 'main.dart';
 import 'usage.dart';
 import 'ui.dart';
 
-/// திட்டங்கள் tab — list of all schemes.
+/// திட்டங்கள் tab — list of all schemes (2026-12-21 redesign, design image 06-schemes).
 class SchemesTab extends StatelessWidget {
   const SchemesTab({super.key});
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(animation: app, builder: (context, _) => SafeArea(
-      child: ListView(padding: const EdgeInsets.fromLTRB(16, 18, 16, 24), children: [
-        Text('சேமிப்பு திட்டங்கள்', textAlign: TextAlign.center, style: serif(24, color: C.navy, weight: FontWeight.w700)),
+      child: ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 24), children: [
+        FittedBox(fit: BoxFit.scaleDown, child: HeavyText('சேமிப்பு திட்டங்கள்', style: serif(32, color: C.navy, weight: FontWeight.w700))),
         const SizedBox(height: 4),
-        const LotusDivider(),
-        Text('உங்கள் தேவைக்கேற்ற திட்டத்தைத் தேர்வு செய்யுங்கள்', textAlign: TextAlign.center, style: sans(14, color: C.mute, height: 1.6)),
+        LotusDivider(width: MediaQuery.of(context).size.width * .34, size: 24),
+        const SizedBox(height: 2),
+        FittedBox(fit: BoxFit.scaleDown, child: Text('உங்கள் தேவைக்கேற்ற திட்டத்தைத் தேர்வு செய்யுங்கள்', textAlign: TextAlign.center, style: sans(16, color: C.ink, weight: FontWeight.w600))),
         const SizedBox(height: 16),
-        for (final s in app.schemes) ...[SchemeCard(s), const SizedBox(height: 14)],
+        for (final s in app.schemes) ...[SchemeCard(s), const SizedBox(height: 16)],
       ]),
     ));
   }
@@ -33,7 +34,10 @@ void openScheme(BuildContext context, Scheme s) =>
 void openEnrol(BuildContext context, Scheme s) =>
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => EnrolPage(initial: s)));
 
-/// Card used on Home (horizontal) and in the schemes tab.
+String schemeTitle(Scheme s) => s.name.contains('திட்டம்') ? s.name : '${s.name} திட்டம்';
+
+/// Scheme card: velvet top (chip, name, amount range, big coin with a 22K / வெள்ளி tag),
+/// cream bottom with "விவரங்கள்" and "இப்போதே சேருங்கள்" pills.
 class SchemeCard extends StatelessWidget {
   const SchemeCard(this.s, {super.key, this.width});
   final Scheme s;
@@ -41,44 +45,76 @@ class SchemeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final card = Container(
-      decoration: BoxDecoration(color: C.paper, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.cardLine)),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFBF2),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFE6CF94), width: 1.4),
+        boxShadow: const [BoxShadow(color: Color(0x1A4A0D18), blurRadius: 16, offset: Offset(0, 6))],
+      ),
       clipBehavior: Clip.antiAlias,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         _grow(InkWell(
           onTap: () => openScheme(context, s),
           child: Container(
-            padding: const EdgeInsets.fromLTRB(18, 16, 14, 16),
-            // silver scheme gets a silver card so gold vs silver reads at a glance (design audit)
+            padding: const EdgeInsets.fromLTRB(18, 20, 12, 20),
             decoration: schemeBgDeco(silver: s.silver),
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-                    decoration: BoxDecoration(color: s.silver ? const Color(0xFFE6E9ED) : C.goldSoft, borderRadius: BorderRadius.circular(99)),
-                    child: Text('${s.months} மாத திட்டம்', style: sans(11.5, color: C.navy2, weight: FontWeight.w700)),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                    decoration: BoxDecoration(
+                      gradient: s.silver ? const LinearGradient(colors: [Color(0xFFF4F5F7), Color(0xFFCDD2D8)]) : const LinearGradient(colors: [Color(0xFFFBE6A6), Color(0xFFE2BE68)]),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text('${s.months} மாத திட்டம்', style: serif(15, color: C.navy2, weight: FontWeight.w700)),
                   ),
                   const SizedBox(height: 10),
-                  Text(s.name, softWrap: true, style: serif(20, color: Colors.white, weight: FontWeight.w700, height: 1.3)),
-                  const SizedBox(height: 4),
-                  Text(s.tag, style: sans(13, color: s.silver ? const Color(0xFFEFF1F4) : C.navyMute)),
-                  Text(s.amountRange, style: sans(13, color: s.silver ? const Color(0xFFEFF1F4) : C.navyMute)),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: s.silver
+                        ? HeavyText(schemeTitle(s), textAlign: TextAlign.left, weight: .02, style: serif(25, color: const Color(0xFFF1F3F5), weight: FontWeight.w700))
+                        : GoldText(schemeTitle(s), textAlign: TextAlign.left, style: serif(25, weight: FontWeight.w700)),
+                  ),
+                  const SizedBox(height: 6),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: HeavyText(s.amountRange, textAlign: TextAlign.left, weight: .02, style: serif(24, color: Colors.white, weight: FontWeight.w700)),
+                  ),
                 ]),
               ),
-              const SizedBox(width: 12),
-              _Coin(s),
+              const SizedBox(width: 14),
+              _Coin(s, size: 98),
             ]),
           ),
         )),
         Padding(
-          padding: const EdgeInsets.all(12),
-          child: IntrinsicHeight(
-            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Expanded(child: OutlineBtn('விவரங்கள்', onTap: () => openScheme(context, s))),
-              const SizedBox(width: 10),
-              Expanded(child: PrimaryButton('இப்போதே சேருங்கள்', onTap: () => openEnrol(context, s))),
-            ]),
-          ),
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+          child: Row(children: [
+            Expanded(
+              child: SizedBox(
+                height: 50,
+                child: OutlinedButton(
+                  onPressed: () => openScheme(context, s),
+                  style: OutlinedButton.styleFrom(backgroundColor: Colors.white, side: const BorderSide(color: C.gold, width: 1.6), shape: const StadiumBorder()),
+                  child: FittedBox(fit: BoxFit.scaleDown, child: Text('விவரங்கள்', style: serif(18, color: C.navy, weight: FontWeight.w700))),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: SizedBox(
+                height: 50,
+                child: ElevatedButton(
+                  onPressed: () => openEnrol(context, s),
+                  style: ElevatedButton.styleFrom(backgroundColor: C.navy, foregroundColor: Colors.white, elevation: 2, shadowColor: const Color(0x556E1423), shape: const StadiumBorder(), padding: const EdgeInsets.symmetric(horizontal: 10)),
+                  child: FittedBox(fit: BoxFit.scaleDown, child: Text('இப்போதே சேருங்கள்', style: serif(17, color: Colors.white, weight: FontWeight.w700))),
+                ),
+              ),
+            ),
+          ]),
         ),
       ]),
     );
@@ -89,21 +125,35 @@ class SchemeCard extends StatelessWidget {
   Widget _grow(Widget w) => width == null ? w : Expanded(child: w);
 }
 
+/// Big Lakshmi coin with a small tag ("22K" / "வெள்ளி") at its lower right.
 class _Coin extends StatelessWidget {
-  const _Coin(this.s);
+  const _Coin(this.s, {this.size = 104});
   final Scheme s;
+  final double size;
   @override
   Widget build(BuildContext context) {
-    final img = Image.asset('assets/coin.png', width: 64, height: 64, errorBuilder: (_, __, ___) => const Icon(Icons.circle, size: 64, color: C.gold));
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      s.silver ? ColorFiltered(colorFilter: const ColorFilter.matrix(<double>[0.33, 0.33, 0.33, 0, 20, 0.33, 0.33, 0.33, 0, 20, 0.33, 0.33, 0.33, 0, 24, 0, 0, 0, 1, 0]), child: img) : img,
-      Container(
-        margin: const EdgeInsets.only(top: 2),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
-        decoration: BoxDecoration(color: s.silver ? const Color(0xFFE6E9ED) : C.goldSoft, borderRadius: BorderRadius.circular(99)),
-        child: Text(s.coin, style: sans(10.5, color: C.navy2, weight: FontWeight.w700)),
-      ),
-    ]);
+    final img = ClipOval(child: Image.asset('assets/coin_hd.png', width: size, height: size, fit: BoxFit.cover));
+    return SizedBox(
+      width: size + 6,
+      height: size + 6,
+      child: Stack(clipBehavior: Clip.none, children: [
+        Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .35), blurRadius: 14, offset: const Offset(0, 6))]),
+          child: s.silver ? ColorFiltered(colorFilter: const ColorFilter.matrix(<double>[0.33, 0.33, 0.33, 0, 20, 0.33, 0.33, 0.33, 0, 20, 0.33, 0.33, 0.33, 0, 24, 0, 0, 0, 1, 0]), child: img) : img,
+        ),
+        Positioned(
+          right: 0,
+          bottom: 0,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
+            decoration: BoxDecoration(color: C.navy2, borderRadius: BorderRadius.circular(99), border: Border.all(color: s.silver ? const Color(0xFFD7DBE0) : C.gold, width: 1.6)),
+            child: Text(s.coin, style: serif(15, color: s.silver ? const Color(0xFFEFF1F4) : C.goldSoft, weight: FontWeight.w700)),
+          ),
+        ),
+      ]),
+    );
   }
 }
 
