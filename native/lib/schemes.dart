@@ -203,53 +203,80 @@ class SchemeDetailPage extends StatelessWidget {
       [s.fixed ? Icons.lock_outline : Icons.sync_alt, s.fixed ? 'நிலையான தவணை' : (s.silver ? 'மாதம் பல முறை' : 'தவணை மாற்றலாம்')],
       [s.fixed ? Icons.scale_outlined : Icons.sell_outlined, s.fixed ? 'கிராம் கணக்கு' : (s.silver ? 'வெள்ளி நகை' : 'சேதாரம் & செய்கூலி தள்ளுபடி')],
     ];
+    Widget tile(IconData icon, String t) => Expanded(
+          child: Container(
+            height: 128,
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+            decoration: BoxDecoration(color: const Color(0xFFFFFBF2), borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFE6CF94), width: 1.4), boxShadow: const [BoxShadow(color: Color(0x12000000), blurRadius: 8, offset: Offset(0, 3))]),
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(icon, size: 40, color: C.navy),
+              const SizedBox(height: 8),
+              Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(t.replaceFirst(' ', '\n'), textAlign: TextAlign.center, style: serif(17, color: C.ink, weight: FontWeight.w700).copyWith(height: 1.25)))),
+            ]),
+          ),
+        );
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: stmBar('${s.name} திட்டம்'),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 100), children: [
+      // the hero card carries the scheme name, so the header is only the back arrow (review 2026-12-21)
+      appBar: stmBar(''),
+      body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 100), children: [
         Container(
-          padding: const EdgeInsets.all(20),
-          decoration: schemeBgDeco(silver: s.silver, radius: BorderRadius.circular(20), frame: Border.all(color: const Color(0x80D6B56D))),
+          padding: const EdgeInsets.fromLTRB(20, 22, 14, 22),
+          decoration: schemeBgDeco(silver: s.silver, radius: BorderRadius.circular(22), frame: Border.all(color: const Color(0xB3D6B56D), width: 1.4), shadow: const [BoxShadow(color: Color(0x336E1423), blurRadius: 18, offset: Offset(0, 8))]),
           child: Row(children: [
             Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(s.name, style: serif(24, color: C.goldSoft, weight: FontWeight.w700)),
-                const SizedBox(height: 4),
-                Text(s.tag, style: sans(14, color: Colors.white)),
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                  decoration: BoxDecoration(color: C.goldSoft, borderRadius: BorderRadius.circular(99)),
-                  child: Text('${rupees(s.minAmount)} முதல்', style: sans(13, color: C.navy2, weight: FontWeight.w700)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: s.silver
+                      ? HeavyText(schemeTitle(s).replaceFirst(' ', '\n'), weight: .02, style: serif(32, color: const Color(0xFFF1F3F5), weight: FontWeight.w700).copyWith(height: 1.25))
+                      : GoldText(schemeTitle(s).replaceFirst(' ', '\n'), style: serif(32, weight: FontWeight.w700).copyWith(height: 1.25)),
                 ),
+                const SizedBox(height: 10),
+                FittedBox(fit: BoxFit.scaleDown, child: Text(s.tag, style: serif(17, color: Colors.white, weight: FontWeight.w600))),
               ]),
             ),
-            _Coin(s),
+            const SizedBox(width: 10),
+            _Coin(s, size: 116),
           ]),
         ),
-        const SizedBox(height: 14),
-        LuxCard(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              _pill('${s.months} மாத சேமிப்புத் திட்டம்'),
-              _pill(s.silver ? 'வெள்ளி' : '22K | 916', gold: true),
-            ]),
-            const SizedBox(height: 10),
-            Text(s.name, style: serif(24, weight: FontWeight.w700)),
-            Text(s.amountRange, style: sans(14, color: C.mute)),
-            const Divider(height: 26, color: C.line),
-            Row(children: [
-              for (final f in feats)
-                Expanded(
-                  child: Column(children: [
-                    RingIcon(f[0] as IconData, size: 40),
-                    const SizedBox(height: 6),
-                    Text(f[1] as String, textAlign: TextAlign.center, style: sans(12.5, weight: FontWeight.w600, height: 1.35)),
-                  ]),
-                ),
-            ]),
-          ]),
+        const SizedBox(height: 16),
+        Row(children: [
+          for (var i = 0; i < feats.length; i++) ...[
+            if (i > 0) const SizedBox(width: 10),
+            tile(feats[i][0] as IconData, feats[i][1] as String),
+          ],
+        ]),
+        const SizedBox(height: 22),
+        // "எப்படி வேலை செய்யும்?" on a maroon velvet strip, then three numbered cream cards
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+          decoration: schemeBgDeco(radius: BorderRadius.circular(22)),
+          child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: GoldText('எப்படி வேலை செய்யும்?', style: serif(24, weight: FontWeight.w700)))),
         ),
+        const SizedBox(height: 12),
+        for (var i = 0; i < steps.length; i++)
+          Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
+            decoration: BoxDecoration(color: const Color(0xFFFFFBF2), borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFE6CF94), width: 1.2), boxShadow: const [BoxShadow(color: Color(0x10000000), blurRadius: 8, offset: Offset(0, 3))]),
+            child: Row(children: [
+              Container(
+                width: 46,
+                height: 46,
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(shape: BoxShape.circle, color: C.navy),
+                child: Text('${i + 1}', style: serif(22, color: Colors.white, weight: FontWeight.w700)),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(steps[i][1] as String, style: serif(17, color: C.ink, weight: FontWeight.w700).copyWith(height: 1.4)),
+                  Text(steps[i][2] as String, style: sans(13.5, color: C.mute, height: 1.5)),
+                ]),
+              ),
+            ]),
+          ),
         const SizedBox(height: 22),
         SectionTitle('ஏன் ${s.name}?', center: true),
         const SizedBox(height: 8),
@@ -259,24 +286,6 @@ class SchemeDetailPage extends StatelessWidget {
           icon: const Icon(Icons.description_outlined, size: 18, color: C.navy),
           label: Text('முழு விதிமுறைகள் & நிபந்தனைகள்', style: sans(14, color: C.navy, weight: FontWeight.w600)),
         ),
-        const SizedBox(height: 10),
-        SectionTitle('எப்படி வேலை செய்யும்?', center: true),
-        const SizedBox(height: 10),
-        for (var i = 0; i < steps.length; i++)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              RingIcon(steps[i][0] as IconData, size: 44),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('படி ${i + 1}', style: sans(12, color: C.goldText, weight: FontWeight.w600)),
-                  Text(steps[i][1] as String, style: sans(15, weight: FontWeight.w700)),
-                  Text(steps[i][2] as String, style: sans(13.5, color: C.mute, height: 1.5)),
-                ]),
-              ),
-            ]),
-          ),
         const SizedBox(height: 8),
         SectionTitle('திட்ட விவரங்கள்', center: true),
         const SizedBox(height: 10),
@@ -311,18 +320,29 @@ class SchemeDetailPage extends StatelessWidget {
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-            child: PrimaryButton('இப்போதே சேருங்கள்', gold: true, icon: Icons.arrow_forward_rounded, onTap: () => openEnrol(context, s)),
+            child: SizedBox(
+              height: 60,
+              child: Material(
+                shape: const StadiumBorder(side: BorderSide(color: Color(0xFFF1DCA4), width: 1.2)),
+                clipBehavior: Clip.antiAlias,
+                child: Ink(
+                  decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFBE6A6), Color(0xFFE2BE68)])),
+                  child: InkWell(
+                    onTap: () => openEnrol(context, s),
+                    child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text('இப்போதே சேருங்கள்', style: serif(22, color: C.navy2, weight: FontWeight.w700)))),
+                      const SizedBox(width: 10),
+                      const Icon(Icons.arrow_forward_rounded, size: 28, color: C.navy2),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),
     );
   }
-
-  Widget _pill(String t, {bool gold = false}) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        decoration: BoxDecoration(color: gold ? C.goldSoft : C.ivory2, borderRadius: BorderRadius.circular(99)),
-        child: Text(t, style: sans(12.5, color: C.navy2, weight: FontWeight.w600)),
-      );
 }
 
 class _Acc extends StatelessWidget {
