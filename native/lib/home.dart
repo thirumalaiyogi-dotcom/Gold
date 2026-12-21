@@ -133,10 +133,6 @@ class _MainShellState extends State<MainShell> {
   }
 
   void go(int i) {
-    if (i == 2 && !app.loggedIn) {
-      _askLogin();
-      return;
-    }
     HapticFeedback.selectionClick();
     Usage.screen(const ['முகப்பு', 'திட்டங்கள்', 'Passbook', 'அறிவிப்பு', 'கணக்கு'][i]);
     if (i == 3) Notify.markRead();
@@ -146,38 +142,12 @@ class _MainShellState extends State<MainShell> {
     });
   }
 
-  void _askLogin() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: C.ivory,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Image.asset('assets/lock.png', height: 56),
-            const SizedBox(height: 8),
-            Text('Passbook பார்க்க login செய்யுங்க', style: serif(19)),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: PrimaryButton('mPIN போட்டு உள்ளே போக', onTap: () {
-                Navigator.of(ctx).pop();
-                openPassbookLogin(context);
-              }),
-            ),
-          ]),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final pages = [
       HomeTab(onOpenMenu: () => _key.currentState?.openEndDrawer(), go: go),
       const SchemesTab(),
-      PassbookTab(onBack: () => go(0)),
+      app.loggedIn ? PassbookTab(onBack: () => go(0)) : _GuestPassbook(go: go),
       const NoticesTab(),
       ProfileTab(go: go),
     ];
@@ -1237,6 +1207,57 @@ class _BioRowState extends State<_BioRow> {
           Switch(value: on ?? false, onChanged: _set),
         ]),
       ),
+    );
+  }
+}
+
+
+/// Passbook tab before login (2026-12-21 redesign, design 20): Ramasamy and Meenakshi with an empty
+/// passbook, a calm line, "திட்டங்களைப் பார்க்க" and "ஏற்கனவே சேர்ந்தவரா? Login".
+class _GuestPassbook extends StatelessWidget {
+  const _GuestPassbook({required this.go});
+  final ValueChanged<int> go;
+  @override
+  Widget build(BuildContext context) {
+    final w = MediaQuery.of(context).size.width;
+    Widget person(String c) => ClipRect(child: SizedBox(width: w * .36, height: 230, child: FittedBox(fit: BoxFit.fitWidth, alignment: Alignment.topCenter, child: Image.asset('assets/cast/$c.webp', filterQuality: FilterQuality.medium))));
+    return SafeArea(
+      child: ListView(padding: const EdgeInsets.fromLTRB(22, 8, 22, 24), children: [
+        Center(child: HeavyText('Passbook', style: serif(30, color: C.navy, weight: FontWeight.w700))),
+        const LotusDivider(width: 110, size: 22),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 240,
+          child: Stack(alignment: Alignment.bottomCenter, children: [
+            Container(width: 260, height: 230, decoration: const BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [Color(0xFFFBEBC0), Color(0x00FBF5E8)]))),
+            Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [person('ramasamy'), person('meenakshi')]),
+            // the empty gold-trimmed passbook they hold
+            Positioned(
+              bottom: 26,
+              child: Container(
+                width: 92,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: C.navy,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: C.gold, width: 2.4),
+                  boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 10, offset: Offset(0, 4))],
+                ),
+                child: const Icon(Icons.menu_book_rounded, color: C.goldSoft, size: 34),
+              ),
+            ),
+          ]),
+        ),
+        const SizedBox(height: 14),
+        Center(child: FittedBox(fit: BoxFit.scaleDown, child: HeavyText('இன்னும் திட்டத்தில் சேரவில்லை', style: serif(25, color: C.navy, weight: FontWeight.w700)))),
+        LotusDivider(width: w * .3, size: 22),
+        const SizedBox(height: 4),
+        Text('மாதம் ₹1,000 முதல் தங்கம் சேமிக்கலாம்', textAlign: TextAlign.center, style: sans(17, color: C.ink, weight: FontWeight.w600, height: 1.5)),
+        const SizedBox(height: 22),
+        PrimaryButton('திட்டங்களைப் பார்க்க', onTap: () => go(1)),
+        const SizedBox(height: 12),
+        OutlineBtn('ஏற்கனவே சேர்ந்தவரா? Login', icon: Icons.lock_open_rounded, onTap: () => openPassbookLogin(context)),
+      ]),
     );
   }
 }
