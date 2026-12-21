@@ -415,19 +415,19 @@ class _DesignPageState extends State<DesignPage> {
 
   Widget _spec(String label, String v, IconData icon) => Expanded(
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
           decoration: BoxDecoration(
             color: const Color(0xFFFFFBF2),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: C.line2),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFE6CF94), width: 1.4),
             boxShadow: const [BoxShadow(color: Color(0x0F3C0A14), blurRadius: 8, offset: Offset(0, 3))],
           ),
           child: Column(children: [
-            Icon(icon, size: 20, color: C.goldText),
-            const SizedBox(height: 3),
-            Text(label, style: sans(12, color: C.mute)),
-            const SizedBox(height: 1),
-            FittedBox(fit: BoxFit.scaleDown, child: Text(v, maxLines: 1, style: serif(15.5, color: C.navy, weight: FontWeight.w700))),
+            Icon(icon, size: 38, color: C.navy),
+            const SizedBox(height: 6),
+            FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: sans(15, color: C.ink, weight: FontWeight.w600))),
+            const SizedBox(height: 2),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: FittedBox(fit: BoxFit.scaleDown, child: Text(v, maxLines: 1, style: serif(21, color: C.navy, weight: FontWeight.w700)))),
           ]),
         ),
       );
@@ -441,10 +441,10 @@ class _DesignPageState extends State<DesignPage> {
     final w = num.tryParse(_sv(d['weight_g']));
     final weight = w == null ? '' : '${w == w.roundToDouble() ? w.toInt() : double.parse(w.toStringAsFixed(3))} கி';
     final specs = <List<Object>>[
-      if (weight.isNotEmpty) ['எடை', weight, Icons.scale_outlined],
+      if (weight.isNotEmpty) ['எடை', weight, Icons.balance],
       if (purity.isNotEmpty) ['தூய்மை', purity, Icons.diamond_outlined],
       if (size.isNotEmpty) ['அளவு', size, Icons.straighten],
-      if (code.isNotEmpty) ['டிசைன் எண்', code, Icons.sell_outlined],
+      if (code.isNotEmpty) ['டிசைன் எண்', code, Icons.sell],
     ].take(3).toList();
     final codeInChips = specs.any((x) => x[0] == 'டிசைன் எண்');
     final similar = widget.all.where((x) => x['id'] != d['id']).toList();
@@ -480,15 +480,15 @@ class _DesignPageState extends State<DesignPage> {
                       AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
                         margin: const EdgeInsets.symmetric(horizontal: 3),
-                        width: k == img ? 20 : 7,
-                        height: 7,
-                        decoration: BoxDecoration(color: k == img ? Colors.white : Colors.white54, borderRadius: BorderRadius.circular(4)),
+                        width: k == img ? 12 : 10,
+                        height: k == img ? 12 : 10,
+                        decoration: BoxDecoration(color: k == img ? C.goldSoft : Colors.white, borderRadius: BorderRadius.circular(4)),
                       ),
                   ]),
                 ),
               Positioned(
                 right: 14,
-                top: pad.top + 16,
+                bottom: 40,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(color: const Color(0x73000000), borderRadius: BorderRadius.circular(999)),
@@ -516,17 +516,10 @@ class _DesignPageState extends State<DesignPage> {
                       designBadge(_sv(d['badge'])),
                     ]),
                   ),
-                SizedBox(width: double.infinity, child: Text(title, textAlign: TextAlign.center, style: serif(25, color: C.navy, height: 1.3))),
-                const SizedBox(height: 6),
-                // lotus divider under the name (mockup)
-                Row(children: [
-                  const Spacer(),
-                  Container(width: 56, height: 1.2, decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0x00D6B56D), C.gold]))),
-                  const Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Icon(Icons.spa, size: 18, color: C.gold)),
-                  Container(width: 56, height: 1.2, decoration: const BoxDecoration(gradient: LinearGradient(colors: [C.gold, Color(0x00D6B56D)]))),
-                  const Spacer(),
-                ]),
-                if (note.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(note, textAlign: TextAlign.center, style: sans(14.5, color: C.mute, height: 1.6))),
+                SizedBox(width: double.infinity, child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: HeavyText(title, style: serif(32, color: C.navy, weight: FontWeight.w700, height: 1.3))))),
+                const SizedBox(height: 4),
+                LotusDivider(width: MediaQuery.of(context).size.width * .3, size: 24),
+                if (note.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: SizedBox(width: double.infinity, child: Text(note, textAlign: TextAlign.center, style: sans(17, color: C.ink, height: 1.55)))),
                 if (specs.isNotEmpty) ...[
                   const SizedBox(height: 16),
                   Row(children: [
@@ -566,30 +559,18 @@ class _DesignPageState extends State<DesignPage> {
                   Expanded(child: Text('விலை, கிடைக்கும் அளவுகள் பற்றி எங்களிடம் கேளுங்கள்.', style: sans(13.5, color: C.mute, height: 1.5))),
                 ]),
                 const SizedBox(height: 10),
-                Row(children: [
-                  Container(
-                    padding: const EdgeInsets.only(right: 14),
-                    decoration: BoxDecoration(color: const Color(0xFFFFFBF2), borderRadius: BorderRadius.circular(999), border: Border.all(color: C.goldLine)),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      LikeButton(type: 'photo', id: d['id'], onDark: false, size: 22),
-                      Text('விருப்பம்', style: sans(13.5, color: C.navy, weight: FontWeight.w600)),
+                SizedBox(
+                  height: 58,
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(side: const BorderSide(color: C.gold, width: 1.6), shape: const StadiumBorder(), backgroundColor: const Color(0xFFFFFBF2)),
+                    onPressed: () => shareJewel(context, imageUrl: imgs.first, title: _sv(d['title']), category: widget.category),
+                    child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      const Icon(Icons.share, size: 26, color: C.navy),
+                      Container(width: 1.4, height: 26, margin: const EdgeInsets.symmetric(horizontal: 14), color: C.gold),
+                      Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text('படமாக பகிர', maxLines: 1, style: serif(20, color: C.navy, weight: FontWeight.w700)))),
                     ]),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(0, 48),
-                        side: const BorderSide(color: C.goldLine, width: 1.3),
-                        shape: const StadiumBorder(),
-                        backgroundColor: const Color(0xFFFFFBF2),
-                      ),
-                      onPressed: () => shareJewel(context, imageUrl: imgs.first, title: _sv(d['title']), category: widget.category),
-                      icon: const Icon(Icons.share_outlined, size: 19, color: C.navy),
-                      label: FittedBox(fit: BoxFit.scaleDown, child: Text('படமாக பகிர', maxLines: 1, style: sans(14, color: C.navy, weight: FontWeight.w700))),
-                    ),
-                  ),
-                ]),
+                ),
                 if (similar.isNotEmpty) ...[
                   const SizedBox(height: 22),
                   const SectionTitle('இதே மாதிரி டிசைன்கள்', center: true),
@@ -628,6 +609,17 @@ class _DesignPageState extends State<DesignPage> {
           ),
         ]),
         Positioned(top: pad.top + 8, left: 12, child: _roundBtn(Icons.arrow_back_rounded, 'பின் செல்', () => Navigator.of(context).maybePop())),
+        // 2026-12-21 redesign: the like heart sits top-right on the photo, in a dark round button
+        Positioned(
+          top: pad.top + 8,
+          right: 12,
+          child: Container(
+            width: 48,
+            height: 48,
+            decoration: const BoxDecoration(color: Color(0x8C2A0610), shape: BoxShape.circle, boxShadow: [BoxShadow(color: Color(0x33000000), blurRadius: 10, offset: Offset(0, 3))]),
+            child: Center(child: LikeButton(type: 'photo', id: d['id'], onDark: true, size: 26)),
+          ),
+        ),
         Positioned(
           left: 0,
           right: 0,
@@ -641,34 +633,34 @@ class _DesignPageState extends State<DesignPage> {
             ),
             child: Row(children: [
               Expanded(
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    side: const BorderSide(color: C.gold, width: 1.5),
-                    shape: const StadiumBorder(),
-                    foregroundColor: C.goldSoft,
-                    backgroundColor: const Color(0x14FFFFFF),
+                child: SizedBox(
+                  height: 58,
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(side: const BorderSide(color: C.gold, width: 1.6), shape: const StadiumBorder(), backgroundColor: const Color(0x14FFFFFF)),
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VisitPage())),
+                    child: FittedBox(fit: BoxFit.scaleDown, child: Text('நேரில் பார்க்க', maxLines: 1, style: serif(20, color: Colors.white, weight: FontWeight.w700))),
                   ),
-                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VisitPage())),
-                  icon: const Icon(Icons.event_available, size: 19, color: C.goldSoft),
-                  label: FittedBox(fit: BoxFit.scaleDown, child: Text('நேரில் பார்க்க', maxLines: 1, style: sans(14.5, color: Colors.white, weight: FontWeight.w700))),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: C.gold,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: const StadiumBorder(),
+                child: SizedBox(
+                  height: 58,
+                  child: Material(
+                    shape: const StadiumBorder(side: BorderSide(color: Color(0xFFF1DCA4))),
+                    clipBehavior: Clip.antiAlias,
+                    child: Ink(
+                      decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFBE6A6), Color(0xFFE2BE68)])),
+                      child: InkWell(
+                        onTap: () {
+                          final label = _sv(d['title']).isNotEmpty ? '"${_sv(d['title'])}"' : 'இந்த டிசைன்';
+                          final c = code.isNotEmpty ? ' ($code)' : '';
+                          askShop(context, message: 'வணக்கம், ${widget.category} — $label$c பற்றி விவரம் வேண்டும்.', imageUrl: imgs.first);
+                        },
+                        child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Text('கடையிடம் கேள்', maxLines: 1, style: serif(20, color: C.navy2, weight: FontWeight.w700)))),
+                      ),
+                    ),
                   ),
-                  onPressed: () {
-                    final label = _sv(d['title']).isNotEmpty ? '"${_sv(d['title'])}"' : 'இந்த டிசைன்';
-                    final c = code.isNotEmpty ? ' ($code)' : '';
-                    askShop(context, message: 'வணக்கம், ${widget.category} — $label$c பற்றி விவரம் வேண்டும்.', imageUrl: imgs.first);
-                  },
-                  icon: const Icon(Icons.chat_outlined, size: 19, color: C.navy2),
-                  label: FittedBox(fit: BoxFit.scaleDown, child: Text('கடையிடம் கேள்', maxLines: 1, style: sans(14.5, color: C.navy2, weight: FontWeight.w700))),
                 ),
               ),
             ]),
