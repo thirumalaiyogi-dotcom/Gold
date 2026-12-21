@@ -166,13 +166,15 @@ class _OnboardingState extends State<Onboarding> {
       return Image.asset('assets/onb1.jpg', width: w, height: h, fit: BoxFit.cover, alignment: Alignment.bottomCenter);
     }
     final pair = i == 1 ? const ['meenakshi', 'ramasamy'] : const ['kavya', 'kamatchi'];
-    final fh = h * 1.35;
+    const aspect = {'meenakshi': 274 / 815, 'ramasamy': 300 / 815, 'kavya': 335 / 815, 'kamatchi': 268 / 815};
+    // as tall as possible while both people still fit across the screen
+    final fh = [h * 1.12, w * .98 / (aspect[pair[0]]! + aspect[pair[1]]! - .06)].reduce((a, b) => a < b ? a : b);
     return Stack(clipBehavior: Clip.hardEdge, children: [
       Positioned.fill(child: Image.asset('assets/splash-bg.jpg', fit: BoxFit.cover, alignment: Alignment.topCenter)),
       Positioned(
         left: 0,
         right: 0,
-        top: h * .06,
+        top: h * .1,
         height: fh,
         child: Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
           for (final c in pair)
@@ -216,12 +218,12 @@ class _OnboardingState extends State<Onboarding> {
                   child: Column(children: [
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(_slides[i].$1, textAlign: TextAlign.center, style: serif(29, color: C.navy, weight: FontWeight.w700).copyWith(height: 1.3)),
+                      child: HeavyText(_slides[i].$1, style: serif(33, color: C.navy, weight: FontWeight.w700).copyWith(height: 1.28)),
                     ),
                     const SizedBox(height: 10),
                     LotusDivider(width: w * .3, size: 22),
                     const SizedBox(height: 6),
-                    Text(_slides[i].$2, textAlign: TextAlign.center, style: serif(19, color: C.ink, weight: FontWeight.w600)),
+                    FittedBox(fit: BoxFit.scaleDown, child: HeavyText(_slides[i].$2, weight: .02, style: serif(22, color: C.ink, weight: FontWeight.w600))),
                   ]),
                 ),
               ),
