@@ -211,7 +211,11 @@ class SchemeDetailPage extends StatelessWidget {
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(icon, size: 40, color: C.navy),
               const SizedBox(height: 8),
-              Flexible(child: Text(t.split(' ').length == 2 ? t.replaceFirst(' ', '\n') : t, textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis, style: serif(t.length > 16 ? 14.5 : 17, color: C.ink, weight: FontWeight.w700).copyWith(height: 1.25))),
+              // each word on its own line and shrunk to fit, so a Tamil word is never split in the middle
+              for (final w in (t.split(' ').length == 2 ? t.split(' ') : [t]))
+                t.split(' ').length == 2
+                    ? FittedBox(fit: BoxFit.scaleDown, child: Text(w, maxLines: 1, style: serif(17, color: C.ink, weight: FontWeight.w700).copyWith(height: 1.25)))
+                    : Flexible(child: Text(w, textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis, style: serif(14.5, color: C.ink, weight: FontWeight.w700).copyWith(height: 1.25))),
             ]),
           ),
         );
