@@ -56,7 +56,7 @@ class SchemeCard extends StatelessWidget {
         _grow(InkWell(
           onTap: () => openScheme(context, s),
           child: Container(
-            padding: const EdgeInsets.fromLTRB(18, 16, 12, 16),
+            padding: const EdgeInsets.fromLTRB(18, 20, 12, 20),
             decoration: schemeBgDeco(silver: s.silver),
             child: Row(children: [
               Expanded(
@@ -85,8 +85,8 @@ class SchemeCard extends StatelessWidget {
                   ),
                 ]),
               ),
-              const SizedBox(width: 8),
-              _Coin(s),
+              const SizedBox(width: 14),
+              _Coin(s, size: 98),
             ]),
           ),
         )),
