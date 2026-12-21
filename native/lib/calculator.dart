@@ -104,7 +104,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
         Text('தங்க விலை தினமும் மாறும். இது ஒரு மதிப்பீடு மட்டும்; நகை வாங்கும் நாளின் விலையும் திட்ட விதிமுறைகளும் பொருந்தும்.',
             textAlign: TextAlign.center, style: sans(13.5, color: C.mute, height: 1.55)),
         const SizedBox(height: 18),
-        PrimaryButton('${schemeTitle(scheme)}-ல் சேர', onTap: ok ? () => openEnrol(context, scheme) : null),
+        PrimaryButton('${scheme.name.replaceAll(' திட்டம்', '')} திட்டத்தில் சேர', onTap: ok ? () => openEnrol(context, scheme) : null),
       ]),
     );
   }
