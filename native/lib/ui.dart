@@ -326,13 +326,14 @@ class KeyPad extends StatelessWidget {
     const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'];
     // shorter keys on short screens so the number, message, keypad and button all fit
     final h = MediaQuery.of(context).size.height;
-    final ratio = h < 640 ? 2.4 : (h < 720 ? 2.1 : (h < 800 ? 1.9 : 1.75));
+    // 2026-12-21 redesign: round keys like the design image (shorter on short screens)
+    final ratio = h < 640 ? 2.0 : (h < 720 ? 1.65 : (h < 800 ? 1.42 : 1.26));
     return GridView.count(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       crossAxisCount: 3,
       mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
+      crossAxisSpacing: 16,
       childAspectRatio: ratio,
       // shadows need a little room around the keys
       padding: const EdgeInsets.all(2),
@@ -379,13 +380,12 @@ class _PadKeyState extends State<_PadKey> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 90),
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: down ? C.navy : C.paper,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: down ? C.navy : const Color(0xFFE2CC97), width: 1),
-            boxShadow: down ? const [] : const [BoxShadow(color: Color(0x146E1423), blurRadius: 8, offset: Offset(0, 3))],
+          decoration: ShapeDecoration(
+            color: down ? C.navy : const Color(0xFFFFFBF2),
+            shape: OvalBorder(side: BorderSide(color: down ? C.navy : C.gold, width: 1.6)),
+            shadows: down ? const [] : const [BoxShadow(color: Color(0x1F6E1423), blurRadius: 10, offset: Offset(0, 4))],
           ),
-          child: widget.k == 'del' ? Icon(Icons.backspace_outlined, color: fg) : widget.k == 'bio' ? Icon(Icons.fingerprint, size: 30, color: fg) : Text(widget.k, style: sans(24, color: fg, weight: FontWeight.w600)),
+          child: widget.k == 'del' ? Icon(Icons.backspace_rounded, size: 30, color: fg) : widget.k == 'bio' ? Icon(Icons.fingerprint, size: 32, color: fg) : Text(widget.k, style: serif(30, color: fg, weight: FontWeight.w700)),
         ),
       ),
     );

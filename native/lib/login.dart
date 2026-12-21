@@ -8,62 +8,6 @@ import 'home.dart';
 import 'links.dart';
 import 'main.dart';
 import 'ui.dart';
-import 'info.dart';
-
-/// Navy hero with the logo, ivory sheet below (shared by the login screens).
-class _LoginFrame extends StatelessWidget {
-  const _LoginFrame({required this.child, this.heroHeight = 250, this.onBack});
-  final Widget child;
-  final double heroHeight;
-  final VoidCallback? onBack;
-  @override
-  Widget build(BuildContext context) {
-    final top = MediaQuery.of(context).padding.top;
-    final sh = MediaQuery.of(context).size.height;
-    final heroHeight = sh < 700 ? this.heroHeight * .72 : this.heroHeight;
-    // white status-bar icons over the maroon header (they were invisible before)
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
-      child: Scaffold(
-      backgroundColor: C.navy,
-      // maroon glow + dot-kolam behind the logo (and behind the rounded corners of the sheet)
-      body: Container(
-        decoration: velvetDeco(),
-        child: KolamBg(
-          festive: true,
-          child: Column(children: [
-        Container(
-          height: heroHeight + top,
-          width: double.infinity,
-          padding: EdgeInsets.only(top: top),
-          child: Stack(children: [
-            Center(child: Hero(tag: 'logo', child: Image.asset('assets/logo.png', height: heroHeight * .42))),
-            if (onBack != null)
-              Positioned(
-                left: 8,
-                top: 8,
-                child: IconButton(onPressed: onBack, tooltip: 'பின் செல்ல', icon: const Icon(Icons.arrow_back_ios_new, color: C.goldSoft)),
-              ),
-          ]),
-        ),
-        Expanded(
-          child: Container(
-            width: double.infinity,
-            decoration: const BoxDecoration(
-              color: C.ivory,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-              // 2026-11-21 (option A): plain cream, only the gold wave at the bottom — no mandala / side flourish behind the text
-              image: DecorationImage(image: ResizeImage(AssetImage('assets/ivory_plain.jpg'), width: 900), fit: BoxFit.cover, alignment: Alignment.bottomCenter),
-            ),
-            child: SafeArea(top: false, child: child),
-          ),
-        ),
-      ]),
-        ),
-      ),
-    ));
-  }
-}
 
 /// The mobile number is remembered after the first successful login (like the website),
 /// so next time only the mPIN is asked. "எண் மாற்ற" on the mPIN page changes it.
@@ -299,53 +243,134 @@ class _BottomWave extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Shared top part of the mobile / mPIN pages: lock image + title.
-class _PadHeader extends StatelessWidget {
-  const _PadHeader(this.title, this.sub);
-  final String title, sub;
+/// 2026-12-21 redesign (design image 04-login): plain ivory page, ONE simple header
+/// (back arrow + centred maroon title + lotus), no logo bar.
+class _PadPage extends StatelessWidget {
+  const _PadPage({required this.title, required this.onBack, required this.children});
+  final String title;
+  final VoidCallback onBack;
+  final List<Widget> children;
   @override
-  Widget build(BuildContext context) => Column(children: [
-        Image.asset('assets/lock.png', height: 58),
-        const SizedBox(height: 4),
-        Text(title, style: serif(24, color: C.navy, weight: FontWeight.w700)),
-        const SizedBox(height: 2),
-        const LotusDivider(width: 40),
-        Text(sub, style: sans(14, color: C.mute), textAlign: TextAlign.center),
-      ]);
-}
-
-class _HelpTiles extends StatelessWidget {
-  const _HelpTiles();
-  @override
-  Widget build(BuildContext context) {
-    Widget tile(IconData i, String t, VoidCallback onTap) => Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Material(
-              color: C.paper,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: C.line2)),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: onTap,
-                child: SizedBox(
-                  height: 66,
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Icon(i, color: C.navy, size: 22),
-                    const SizedBox(height: 4),
-                    Text(t, style: sans(11.5, color: C.navy, weight: FontWeight.w600), textAlign: TextAlign.center, maxLines: 2),
-                  ]),
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
+        child: Scaffold(
+          backgroundColor: C.ivory,
+          body: SafeArea(
+            child: LayoutBuilder(
+              builder: (context, box) => SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: box.maxHeight),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(22, 6, 22, 14),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      SizedBox(
+                        height: 56,
+                        child: Stack(alignment: Alignment.center, children: [
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: IconButton(onPressed: onBack, tooltip: 'பின் செல்ல', icon: const Icon(Icons.arrow_back, size: 30, color: C.navy)),
+                          ),
+                          Padding(padding: const EdgeInsets.symmetric(horizontal: 48), child: FittedBox(fit: BoxFit.scaleDown, child: HeavyText(title, style: serif(30, color: C.navy, weight: FontWeight.w700)))),
+                        ]),
+                      ),
+                      LotusDivider(width: MediaQuery.of(context).size.width * .34, size: 24),
+                      const SizedBox(height: 12),
+                      ...children,
+                    ]),
+                  ),
                 ),
               ),
             ),
           ),
-        );
-    return Row(children: [
-      tile(Icons.chat_outlined, 'WhatsApp', () => whatsApp(context)),
-      tile(Icons.info_outline, 'எங்களைப் பற்றி', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AboutPage(fromLogin: true)))),
-      tile(Icons.call_outlined, 'அழைக்க', () => callShop(context)),
-      tile(Icons.place_outlined, 'வழி காட்டு', () => openMaps(context)),
-    ]);
-  }
+        ),
+      );
+}
+
+/// Cream field with a maroon phone icon and the number (design image 04-login).
+class _PhoneBox extends StatelessWidget {
+  const _PhoneBox(this.text, {this.hint = false, this.onEdit});
+  final String text;
+  final bool hint;
+  final VoidCallback? onEdit;
+  @override
+  Widget build(BuildContext context) => Container(
+        height: 68,
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        decoration: BoxDecoration(color: const Color(0xFFFFFBF2), borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFFE8D6A8), width: 1.4), boxShadow: const [BoxShadow(color: Color(0x12000000), blurRadius: 10, offset: Offset(0, 3))]),
+        child: Row(children: [
+          const Icon(Icons.phone, size: 30, color: C.navy),
+          Container(width: 1.4, height: 34, margin: const EdgeInsets.symmetric(horizontal: 14), color: C.gold),
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(text, maxLines: 1, style: hint ? sans(17, color: const Color(0xFFB8A690), weight: FontWeight.w600) : serif(26, color: C.ink, weight: FontWeight.w700).copyWith(letterSpacing: 1)),
+            ),
+          ),
+          if (onEdit != null)
+            IconButton(onPressed: onEdit, tooltip: 'எண் மாற்ற', icon: const Icon(Icons.edit_outlined, color: C.goldText)),
+        ]),
+      );
+}
+
+/// Big maroon pill with a gold rim (design: "தொடரவும்").
+class _BigPill extends StatelessWidget {
+  const _BigPill(this.label, {required this.onTap, this.busy = false, this.enabled = true});
+  final String label;
+  final VoidCallback onTap;
+  final bool busy, enabled;
+  @override
+  Widget build(BuildContext context) => AnimatedOpacity(
+        duration: const Duration(milliseconds: 200),
+        opacity: enabled ? 1 : .55,
+        child: SizedBox(
+          height: 60,
+          child: ElevatedButton(
+            onPressed: busy ? null : onTap,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: C.navy,
+              disabledBackgroundColor: C.navy,
+              foregroundColor: Colors.white,
+              elevation: 3,
+              shadowColor: const Color(0x556E1423),
+              shape: const StadiumBorder(side: BorderSide(color: C.gold, width: 2)),
+            ),
+            child: busy
+                ? const SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 2.6, color: Colors.white))
+                : Text(label, style: serif(24, color: Colors.white, weight: FontWeight.w700)),
+          ),
+        ),
+      );
+}
+
+/// Cream pill with gold rim, an icon, a thin gold divider and the label (design: Activation code).
+class _CreamPill extends StatelessWidget {
+  const _CreamPill(this.label, {required this.icon, required this.onTap});
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Material(
+        color: const Color(0xFFFFFBF2),
+        shape: const StadiumBorder(side: BorderSide(color: C.gold, width: 1.6)),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: () {
+            tapFeel();
+            onTap();
+          },
+          child: SizedBox(
+            height: 56,
+            child: Row(children: [
+              const SizedBox(width: 20),
+              Icon(icon, size: 26, color: C.navy),
+              Container(width: 1.4, height: 28, margin: const EdgeInsets.symmetric(horizontal: 12), color: C.gold),
+              Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(label, style: sans(16, color: C.ink, weight: FontWeight.w600)))),
+              const SizedBox(width: 18),
+            ]),
+          ),
+        ),
+      );
 }
 
 class _Dots extends StatelessWidget {
@@ -358,13 +383,14 @@ class _Dots extends StatelessWidget {
           count,
           (i) => AnimatedContainer(
             duration: const Duration(milliseconds: 140),
-            margin: const EdgeInsets.symmetric(horizontal: 7),
-            width: 15,
-            height: 15,
+            margin: const EdgeInsets.symmetric(horizontal: 8),
+            width: 22,
+            height: 22,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: i < filled ? C.navy : Colors.transparent,
-              border: Border.all(color: i < filled ? C.navy : C.goldLine, width: 1.6),
+              border: Border.all(color: i < filled ? C.navy : const Color(0xFFE6CF94), width: 1.8),
+              boxShadow: i < filled ? const [BoxShadow(color: Color(0x336E1423), blurRadius: 6, offset: Offset(0, 2))] : null,
             ),
           ),
         ),
@@ -426,31 +452,21 @@ class _MobileScreenState extends State<MobileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final shown = v.isEmpty ? '10 இலக்க மொபைல் எண்' : '${v.length > 5 ? '${v.substring(0, 5)} ${v.substring(5)}' : v}';
-    return _LoginFrame(
-      heroHeight: 130,
+    final shown = v.isEmpty ? 'கடையில் கொடுத்த 10 இலக்க எண்' : '+91 ${v.length > 5 ? '${v.substring(0, 5)} ${v.substring(5)}' : v}';
+    return _PadPage(
+      title: 'உள்ளே நுழைய',
       onBack: () => Navigator.of(context).pop(),
-      child: ListView(padding: const EdgeInsets.fromLTRB(22, 18, 22, 16), children: [
-        const _PadHeader('மொபைல் எண்', 'கடையில் பதிவு செய்த மொபைல் எண்ணை உள்ளிடவும்'),
-        const SizedBox(height: 14),
-        Shake(
-          trigger: shake,
-          child: SizedBox(height: 40, child: Center(child: FittedBox(child: Text(shown, maxLines: 1, style: sans(v.isEmpty ? 17 : 26, color: v.isEmpty ? const Color(0xFFB8A690) : C.navy, weight: FontWeight.w600).copyWith(letterSpacing: v.isEmpty ? 0 : 1.5))))),
-        ),
+      children: [
+        Shake(trigger: shake, child: _PhoneBox(shown, hint: v.isEmpty)),
         _ErrLine(err),
+        const SizedBox(height: 4),
         KeyPad(onKey: _key),
+        const SizedBox(height: 18),
+        _BigPill('தொடரவும்', busy: busy, enabled: v.length == 10, onTap: _next),
         const SizedBox(height: 14),
-        AnimatedOpacity(
-          duration: const Duration(milliseconds: 200),
-          opacity: v.length == 10 ? 1 : .5,
-          child: PrimaryButton('தொடரவும்', busy: busy, onTap: _next),
-        ),
-        const SizedBox(height: 10),
         // first-time customers: straight to "Activation code + new mPIN" (code comes on the shop's WhatsApp receipt)
-        OutlineBtn('முதல் முறையா? Activation code போட', icon: Icons.vpn_key_outlined, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CreatePinScreen(mobile: v)))),
-        const SizedBox(height: 14),
-        const _HelpTiles(),
-      ]),
+        _CreamPill('முதல் முறையா? Activation code போட', icon: Icons.vpn_key, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CreatePinScreen(mobile: v)))),
+      ],
     );
   }
 }
@@ -562,59 +578,34 @@ class _PinScreenState extends State<PinScreen> {
   @override
   Widget build(BuildContext context) {
     final m = widget.mobile;
-    return _LoginFrame(
-      heroHeight: 130,
+    return _PadPage(
+      title: 'உள்ளே நுழைய',
       onBack: widget.fromBoot
           ? () => Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WelcomeScreen()))
           : () => Navigator.of(context).pop(),
-      // 2026-11-24: the whole mPIN page fits on one screen (no scrolling, nothing cut) — it shrinks a little on small phones.
-      child: LayoutBuilder(builder: (context, box) => FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.topCenter,
-        child: SizedBox(width: box.maxWidth, child: Padding(padding: const EdgeInsets.fromLTRB(22, 14, 22, 10), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        _PadHeader('mPIN', bio ? 'கைரேகை / phone lock அல்லது 6 இலக்க mPIN மூலம் உள்நுழையவும்' : 'உங்கள் 6 இலக்க mPIN-ஐ உள்ளிடவும்'),
-        const SizedBox(height: 8),
-        Center(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            decoration: BoxDecoration(color: C.paper, borderRadius: BorderRadius.circular(12), border: Border.all(color: C.line2)),
-            child: Text('+91 ••••• •${m.substring(m.length - 4)}', style: sans(15, color: C.navy, weight: FontWeight.w600)),
-          ),
-        ),
-        Center(
-          child: TextButton.icon(
-            onPressed: () {
-              SavedMobile.clear();
-              Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const MobileScreen()));
-            },
-            icon: const Icon(Icons.edit_outlined, size: 16, color: C.navy),
-            label: Text('எண் மாற்ற', style: sans(13.5, color: C.navy, weight: FontWeight.w600)),
-          ),
-        ),
-        const SizedBox(height: 14),
+      children: [
+        _PhoneBox('+91 ••••• •${m.substring(m.length - 4)}', onEdit: () {
+          SavedMobile.clear();
+          Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const MobileScreen()));
+        }),
+        const SizedBox(height: 20),
         Shake(trigger: shake, child: _Dots(v.length)),
-        _ErrLine(err),
+        _ErrLine(err.isEmpty && bio ? 'கைரேகை / phone lock அல்லது 6 இலக்க mPIN' : err),
         KeyPad(onKey: _key, bio: bio),
-        Align(
-          alignment: Alignment.centerRight,
+        const SizedBox(height: 18),
+        _BigPill('தொடரவும்', busy: busy, enabled: v.length == 6, onTap: () {
+          if (v.length == 6) _login();
+        }),
+        const SizedBox(height: 14),
+        _CreamPill('முதல் முறையா? Activation code போட', icon: Icons.vpn_key, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CreatePinScreen(mobile: m)))),
+        const SizedBox(height: 6),
+        Center(
           child: TextButton(
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => EmailOtpScreen(mobile: widget.mobile))),
-            child: Text('mPIN மறந்துவிட்டீர்களா?', style: sans(14, color: C.navy, weight: FontWeight.w700)),
+            child: Text('mPIN மறந்துவிட்டேன்', style: serif(18, color: C.navy, weight: FontWeight.w600).copyWith(decoration: TextDecoration.underline, decorationColor: C.navy)),
           ),
         ),
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Text('புதிய வாடிக்கையாளரா? ', style: sans(14, color: C.mute)),
-          InkWell(
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CreatePinScreen(mobile: m))),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text('mPIN உருவாக்க', style: sans(14.5, color: C.navy, weight: FontWeight.w700).copyWith(decoration: TextDecoration.underline)),
-            ),
-          ),
-        ]),
-        const SizedBox(height: 8),
-        const _HelpTiles(),
-      ]))))),
+      ],
     );
   }
 }
