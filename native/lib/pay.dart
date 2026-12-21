@@ -51,12 +51,6 @@ class _PayPageState extends State<PayPage> {
     super.initState();
     if (Demo.fixed && Demo.monthly > 0) amount.text = '${Demo.monthly}';
     cf.setCallback(_onVerify, _onError);
-    // TEMP-SHOT (removed before merge): show the success screen for the design screenshot
-    if (Uri.base.queryParameters['shot_paid'] == '1') {
-      st = _St.ok;
-      paidAmount = 1000;
-      orderId = 'STM/26/0912';
-    }
   }
 
   @override
