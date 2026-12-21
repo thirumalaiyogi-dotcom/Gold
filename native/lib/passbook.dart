@@ -123,28 +123,47 @@ class MonthGrid extends StatelessWidget {
       return _Box.next;
     }
 
+    // 2026-12-21 redesign (design image 09-passbook): rounded gold boxes with a dark tick,
+    // the month name under each box; this month has a maroon rim and a small "நடப்பு" tag.
     Widget box(int k) {
       final b = st(k);
       final lbl = s == null ? '${k + 1}' : taMonth(s.month + k).replaceAll('.', '');
-      final (Color bg, Color bd, Color fg, Widget mark) = switch (b) {
-        _Box.paid => (const Color(0xFFF6E7BE), C.gold, C.goldText, const Icon(Icons.check_rounded, size: 18, color: C.goldText)),
-        _Box.late => (const Color(0xFFFFF1DC), const Color(0xFFE0A33A), const Color(0xFF9A5B00), const Icon(Icons.priority_high_rounded, size: 17, color: Color(0xFF9A5B00))),
-        _Box.due => (C.paper, C.navy, C.navy, Container(width: 10, height: 10, decoration: const BoxDecoration(color: C.navy, shape: BoxShape.circle))),
-        _Box.next => (C.paper, C.line2, C.mute, const SizedBox(height: 18)),
+      final Widget inner = switch (b) {
+        _Box.paid => Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFCE7A8), Color(0xFFE2BE68)]),
+              border: Border.all(color: const Color(0xFFD6B56D)),
+              boxShadow: const [BoxShadow(color: Color(0x26B98A3C), blurRadius: 6, offset: Offset(0, 3))],
+            ),
+            child: const Center(child: Icon(Icons.check_rounded, size: 26, color: C.navy2)),
+          ),
+        _Box.late => Container(
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: const Color(0xFFFFF1DC), border: Border.all(color: const Color(0xFFE0A33A), width: 1.6)),
+            child: const Center(child: Icon(Icons.priority_high_rounded, size: 26, color: Color(0xFF9A5B00))),
+          ),
+        _Box.due => Container(
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: const Color(0xFFFFFBF2), border: Border.all(color: C.navy, width: 2)),
+            child: Center(child: Container(width: 26, height: 26, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.navy, width: 2.2)), child: Center(child: Container(width: 10, height: 10, decoration: const BoxDecoration(color: C.navy, shape: BoxShape.circle))))),
+          ),
+        _Box.next => Container(
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: const Color(0xFFFFFBF2), border: Border.all(color: const Color(0xFFE6CF94), width: 1.4)),
+            child: Center(child: Container(width: 24, height: 24, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0xFFE6CF94), width: 1.6)))),
+          ),
       };
       return Semantics(
         label: '${k + 1} ஆம் தவணை, ${switch (b) { _Box.paid => 'செலுத்தப்பட்டது', _Box.late => 'நிலுவை', _Box.due => 'நடப்பு மாதம்', _Box.next => 'வரவிருப்பது' }}',
-        child: Container(
-          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10), border: Border.all(color: bd, width: b == _Box.due ? 1.6 : 1)),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            SizedBox(height: 18, child: Center(child: mark)),
-            const SizedBox(height: 2),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 3),
-              child: FittedBox(fit: BoxFit.scaleDown, child: Text(lbl, maxLines: 1, style: sans(11.5, color: fg, weight: FontWeight.w600))),
-            ),
-          ]),
-        ),
+        child: Column(children: [
+          Expanded(child: inner),
+          const SizedBox(height: 4),
+          b == _Box.due
+              ? Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+                  decoration: BoxDecoration(color: C.navy, borderRadius: BorderRadius.circular(99)),
+                  child: FittedBox(fit: BoxFit.scaleDown, child: Text('நடப்பு', maxLines: 1, style: sans(12, color: Colors.white, weight: FontWeight.w700))),
+                )
+              : FittedBox(fit: BoxFit.scaleDown, child: Text(lbl, maxLines: 1, style: serif(14, color: C.ink, weight: FontWeight.w600))),
+        ]),
       );
     }
 
@@ -159,9 +178,9 @@ class MonthGrid extends StatelessWidget {
         crossAxisCount: 6,
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: 7,
-        crossAxisSpacing: 7,
-        childAspectRatio: .95,
+        mainAxisSpacing: 10,
+        crossAxisSpacing: 8,
+        childAspectRatio: .78,
         children: [for (var k = 0; k < total; k++) box(k)],
       ),
       const SizedBox(height: 10),
@@ -216,35 +235,31 @@ class _PassbookTabState extends State<PassbookTab> {
   Widget build(BuildContext context) {
     final top = MediaQuery.of(context).padding.top;
     return AnimatedBuilder(animation: app, builder: (context, _) => Column(children: [
-      // white status-bar icons (time, battery) over the maroon header
-      AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
-        child: Container(
-        decoration: schemeBgDeco(border: const Border(bottom: BorderSide(color: C.gold, width: 2))),
-        child: KolamBg(child: Padding(
-        padding: EdgeInsets.fromLTRB(12, top + 8, 12, 12),
-        child: Row(children: [
-          IconButton(
-            onPressed: widget.onBack,
-            tooltip: 'முகப்பு',
-            style: IconButton.styleFrom(side: const BorderSide(color: Color(0x8CC9A24A))),
-            icon: const Icon(Icons.arrow_back_ios_new, size: 18, color: C.goldSoft),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Passbook', style: serif(22, color: Colors.white)),
-              Text('சேமிப்பு விவரம்', style: sans(12.5, color: C.navyMute)),
-            ]),
-          ),
-          IconButton(
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ShareCardPage())),
-            tooltip: 'பகிர்',
-            style: IconButton.styleFrom(side: const BorderSide(color: Color(0x8CC9A24A))),
-            icon: const Icon(Icons.share_outlined, color: C.goldSoft),
-          ),
-        ]),
-      )))),
+      // 2026-12-21 redesign: ONE simple header on ivory — back, centred "Passbook" with a lotus, share
+      SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(6, 4, 6, 0),
+          child: Column(children: [
+            SizedBox(
+              height: 52,
+              child: Stack(alignment: Alignment.center, children: [
+                Align(alignment: Alignment.centerLeft, child: IconButton(onPressed: widget.onBack, tooltip: 'முகப்பு', icon: const Icon(Icons.arrow_back, size: 28, color: C.navy))),
+                HeavyText('Passbook', style: serif(30, color: C.navy, weight: FontWeight.w700)),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: IconButton(
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ShareCardPage())),
+                    tooltip: 'பகிர்',
+                    icon: const Icon(Icons.share_outlined, size: 26, color: C.navy),
+                  ),
+                ),
+              ]),
+            ),
+            const LotusDivider(width: 110, size: 22),
+          ]),
+        ),
+      ),
       Expanded(child: _savings(context)),
       // one-hand use: the pay coin stays at the bottom, in thumb reach
       if (Demo.canPay)
@@ -268,7 +283,6 @@ class _PassbookTabState extends State<PassbookTab> {
   int _tab = 0;
 
   Widget _savings(BuildContext context) {
-    final left = (Demo.months - paid).clamp(0, 99);
     final done = Demo.schemeDone;
     final day = nowIst().day;
     final st = Demo.paidThisMonth
@@ -281,14 +295,7 @@ class _PassbookTabState extends State<PassbookTab> {
     final stColor = Demo.paidThisMonth ? C.green : (st == 'தாமதம்' ? C.red : C.goldText);
     final canPay = Demo.canPay;
     final avg = Demo.avgRate;
-    Widget kv(String k, String v) => Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(k, style: sans(12, color: C.mute)),
-            const SizedBox(height: 2),
-            Text(v, style: sans(14, weight: FontWeight.w700)),
-          ]),
-        );
-    return RefreshIndicator(color: C.navy, onRefresh: app.refreshPassbook, child: ListView(padding: const EdgeInsets.fromLTRB(16, 22, 16, 28), children: [
+    return RefreshIndicator(color: C.navy, onRefresh: app.refreshPassbook, child: ListView(padding: const EdgeInsets.fromLTRB(16, 10, 16, 28), children: [
       // 0. closed by the shop
       if (Demo.closed) ...[
         Container(
@@ -328,21 +335,27 @@ class _PassbookTabState extends State<PassbookTab> {
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
             decoration: schemeBgDeco(alignment: const Alignment(-0.5, 0), silver: Demo.silver),
             child: Column(children: [
-          Text('${Demo.scheme} திட்டம்', textAlign: TextAlign.center, style: serif(18, color: Demo.silver ? const Color(0xFFE6E9EE) : C.goldSoft, weight: FontWeight.w700, height: 1.35)),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Demo.silver
+                ? HeavyText('${Demo.scheme} திட்டம்', weight: .02, style: serif(28, color: const Color(0xFFE6E9EE), weight: FontWeight.w700))
+                : GoldText('${Demo.scheme} திட்டம்', style: serif(28, weight: FontWeight.w700)),
+          ),
+          LotusDivider(width: 90, size: 20),
           if (Demo.member.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Text('கணக்கு எண் ${Demo.member}', textAlign: TextAlign.center, style: sans(13, color: C.navyMute, weight: FontWeight.w600)),
+              child: Text('கணக்கு எண்  ${Demo.member}', textAlign: TextAlign.center, style: serif(17, color: Colors.white, weight: FontWeight.w700)),
             ),
           const SizedBox(height: 12),
-          Text('மொத்த சேமிப்பு', style: sans(12, color: C.goldSoft, weight: FontWeight.w600).copyWith(letterSpacing: 1.6)),
+          Text('மொத்த சேமிப்பு', style: serif(19, color: C.goldSoft, weight: FontWeight.w700)),
           GoldShine(
             delay: const Duration(milliseconds: 1000),
             child: TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: total.toDouble()),
               duration: const Duration(milliseconds: 900),
               curve: Curves.easeOutCubic,
-              builder: (_, v, __) => Text(rupees(v), style: serif(46, color: Colors.white, height: 1.2, weight: FontWeight.w700)),
+              builder: (_, v, __) => HeavyText(rupees(v), weight: .02, style: serif(50, color: Colors.white, height: 1.15, weight: FontWeight.w700)),
             ),
           ),
           if (Demo.grams)
@@ -351,22 +364,23 @@ class _PassbookTabState extends State<PassbookTab> {
               TextSpan(text: '${grams.toStringAsFixed(3)} கிராம்', style: sans(14, color: C.goldSoft, weight: FontWeight.w700)),
             ])),
           const SizedBox(height: 14),
-          // progress
-          ClipRRect(
-            borderRadius: BorderRadius.circular(99),
-            child: LinearProgressIndicator(
-              value: Demo.months == 0 ? 0 : (paid / Demo.months).clamp(0.0, 1.0),
-              minHeight: 8,
-              backgroundColor: const Color(0x33FFFFFF),
-              valueColor: const AlwaysStoppedAnimation(C.gold),
+          // progress: thick gold bar in a dark track with a gold rim, count centred under it
+          SizedBox(
+            height: 16,
+            child: DecoratedBox(
+              decoration: BoxDecoration(color: const Color(0x66000000), borderRadius: BorderRadius.circular(99), border: Border.all(color: const Color(0xB3E2BE68), width: 1.4)),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: FractionallySizedBox(
+                  widthFactor: Demo.months == 0 ? 0 : (paid / Demo.months).clamp(0.0, 1.0),
+                  heightFactor: 1,
+                  child: DecoratedBox(decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), gradient: const LinearGradient(colors: [Color(0xFFE2BE68), Color(0xFFFBE6A6)]))),
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 6),
-          Row(children: [
-            Text('$paid / ${Demo.months} ${Demo.silver ? 'மாதம்' : 'தவணை'}', style: sans(13, color: Colors.white, weight: FontWeight.w700)),
-            const Spacer(),
-            Text(done ? 'நிறைவு ✓' : 'மீதி $left', style: sans(13, color: C.navyMute)),
-          ]),
+          const SizedBox(height: 8),
+          Text('$paid / ${Demo.months} ${Demo.silver ? 'மாதம்' : 'தவணை'}${done ? ' · நிறைவு ✓' : ''}', textAlign: TextAlign.center, style: serif(18, color: C.goldSoft, weight: FontWeight.w700)),
             ]),
           ),
           Padding(
@@ -377,10 +391,13 @@ class _PassbookTabState extends State<PassbookTab> {
           const SizedBox(height: 14),
           const Divider(height: 1, color: C.line),
           const SizedBox(height: 12),
-          Row(children: [
-            kv('சேர்ந்த நாள்', Demo.startText),
-            kv('நகை வாங்கலாம்', Demo.buyMonth),
-          ]),
+          IntrinsicHeight(
+            child: Row(children: [
+              Expanded(child: _dateCell(Icons.calendar_month, 'சேர்ந்த நாள்', Demo.startText, C.ink)),
+              Container(width: 1.4, margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), color: C.gold),
+              Expanded(child: _dateCell(Icons.diamond, 'நகை வாங்கலாம்', Demo.buyMonth, C.navy)),
+            ]),
+          ),
           // 6. average rate (gram schemes) — a plain fact, no promise
           if (Demo.grams && avg > 0) ...[
             const SizedBox(height: 12),
@@ -531,6 +548,17 @@ class _PassbookTabState extends State<PassbookTab> {
         referralCard(context),
     ]));
   }
+
+  Widget _dateCell(IconData icon, String k, String v, Color vc) => Row(children: [
+        Icon(icon, size: 30, color: C.navy),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(k, maxLines: 1, style: sans(14, color: C.ink, weight: FontWeight.w600))),
+            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(v, maxLines: 1, style: serif(20, color: vc, weight: FontWeight.w700))),
+          ]),
+        ),
+      ]);
 
   Widget _stat(String v, String l) => Expanded(
         child: Column(children: [
