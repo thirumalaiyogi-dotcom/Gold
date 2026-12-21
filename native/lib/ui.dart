@@ -1220,7 +1220,14 @@ class GoldText extends StatelessWidget {
         ShaderMask(
           blendMode: BlendMode.srcIn,
           shaderCallback: (r) => const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFCEAB0), Color(0xFFE9C46E), Color(0xFFC6963F)]).createShader(r),
-          child: Text(text, textAlign: textAlign, style: style.copyWith(color: Colors.white)),
+          child: Stack(children: [
+            // a thin outline of the same text makes the gold letters as heavy as in the design
+            Text(text, textAlign: textAlign, style: style.copyWith(foreground: Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = (style.fontSize ?? 16) * .035
+              ..color = Colors.white)),
+            Text(text, textAlign: textAlign, style: style.copyWith(color: Colors.white)),
+          ]),
         ),
       ]);
 }

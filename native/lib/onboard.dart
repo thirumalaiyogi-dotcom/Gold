@@ -90,7 +90,7 @@ class _BootState extends State<Boot> {
               ),
             ),
             const SizedBox(height: 14),
-            fade(1100, LotusDivider(width: w * .3, size: 30)),
+            fade(1100, LotusDivider(width: w * .36, size: 30)),
             const SizedBox(height: 10),
             fade(1200, GoldText('புளியங்குடி', style: sans(22, weight: FontWeight.w700))),
             const Spacer(flex: 4),
