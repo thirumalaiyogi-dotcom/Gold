@@ -124,7 +124,7 @@ class RingIcon extends StatelessWidget {
 /// outline  = white, maroon text, #E8D9B9 border
 /// disabled = #EAE4DA, muted text. One height (52), one radius (14).
 const kBtnRadius = 26.0; // 2026-12-19 mockup: pill buttons
-const kBtnHeight = 52.0;
+const kBtnHeight = 56.0; // 2026-12-21 redesign: big pills
 const kDisabledBg = Color(0xFFEAE4DA);
 const kDisabledFg = Color(0xFF9A8F86);
 
@@ -201,10 +201,11 @@ class PrimaryButton extends StatelessWidget {
           elevation: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.disabled) || s.contains(WidgetState.pressed) ? 0 : 2),
           shadowColor: WidgetStateProperty.all(const Color(0x556E1423)),
           shape: WidgetStateProperty.all(RoundedRectangleBorder(borderRadius: BorderRadius.circular(kBtnRadius))),
-          side: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.focused) ? const BorderSide(color: C.gold, width: 2) : BorderSide.none),
+          // 2026-12-21 redesign: maroon pill with a thin gold rim (design images)
+          side: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.disabled) && !busy ? BorderSide.none : BorderSide(color: gold ? const Color(0xFFF1DCA4) : C.gold, width: s.contains(WidgetState.focused) ? 2.4 : 1.6)),
           padding: WidgetStateProperty.all(const EdgeInsets.symmetric(horizontal: 16, vertical: 10)),
           minimumSize: WidgetStateProperty.all(const Size(0, kBtnHeight)),
-          textStyle: WidgetStateProperty.all(sans(15, weight: FontWeight.w700, height: 1.25)),
+          textStyle: WidgetStateProperty.all(serif(18, weight: FontWeight.w700, height: 1.25)),
         ),
         onPressed: enabled
             ? () {
@@ -244,12 +245,12 @@ class OutlineBtn extends StatelessWidget {
             side: WidgetStateProperty.resolveWith((s) {
               if (s.contains(WidgetState.focused)) return const BorderSide(color: C.gold, width: 2);
               if (s.contains(WidgetState.pressed)) return BorderSide(color: light ? Colors.white : C.gold, width: 1.2);
-              return BorderSide(color: light ? const Color(0x73FFFFFF) : C.line2, width: 1.2);
+              return BorderSide(color: light ? const Color(0x73FFFFFF) : C.gold, width: 1.4);
             }),
             shape: WidgetStateProperty.all(RoundedRectangleBorder(borderRadius: BorderRadius.circular(kBtnRadius))),
             padding: WidgetStateProperty.all(const EdgeInsets.symmetric(horizontal: 14, vertical: 10)),
             minimumSize: WidgetStateProperty.all(const Size(0, kBtnHeight)),
-            textStyle: WidgetStateProperty.all(sans(14.5, weight: FontWeight.w700, height: 1.25)),
+            textStyle: WidgetStateProperty.all(serif(17, weight: FontWeight.w700, height: 1.25)),
           ),
           onPressed: onTap == null
               ? null
@@ -1271,8 +1272,18 @@ class HeavyText extends StatelessWidget {
 }
 
 /// Form field look: warm white, champagne border, maroon focus.
+/// 2026-12-21 redesign (design image 08-join): cream field, gold rim, 20px corners,
+/// maroon icon followed by a thin gold divider.
 InputDecoration formDeco({String? label, String? hint, String? prefix, TextStyle? prefixStyle, IconData? icon}) => InputDecoration(
-      prefixIcon: icon == null ? null : Icon(icon, color: C.navy, size: 21),
+      prefixIcon: icon == null
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(left: 14, right: 4),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(icon, color: C.navy, size: 24),
+                Container(width: 1.3, height: 26, margin: const EdgeInsets.only(left: 12), color: C.gold),
+              ]),
+            ),
       labelText: label,
       hintText: hint,
       prefixText: prefix,
@@ -1280,13 +1291,13 @@ InputDecoration formDeco({String? label, String? hint, String? prefix, TextStyle
       filled: true,
       fillColor: const Color(0xFFFFFBF2),
       counterText: '',
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-      labelStyle: sans(14, color: C.mute),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 19),
+      labelStyle: sans(15.5, color: C.ink, weight: FontWeight.w500),
       floatingLabelStyle: sans(14, color: C.navy, weight: FontWeight.w600),
-      hintStyle: sans(14.5, color: const Color(0xFFB4A99F)),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: C.goldLine)),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: C.goldLine)),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: C.navy, width: 1.6)),
+      hintStyle: sans(15, color: const Color(0xFFB4A99F)),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: const BorderSide(color: Color(0xFFE6CF94), width: 1.4)),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: const BorderSide(color: Color(0xFFE6CF94), width: 1.4)),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: const BorderSide(color: C.navy, width: 1.8)),
       disabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFEFE8DC))),
       errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: C.red)),
       focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: C.red, width: 1.6)),
