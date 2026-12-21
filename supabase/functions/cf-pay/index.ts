@@ -74,6 +74,42 @@ Deno.serve(async (req) => {
       return json(s, s.ok ? 200 : 400);
     }
 
+    // 2026-12-22: the customer's recent online payments that are not confirmed yet (pending / failed).
+    // Same mobile + PIN check as "create". Orders still open at Cashfree are re-checked first, so a payment
+    // that went through is recorded right here and disappears from this list.
+    if (action === "orders") {
+      const m = String(b.mobile || "").trim(), pin = String(b.pin || "").trim();
+      if (!/^[6-9][0-9]{9}$/.test(m) || !/^[0-9]{4,6}$/.test(pin)) return json({ ok: false, err: "auth" }, 400);
+      const lg = await rest("rpc/gold_login", { method: "POST", body: JSON.stringify({ p_mobile: m, p_pin: pin }) });
+      const d = lg.data;
+      if (!lg.ok || !d || d.wrong || d.locked || d.locked_otp || !d.name) return json({ ok: false, err: "auth" }, 401);
+      const os = await rest(`gold_pay_orders?select=*&mobile=eq.${m}&env=eq.${ENV}&order=order_id.desc&limit=12`);
+      const rows = Array.isArray(os.data) ? os.data : [];
+      const since = Date.now() - 30 * 86400000;
+      const out: { order_id: string; amount: number; status: string; at: number }[] = [];
+      for (const o of rows) {
+        const id = String(o.order_id || "");
+        const at = parseInt(id.split("_")[1] || "0", 36) || 0;
+        if (at && at < since) continue;
+        let st = String(o.status || "").toUpperCase();
+        // PAID is already in the passbook; FAILED here means the order could not even be created at Cashfree
+        if (st === "PAID" || st === "FAILED" || !CFH()["x-client-id"]) continue;
+        {
+          const s: any = await settle(id);
+          if (s.ok && s.paid) continue; // recorded now → shows in the passbook
+          // look at the payment attempts: none / closed by the customer = they never paid → not shown
+          const pr = await fetch(`${CF}/orders/${encodeURIComponent(id)}/payments`, { headers: CFH() });
+          const ps = await pr.json().catch(() => null);
+          const tries = Array.isArray(ps) ? ps.map((x: any) => String(x?.payment_status || "").toUpperCase()) : [];
+          if (tries.includes("PENDING")) st = "PENDING";
+          else if (tries.includes("FAILED")) st = "FAILED";
+          else continue;
+        }
+        out.push({ order_id: id, amount: Number(o.amount) || 0, status: st === "FAILED" ? "failed" : "pending", at });
+      }
+      return json({ ok: true, env: ENV, orders: out });
+    }
+
     if (action === "create") {
       const m = String(b.mobile || "").trim(), pin = String(b.pin || "").trim();
       const amount = Math.round(Number(b.amount));
