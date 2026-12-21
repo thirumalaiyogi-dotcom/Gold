@@ -1137,10 +1137,99 @@ class LotusDivider extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 6),
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           Container(width: width, height: 1.2, decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0x00D6B56D), C.gold]))),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 7), child: Icon(Icons.spa, size: size, color: C.gold)),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 7), child: LotusMark(size: size)),
           Container(width: width, height: 1.2, decoration: const BoxDecoration(gradient: LinearGradient(colors: [C.gold, Color(0x00D6B56D)]))),
         ]),
       );
+}
+
+/// 2026-12-21 redesign: the gold lotus from the design images (5 petals, two flat leaves, a small diamond),
+/// drawn as vector so it stays sharp at every size. [size] is the height; width is ~1.5× height.
+class LotusMark extends StatelessWidget {
+  const LotusMark({super.key, this.size = 16});
+  final double size;
+  @override
+  Widget build(BuildContext context) => CustomPaint(size: Size(size * 100 / 66, size), painter: _LotusPainter());
+}
+
+class _LotusPainter extends CustomPainter {
+  static Path _leaf(Offset b, Offset t, double w) {
+    final d = t - b;
+    final len = d.distance;
+    final n = Offset(-d.dy / len, d.dx / len) * w;
+    return Path()
+      ..moveTo(b.dx, b.dy)
+      ..cubicTo((b + d * .2 + n).dx, (b + d * .2 + n).dy, (b + d * .72 + n * .85).dx, (b + d * .72 + n * .85).dy, t.dx, t.dy)
+      ..cubicTo((b + d * .72 - n * .85).dx, (b + d * .72 - n * .85).dy, (b + d * .2 - n).dx, (b + d * .2 - n).dy, b.dx, b.dy)
+      ..close();
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.height / 66;
+    canvas.save();
+    canvas.scale(s);
+    final rect = const Rect.fromLTWH(0, 0, 100, 66);
+    canvas.saveLayer(rect.inflate(4), Paint());
+    final fill = Paint()
+      ..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFBE6A6), Color(0xFFE2BE68), Color(0xFFB98A3C)]).createShader(rect);
+    final cut = Paint()
+      ..blendMode = BlendMode.clear
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.6;
+    Offset m(Offset o) => Offset(100 - o.dx, o.dy);
+    final petals = <Path>[];
+    for (final p in [
+      [const Offset(44, 40), const Offset(30, 7), 7.0],
+      [const Offset(46, 50), const Offset(12, 22), 12.0],
+      [const Offset(48, 55), const Offset(6, 47), 8.0],
+    ]) {
+      petals.add(_leaf(p[0] as Offset, p[1] as Offset, p[2] as double));
+      petals.add(_leaf(m(p[0] as Offset), m(p[1] as Offset), p[2] as double));
+    }
+    petals.add(_leaf(const Offset(50, 56), const Offset(50, 0), 15));
+    for (final p in petals) {
+      canvas.drawPath(p, cut);
+      canvas.drawPath(p, fill);
+    }
+    final dia = Path()
+      ..moveTo(50, 57)
+      ..lineTo(55, 61.5)
+      ..lineTo(50, 66)
+      ..lineTo(45, 61.5)
+      ..close();
+    canvas.drawPath(dia, cut);
+    canvas.drawPath(dia, fill);
+    canvas.restore();
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// Gold gradient text, as in the design images' big headings on velvet.
+class GoldText extends StatelessWidget {
+  const GoldText(this.text, {super.key, required this.style, this.textAlign = TextAlign.center});
+  final String text;
+  final TextStyle style;
+  final TextAlign textAlign;
+  @override
+  Widget build(BuildContext context) => Stack(children: [
+        Text(text, textAlign: textAlign, style: style.copyWith(color: const Color(0x00000000), shadows: const [Shadow(color: Color(0x99000000), blurRadius: 12, offset: Offset(0, 4))])),
+        ShaderMask(
+          blendMode: BlendMode.srcIn,
+          shaderCallback: (r) => const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFCEAB0), Color(0xFFE9C46E), Color(0xFFC6963F)]).createShader(r),
+          child: Stack(children: [
+            // a thin outline of the same text makes the gold letters as heavy as in the design
+            Text(text, textAlign: textAlign, style: style.copyWith(foreground: Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = (style.fontSize ?? 16) * .035
+              ..color = Colors.white)),
+            Text(text, textAlign: textAlign, style: style.copyWith(color: Colors.white)),
+          ]),
+        ),
+      ]);
 }
 
 /// Form field look: warm white, champagne border, maroon focus.
