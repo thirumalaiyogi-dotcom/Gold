@@ -1232,6 +1232,32 @@ class GoldText extends StatelessWidget {
       ]);
 }
 
+/// Heavy heading text: a thin outline of the same colour makes the letters as bold as in the design images.
+class HeavyText extends StatelessWidget {
+  const HeavyText(this.text, {super.key, required this.style, this.textAlign = TextAlign.center, this.weight = .03});
+  final String text;
+  final TextStyle style;
+  final TextAlign textAlign;
+  final double weight;
+  @override
+  Widget build(BuildContext context) => Stack(children: [
+        Text(text,
+            textAlign: textAlign,
+            style: TextStyle(
+                fontFamily: style.fontFamily,
+                fontFamilyFallback: style.fontFamilyFallback,
+                fontSize: style.fontSize,
+                fontWeight: style.fontWeight,
+                height: style.height,
+                letterSpacing: style.letterSpacing,
+                foreground: Paint()
+                  ..style = PaintingStyle.stroke
+                  ..strokeWidth = (style.fontSize ?? 16) * weight
+                  ..color = style.color ?? C.ink)),
+        Text(text, textAlign: textAlign, style: style),
+      ]);
+}
+
 /// Form field look: warm white, champagne border, maroon focus.
 InputDecoration formDeco({String? label, String? hint, String? prefix, TextStyle? prefixStyle, IconData? icon}) => InputDecoration(
       prefixIcon: icon == null ? null : Icon(icon, color: C.navy, size: 21),

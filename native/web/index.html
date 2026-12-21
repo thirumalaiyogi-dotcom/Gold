@@ -122,6 +122,8 @@
     }
     function showInstall() {
       if (standalone || card || ss('stm_install_later')) return;
+      // wait until the intro slides are finished, so the card never covers their button
+      try { if (localStorage.getItem('flutter.ob_seen') !== 'true') { setTimeout(showInstall, 3000); return; } } catch (e) {}
       card = document.createElement('div');
       card.id = 'stmi'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'App-ஆக நிறுவ');
       card.innerHTML = '<img src="icons/Icon-192.png" alt=""><div class="t"><b>App-ஆக நிறுவுங்கள்</b><small>முகப்புத் திரையிலிருந்து ஒரே தொடுதலில் திறக்கலாம்.</small>' +
