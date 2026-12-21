@@ -111,7 +111,7 @@ class _StoryRowState extends State<StoryRow> {
                         child: Container(
                           padding: const EdgeInsets.all(2),
                           decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
-                          child: ClipOval(child: SizedBox(width: 62, height: 62, child: NetImage('${s['image_url']}', radius: 31))),
+                          child: ClipOval(child: SizedBox(width: 62, height: 62, child: NetImage('${s['image_url']}', radius: 31, thumb: true))),
                         ),
                       ),
                       if (n > 1)
@@ -522,7 +522,7 @@ class _CategoryStripState extends State<CategoryStrip> {
                           clipBehavior: Clip.antiAlias,
                           child: Stack(fit: StackFit.expand, children: [
                             // gentle parallax while swiping
-                            NetImage('${c['image_url']}', alignment: Alignment(sd * .5, 0), radius: 22),
+                            NetImage('${c['image_url']}', alignment: Alignment(sd * .5, 0), radius: 22, thumb: true),
                             // thin inner gold frame, like a jewellery box
                             Positioned.fill(
                               child: IgnorePointer(

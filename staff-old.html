@@ -590,6 +590,10 @@ html[data-a5][data-style] #stabs #slo{grid-column:auto!important;color:var(--a-e
   <div class="mut">App / website எத்தனை பேர் திறக்கிறார்கள், எவ்வளவு நேரம், எதை அதிகம் பார்க்கிறார்கள் (மொத்த எண்ணிக்கை மட்டும்; யார் என்று சேமிப்பதில்லை).</div>
   <select id="usedays"><option value="1">இன்று</option><option value="7" selected>கடந்த 7 நாள்</option><option value="30">கடந்த 30 நாள்</option><option value="90">கடந்த 90 நாள்</option></select>
   <div id="usebox"></div></div>
+  <div class="card" id="thumbcard"><h2>🖼️ படங்கள் வேகமாக வர</h2>
+  <div class="mut">புதுசா upload பண்ற ஒவ்வொரு படத்துக்கும் ஒரு சின்ன copy தானா சேமிக்கப்படும் — App பட்டியல்களில் அது தான் வரும் (mobile data-வில் 5–8 மடங்கு வேகம்). பழைய படங்களுக்கு ஒரு முறை மட்டும் கீழே உள்ள பட்டனை அழுத்துங்கள் (Wi-Fi இருந்தால் நல்லது).</div>
+  <button class="btn" id="thumbgo">பழைய படங்களுக்கு சின்ன copy உருவாக்கு</button>
+  <div id="thumbmsg" class="mut" style="margin-top:8px"></div></div>
   <div class="card" id="pushcard"><h2>🔔 Notification அனுப்பு</h2>
   <div class="mut">அனுமதி கொடுத்த customer-களுக்கு phone-ல notification-ஆ போகும். லாபம் / “பணம் பெருகும்” மாதிரி வாக்குறுதி வேண்டாம். நாளுக்கு ஒன்னுக்கு மேல வேண்டாம்.</div>
   <input id="pnt" maxlength="80" placeholder="தலைப்பு (எ.கா. தீபாவளி வாழ்த்துகள் 🪔)">
@@ -684,6 +688,12 @@ $("wa1").href=$("wa2").href=wa("வணக்கம், தங்கநகை ச
 const f=fmt;
 const SB_URL="https://efvcsxgzxkfcqjhgvniz.supabase.co", SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVmdmNzeGd6eGtmY3FqaGd2bml6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkwMTM3NTQsImV4cCI6MjA5NDU4OTc1NH0.b_y6Hm61BVbDJmERAF_CEGcPIEZi51xL2SgAqZJlqI4";
 const sb=supabase.createClient(SB_URL,SB_KEY);
+/* 2026-12-21 small copies: every photo shrink() makes also gets a ~600px copy, and any .jpg uploaded to "slides"
+   is saved twice — x.jpg (full) and x_t.jpg (small). The app shows the small one in lists/grids (much faster on mobile data). */
+const THUMBS=new WeakMap();
+function shrinkTo(src,max,q){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>{const w=Math.min(max,i.width),h=Math.round(i.height*w/i.width),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(i,0,0,w,h);c.toBlob(b=>b?res(b):rej("படம் படிக்க முடியல"),"image/jpeg",q)};i.onerror=()=>rej("படம் திறக்க முடியல");i.src=URL.createObjectURL(src)})}
+{const _from=sb.storage.from.bind(sb.storage);sb.storage.from=b=>{const api=_from(b);if(b!=="slides")return api;const up=api.upload.bind(api);
+ api.upload=async(path,blob,o)=>{const r=await up(path,blob,o);if(!r.error&&/\.jpg$/.test(path)&&!/_t\.jpg$/.test(path)){try{const t=THUMBS.get(blob)||await shrinkTo(blob,600,.74);await up(path.replace(/\.jpg$/,"_t.jpg"),t,{upsert:true,contentType:"image/jpeg",cacheControl:"31536000"})}catch(e){}}return r};return api}}
 const SN=new Proxy({},{get:(t,k)=>SNM(k)});
 
 
@@ -787,7 +797,8 @@ document.querySelectorAll(".shopn").forEach(x=>x.innerHTML=`<img class="logo" sr
 const vis=(id,on)=>$(id).classList.toggle("hide",!on);
 
 // Onboarding images (admin)
-function shrink(f){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>{const w=Math.min(1080,i.width),h=Math.round(i.height*w/i.width),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(i,0,0,w,h);c.toBlob(b=>b?res(b):rej("படம் படிக்க முடியல"),"image/jpeg",.8)};i.onerror=()=>rej("படம் திறக்க முடியல");i.src=URL.createObjectURL(f)})}
+function shrink(f){return shrink0(f).then(async b=>{try{THUMBS.set(b,await shrinkTo(b,600,.74))}catch(e){}return b})}
+function shrink0(f){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>{const w=Math.min(1080,i.width),h=Math.round(i.height*w/i.width),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(i,0,0,w,h);c.toBlob(b=>b?res(b):rej("படம் படிக்க முடியல"),"image/jpeg",.8)};i.onerror=()=>rej("படம் திறக்க முடியல");i.src=URL.createObjectURL(f)})}
 let SLM={};
 function renderSA(){$("sa").innerHTML=[1,2,3,4].map(p=>{const r=SLM[p];return `<div style="margin:12px 0"><div class="mut">படம் ${p} ${r?`· <a data-d="${p}" style="color:#b00020;text-decoration:underline">நீக்கு</a>`:"· இயல்பு slide"}</div>${r?`<img src="${r.image_url}" style="height:70px;border-radius:8px;margin:4px 0">`:""}<input type="file" accept="image/*" data-p="${p}"></div>`}).join("")}
 async function loadSlides(){
@@ -1339,6 +1350,15 @@ $("ctchg").addEventListener("change",async e=>{const f=e.target.files[0];if(!f||
 $("ctnew").onclick=()=>{$("ctform").classList.remove("hide");$("ctnew").classList.add("hide");$("ctform").scrollIntoView({behavior:"smooth",block:"center"})};
 $("ctcancel").onclick=()=>{$("ctform").classList.add("hide");$("ctnew").classList.remove("hide")};
 // ---- 📊 App பயன்பாடு (gold_usage) ----
+async function thumbAll(){const btn=$("thumbgo"),msg=$("thumbmsg");btn.disabled=true;msg.textContent="படங்களைத் தேடுகிறது…";
+ const urls=new Set();
+ for(const t of ["gold_category_photos","gold_categories","gold_whatsnew","gold_banners","gold_slides","gold_scheme_img"]){try{const {data}=await sb.from(t).select("image_url").limit(2000);(data||[]).forEach(r=>{const u=r&&r.image_url;if(u&&/\/storage\/v1\/object\/public\/slides\/[^?]+\.jpg/.test(u)&&!/_t\.jpg/.test(u))urls.add(u)})}catch(e){}}
+ const L=[...urls];let ok=0,bad=0;
+ for(let k=0;k<L.length;k++){msg.textContent=`${k+1} / ${L.length} படம்… (பக்கத்தை மூட வேண்டாம்)`;
+  try{const u=L[k],path=decodeURIComponent(u.split("/storage/v1/object/public/slides/")[1].split("?")[0]);
+   const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw 0;const t=await shrinkTo(await r.blob(),600,.74);
+   const x=await sb.storage.from("slides").upload(path.replace(/\.jpg$/,"_t.jpg"),t,{upsert:true,contentType:"image/jpeg",cacheControl:"31536000"});if(x.error)throw x.error;ok++}catch(e){bad++}}
+ msg.textContent=`முடிந்தது ✓ ${ok} படங்களுக்கு சின்ன copy உருவானது`+(bad?` · ${bad} படம் முடியவில்லை (மீண்டும் அழுத்தலாம்)`:"");btn.disabled=false}
 async function loadUsage(){const box=$("usebox");box.innerHTML='<div class="mut">ஏற்றுகிறது…</div>';
  const {data:d,error}=await sb.rpc("gold_usage",{p_days:+$("usedays").value});
  if(error||!d||!d.ok){box.innerHTML='<div class="mut">'+(d&&d.err=="perm"?"இந்த விவரம் Owner / Admin / Manager / Accounts-க்கு மட்டும்.":esc(error?error.message:"ஏற்ற முடியவில்லை"))+'</div>';return}
@@ -1359,6 +1379,7 @@ async function loadUsage(){const box=$("usebox");box.innerHTML='<div class="mut"
   ${sec("எங்கிருந்து",bars(Object.keys(P).map(k=>({k:PL[k]||k,n:P[k]})),r=>r.k,r=>r.n))}
   <div class="mut" style="margin-top:10px">${T.visits||0} முறை திறக்கப்பட்டது · ${T.logged||0} பேர் login செய்தனர்</div>`}
 $("usedays").addEventListener("change",loadUsage);
+$("thumbgo").addEventListener("click",thumbAll);
 // ---- ❤️ பிடித்தவை (gold_likes) ----
 async function loadLikes(){const box=$("lklist");box.innerHTML='<div class="mut">ஏற்றுகிறது…</div>';
  const since=new Date(Date.now()-(+$("lkdays").value)*864e5).toISOString();

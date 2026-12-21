@@ -305,7 +305,7 @@ class _CategoryGalleryState extends State<CategoryGallery> {
                     borderRadius: BorderRadius.circular(15),
                     child: Hero(
                       tag: 'catp${p['id']}',
-                      child: NetImage('${p['image_url']}'),
+                      child: NetImage('${p['image_url']}', thumb: true),
                     ),
                   ),
                 ),
@@ -610,7 +610,7 @@ class _DesignPageState extends State<DesignPage> {
                                 decoration: BoxDecoration(color: const Color(0xFFFFFBF2), borderRadius: BorderRadius.circular(16), border: Border.all(color: C.line2)),
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(12),
-                                  child: Image.network('${x['image_url']}', width: 112, height: 132, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(width: 112, height: 132, color: C.ivory2)),
+                                  child: SizedBox(width: 112, height: 132, child: NetImage('${x['image_url']}', thumb: true)),
                                 ),
                               ),
                               const SizedBox(height: 5),

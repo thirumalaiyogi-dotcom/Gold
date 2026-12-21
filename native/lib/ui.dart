@@ -1187,8 +1187,10 @@ class FadeSlideIn extends StatelessWidget {
 /// Network photo with a shimmer while it downloads (slow mobile data), a soft fade-in when ready,
 /// and "tap to retry" if it fails — instead of a blank grey box.
 class NetImage extends StatefulWidget {
-  const NetImage(this.url, {super.key, this.fit = BoxFit.cover, this.alignment = Alignment.center, this.radius = 0});
+  const NetImage(this.url, {super.key, this.fit = BoxFit.cover, this.alignment = Alignment.center, this.radius = 0, this.thumb = false});
   final String url;
+  /// lists/grids: load the small copy (…_t.jpg, ~600px) first; falls back to the full photo if there is none
+  final bool thumb;
   final BoxFit fit;
   final Alignment alignment;
   final double radius;
@@ -1196,8 +1198,16 @@ class NetImage extends StatefulWidget {
   State<NetImage> createState() => _NetImageState();
 }
 
+/// The staff panel saves a small copy next to every photo it uploads: slides/x.jpg → slides/x_t.jpg (2026-12-21).
+String thumbOf(String url) {
+  final m = RegExp(r'^(.*/storage/v1/object/public/slides/[^?]+)\.jpg(\?.*)?$').firstMatch(url);
+  if (m == null) return url;
+  return '${m[1]}_t.jpg${m[2] ?? ''}';
+}
+
 class _NetImageState extends State<NetImage> {
   int _try = 0;
+  bool _full = false; // thumb missing → use the full photo
   Timer? _again;
   @override
   void dispose() {
@@ -1216,7 +1226,9 @@ class _NetImageState extends State<NetImage> {
 
   @override
   Widget build(BuildContext context) {
-    final u = widget.url;
+    final t = widget.thumb && !_full ? thumbOf(widget.url) : widget.url;
+    final useThumb = t != widget.url;
+    final u = t;
     return Image.network(
       _try == 0 ? u : '$u${u.contains('?') ? '&' : '?'}r=$_try',
       key: ValueKey('$u#$_try'),
@@ -1239,6 +1251,13 @@ class _NetImageState extends State<NetImage> {
         ]);
       },
       errorBuilder: (_, __, ___) {
+        if (useThumb) {
+          // no small copy for this photo yet → switch to the full one straight away
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && !_full) setState(() => _full = true);
+          });
+          return Skeleton(radius: widget.radius);
+        }
         if (_try < 3) {
           _autoRetry();
           return Stack(fit: StackFit.expand, children: [
