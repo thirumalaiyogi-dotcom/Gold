@@ -354,10 +354,11 @@ Widget _roundBtn(IconData icon, String tip, VoidCallback onTap) => Semantics(
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          width: 42,
-          height: 42,
-          decoration: const BoxDecoration(color: Color(0xEBFFFFFF), shape: BoxShape.circle, boxShadow: [BoxShadow(color: Color(0x33000000), blurRadius: 10, offset: Offset(0, 3))]),
-          child: Icon(icon, color: C.navy, size: 22),
+          width: 48,
+          height: 48,
+          // 2026-12-21 redesign: dark round button with a white icon, over the photo
+          decoration: const BoxDecoration(color: Color(0x8C2A0610), shape: BoxShape.circle, boxShadow: [BoxShadow(color: Color(0x33000000), blurRadius: 10, offset: Offset(0, 3))]),
+          child: Icon(icon, color: Colors.white, size: 26),
         ),
       ),
     );
