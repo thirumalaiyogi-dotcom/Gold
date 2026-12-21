@@ -1,22 +1,54 @@
-// STM Digi Gold (/web/) — small service worker so the page can be installed as an app.
-// Network first; the last copy of the app shell is used only when the phone is offline.
-const C = 'stm-web-v2';
+// STM Digi Gold (/web/) — service worker (installable app + fast repeat visits).
+// 2026-12-21 v3: on weak mobile data the old "always ask the network first" rule made every photo and
+// picture wait for the network, even ones already seen. Now:
+//   • app pages / code: network first, but give up after 4 s and use the saved copy
+//   • pictures + fonts (ours and the shop's photos on Supabase): saved copy first, network only the first time
+const C = 'stm-web-v3';
+const IMG = 'stm-img-v1';
+const IMG_MAX = 400; // keep at most this many saved photos
+
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(
-  caches.keys().then((k) => Promise.all(k.filter((x) => x !== C).map((x) => caches.delete(x)))).then(() => self.clients.claim())
+  caches.keys().then((k) => Promise.all(k.filter((x) => x !== C && x !== IMG).map((x) => caches.delete(x)))).then(() => self.clients.claim())
 ));
+
+function trim(cache) {
+  cache.keys().then((keys) => { if (keys.length > IMG_MAX) Promise.all(keys.slice(0, keys.length - IMG_MAX).map((k) => cache.delete(k))); });
+}
+
+function cacheFirst(r, name) {
+  return caches.open(name).then((cache) => cache.match(r).then((hit) => hit || fetch(r).then((res) => {
+    if (res.ok) { cache.put(r, res.clone()); if (name === IMG) trim(cache); }
+    return res;
+  })));
+}
+
+function networkFirst(r) {
+  const net = fetch(r).then((res) => {
+    if (res.ok) { const copy = res.clone(); caches.open(C).then((c) => c.put(r, copy)); }
+    return res;
+  });
+  const slow = new Promise((ok) => setTimeout(ok, 4000)).then(() => caches.match(r));
+  // whichever comes first: the network, or (after 4 s) a saved copy; if neither, wait for the network
+  return Promise.race([net.catch(() => undefined), slow]).then((x) => x || net.catch(() =>
+    caches.match(r).then((m) => m || (r.mode === 'navigate' ? caches.match('./') : undefined))));
+}
+
 self.addEventListener('fetch', (e) => {
   const r = e.request;
-  if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
-  e.respondWith(
-    fetch(r).then((res) => {
-      if (res.ok && (r.mode === 'navigate' || /\.(js|wasm|json|png|ttf|otf)$/.test(new URL(r.url).pathname))) {
-        const copy = res.clone();
-        caches.open(C).then((c) => c.put(r, copy));
-      }
-      return res;
-    }).catch(() => caches.match(r).then((m) => m || (r.mode === 'navigate' ? caches.match('./') : undefined)))
-  );
+  if (r.method !== 'GET' || r.headers.has('range')) return;
+  const u = new URL(r.url);
+  // the shop's photos (Supabase storage, public bucket) — they never change at the same address
+  if (u.hostname.endsWith('.supabase.co') && u.pathname.includes('/storage/v1/object/public/')) {
+    e.respondWith(cacheFirst(r, IMG));
+    return;
+  }
+  if (u.origin !== location.origin) return;
+  if (/\.(png|jpe?g|webp|gif|ttf|otf|woff2?)$/.test(u.pathname)) {
+    e.respondWith(cacheFirst(r, C));
+    return;
+  }
+  e.respondWith(networkFirst(r));
 });
 
 // ---- Push notifications (same server + messages as the main website) ----
