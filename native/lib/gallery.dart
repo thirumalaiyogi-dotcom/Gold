@@ -128,14 +128,14 @@ class _CategoryGalleryState extends State<CategoryGallery> {
         },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
           decoration: BoxDecoration(
             color: on ? C.navy : const Color(0xFFFFFBF2),
             borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: on ? C.navy : C.goldLine),
+            border: Border.all(color: on ? C.gold : const Color(0xFFE6CF94), width: 1.6),
             boxShadow: on ? const [BoxShadow(color: Color(0x336E1423), blurRadius: 8, offset: Offset(0, 3))] : const [],
           ),
-          child: Text(label, style: sans(13.5, color: on ? Colors.white : C.navy, weight: FontWeight.w600)),
+          child: Text(label, style: serif(17, color: on ? Colors.white : C.ink, weight: FontWeight.w700)),
         ),
       ),
     );
@@ -155,7 +155,7 @@ class _CategoryGalleryState extends State<CategoryGallery> {
             Container(color: C.navy),
           const DecoratedBox(
             decoration: BoxDecoration(
-              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [0, .35, 1], colors: [Color(0x662A0610), Color(0x002A0610), Color(0xE62A0610)]),
+              gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, stops: [0, .45, 1], colors: [Color(0x332A0610), Color(0x262A0610), Color(0xD92A0610)]),
             ),
           ),
           Positioned(
@@ -163,14 +163,14 @@ class _CategoryGalleryState extends State<CategoryGallery> {
             left: 12,
             child: _roundBtn(Icons.arrow_back_rounded, 'பின் செல்', () => Navigator.of(context).maybePop()),
           ),
+          // 2026-12-21 redesign (design image 12-designs): name, lotus and count on the right
           Positioned(
-            left: 20,
-            right: 20,
-            bottom: 20,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(name, style: serif(32, color: Colors.white, height: 1.2)),
-              const SizedBox(height: 4),
-              Text(loading ? ' ' : '${photos.length} டிசைன்கள்', style: sans(14, color: Colors.white.withOpacity(.9))),
+            right: 18,
+            bottom: 26,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
+              HeavyText(name, weight: .02, style: serif(40, color: Colors.white, height: 1.2).copyWith(shadows: const [Shadow(color: Color(0x99000000), blurRadius: 10)])),
+              const LotusDivider(width: 50, size: 20),
+              Text(loading ? ' ' : '${photos.length} டிசைன்கள்', style: serif(22, color: C.goldSoft, weight: FontWeight.w700).copyWith(shadows: const [Shadow(color: Color(0x99000000), blurRadius: 8)])),
               if (anyHuid) ...[
                 const SizedBox(height: 8),
                 Container(
@@ -292,7 +292,7 @@ class _CategoryGalleryState extends State<CategoryGallery> {
           decoration: BoxDecoration(
             color: const Color(0xFFFFFBF2),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: C.line2),
+            border: Border.all(color: const Color(0xFFE6CF94), width: 1.4),
             boxShadow: const [BoxShadow(color: Color(0x143C0A14), blurRadius: 14, offset: Offset(0, 5))],
           ),
           clipBehavior: Clip.antiAlias,
@@ -300,23 +300,23 @@ class _CategoryGalleryState extends State<CategoryGallery> {
             Expanded(
               child: Stack(fit: StackFit.expand, children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(6, 6, 6, 0),
-                  child: ClipRRect(
+                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                  child: Container(
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: C.gold, width: 1.4)),
+                    child: ClipRRect(
                     borderRadius: BorderRadius.circular(15),
                     child: Hero(
                       tag: 'catp${p['id']}',
                       child: NetImage('${p['image_url']}', thumb: true),
                     ),
                   ),
+                  ),
                 ),
                 Positioned(left: 8, top: 12, right: 46, child: Align(alignment: Alignment.centerLeft, child: FittedBox(fit: BoxFit.scaleDown, child: designBadge(_sv(p['badge']))))),
                 Positioned(
-                  right: 4,
-                  top: 4,
-                  child: Container(
-                    decoration: const BoxDecoration(color: Color(0xF2FFFFFF), shape: BoxShape.circle),
-                    child: SizedBox(width: 38, height: 38, child: Center(child: LikeButton(type: 'photo', id: p['id'], onDark: false, size: 19))),
-                  ),
+                  right: 8,
+                  top: 8,
+                  child: SizedBox(width: 40, height: 40, child: Center(child: LikeButton(type: 'photo', id: p['id'], onDark: true, size: 26))),
                 ),
                 if (extra > 0)
                   Positioned(
@@ -335,10 +335,10 @@ class _CategoryGalleryState extends State<CategoryGallery> {
               ]),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(10, 9, 10, 11),
+              padding: const EdgeInsets.fromLTRB(8, 10, 8, 12),
               child: Column(children: [
-                Text(t.isNotEmpty ? t : '$name டிசைன்', maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: serif(14.5, color: C.navy, height: 1.35)),
-                if (spec.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 3), child: Text(spec, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: sans(13, color: C.ink, weight: FontWeight.w700))),
+                FittedBox(fit: BoxFit.scaleDown, child: HeavyText(t.isNotEmpty ? t : '$name டிசைன்', weight: .02, style: serif(19, color: C.navy, weight: FontWeight.w700, height: 1.3))),
+                if (spec.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 3), child: FittedBox(fit: BoxFit.scaleDown, child: Text(spec, maxLines: 1, style: serif(16, color: C.ink, weight: FontWeight.w600)))),
               ]),
             ),
           ]),
@@ -354,10 +354,11 @@ Widget _roundBtn(IconData icon, String tip, VoidCallback onTap) => Semantics(
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          width: 42,
-          height: 42,
-          decoration: const BoxDecoration(color: Color(0xEBFFFFFF), shape: BoxShape.circle, boxShadow: [BoxShadow(color: Color(0x33000000), blurRadius: 10, offset: Offset(0, 3))]),
-          child: Icon(icon, color: C.navy, size: 22),
+          width: 48,
+          height: 48,
+          // 2026-12-21 redesign: dark round button with a white icon, over the photo
+          decoration: const BoxDecoration(color: Color(0x8C2A0610), shape: BoxShape.circle, boxShadow: [BoxShadow(color: Color(0x33000000), blurRadius: 10, offset: Offset(0, 3))]),
+          child: Icon(icon, color: Colors.white, size: 26),
         ),
       ),
     );
