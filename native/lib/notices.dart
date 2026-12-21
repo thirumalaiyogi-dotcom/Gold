@@ -16,10 +16,10 @@ class NoticesTab extends StatelessWidget {
           color: C.navy,
           onRefresh: app.loadPublic,
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 18, 16, 24), children: [
-            Text('அறிவிப்புகள்', style: serif(22, color: C.head, weight: FontWeight.w700)),
-            const SizedBox(height: 4),
-            Text('சலுகைகள், விலை மற்றும் நிறுவனச் செய்திகள்', style: sans(13, color: C.mute)),
-            const SizedBox(height: 16),
+            // 2026-12-21 redesign (design image 14-notifications): centred title + lotus
+            Center(child: FittedBox(fit: BoxFit.scaleDown, child: HeavyText('அறிவிப்புகள்', style: serif(34, color: C.navy, weight: FontWeight.w700)))),
+            LotusDivider(width: MediaQuery.of(context).size.width * .34, size: 24),
+            const SizedBox(height: 14),
             if (!app.noticesLoaded)
               const SkeletonList(count: 3)
             else if (app.notices.isEmpty)
@@ -47,61 +47,61 @@ class NoticesTab extends StatelessWidget {
                   return FadeSlideIn(
                     index: k,
                     child: Container(
-                      margin: const EdgeInsets.only(bottom: 12),
+                      margin: const EdgeInsets.only(bottom: 14),
                       decoration: BoxDecoration(
-                        color: isNew ? const Color(0xFFFFFDF8) : C.paper,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: isNew ? C.goldLine : C.cardLine, width: isNew ? 1.3 : 1),
-                        boxShadow: const [
-                          BoxShadow(color: Color(0x0F4A0D18), blurRadius: 18, offset: Offset(0, 6)),
-                          BoxShadow(color: Color(0x084A0D18), blurRadius: 3, offset: Offset(0, 1)),
-                        ],
+                        color: const Color(0xFFFFFBF2),
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(color: const Color(0xFFE6CF94), width: 1.4),
+                        boxShadow: const [BoxShadow(color: Color(0x124A0D18), blurRadius: 14, offset: Offset(0, 5))],
                       ),
-                      clipBehavior: Clip.antiAlias,
-                      child: IntrinsicHeight(
-                        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                          // gold accent strip on unread notices
-                          AnimatedContainer(duration: const Duration(milliseconds: 300), width: isNew ? 4 : 0, color: C.gold),
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
-                              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Container(
-                                  width: 42,
-                                  height: 42,
-                                  decoration: BoxDecoration(
-                                    gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFBF1DC), Color(0xFFF1DFB6)]),
-                                    shape: BoxShape.circle,
-                                    border: Border.all(color: C.goldLine.withValues(alpha: .7)),
+                      child: Stack(children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 16, 10, 14),
+                          child: IntrinsicHeight(
+                            child: Row(children: [
+                              Container(
+                                width: 62,
+                                height: 62,
+                                decoration: BoxDecoration(color: const Color(0xFFFFFBF2), shape: BoxShape.circle, border: Border.all(color: C.gold, width: 1.6)),
+                                child: Icon(_icon('$title $body'), size: 36, color: C.navy),
+                              ),
+                              Container(width: 1.4, margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), color: C.gold),
+                              Expanded(
+                                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                                  Padding(
+                                    padding: EdgeInsets.only(right: isNew ? 66 : 0),
+                                    child: HeavyText(title, textAlign: TextAlign.left, weight: .018, style: serif(17.5, color: C.navy, weight: FontWeight.w700, height: 1.35)),
                                   ),
-                                  child: Icon(_icon('$title $body'), size: 21, color: C.navy),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                    Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                                      if (isNew) ...[
-                                        Container(width: 8, height: 8, decoration: const BoxDecoration(color: C.red, shape: BoxShape.circle)),
-                                        const SizedBox(width: 6),
-                                        Text('புதிது', style: sans(11.5, color: C.red, weight: FontWeight.w700)),
-                                        const Spacer(),
-                                      ] else
-                                        const Spacer(),
-                                      Text(taDate((n['created_at'] ?? '').toString()), style: sans(11.5, color: C.mute, weight: FontWeight.w600)),
-                                    ]),
+                                  if (body.isNotEmpty) ...[
                                     const SizedBox(height: 4),
-                                    Text(title, style: sans(15.5, color: C.head, weight: FontWeight.w700, height: 1.4)),
-                                    if (body.isNotEmpty) ...[
-                                      const SizedBox(height: 6),
-                                      Text(body, style: sans(14, color: C.ink, height: 1.6)),
-                                    ],
+                                    Text(body, style: sans(15, color: C.ink, height: 1.5)),
+                                  ],
+                                  const SizedBox(height: 8),
+                                  Row(children: [
+                                    const Icon(Icons.calendar_month, size: 18, color: C.goldText),
+                                    const SizedBox(width: 6),
+                                    Text(taDate((n['created_at'] ?? '').toString()), style: serif(15, color: C.goldText, weight: FontWeight.w700)),
                                   ]),
-                                ),
-                              ]),
-                            ),
+                                ]),
+                              ),
+                            ]),
                           ),
-                        ]),
-                      ),
+                        ),
+                        if (isNew)
+                          Positioned(
+                            top: 10,
+                            right: 10,
+                            child: Row(children: [
+                              Container(width: 10, height: 10, decoration: const BoxDecoration(color: C.red, shape: BoxShape.circle)),
+                              const SizedBox(width: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                                decoration: BoxDecoration(color: C.navy, borderRadius: BorderRadius.circular(99)),
+                                child: Text('புதிது', style: sans(12.5, color: Colors.white, weight: FontWeight.w700)),
+                              ),
+                            ]),
+                          ),
+                      ]),
                     ),
                   );
                 }),
@@ -115,10 +115,11 @@ class NoticesTab extends StatelessWidget {
 /// A gentle icon from the notice's own words (offer / price / scheme / greeting); the text itself is unchanged.
 IconData _icon(String t) {
   final s = t.toLowerCase();
-  if (RegExp(r'விலை|rate|price').hasMatch(s)) return Icons.trending_up_rounded;
+  if (RegExp(r'தவணை|நினைவூட்டல்|due|reminder').hasMatch(s)) return Icons.calendar_month;
+  if (RegExp(r'விலை|rate|price').hasMatch(s)) return Icons.bar_chart_rounded;
   if (RegExp(r'சலுகை|தள்ளுபடி|offer|discount|%').hasMatch(s)) return Icons.local_offer_outlined;
   if (RegExp(r'திட்ட|scheme|சேமிப்பு').hasMatch(s)) return Icons.diamond_outlined;
-  if (RegExp(r'வாழ்த்து|பண்டிகை|தீபாவளி|பொங்கல்|festival|wishes').hasMatch(s)) return Icons.celebration_outlined;
-  if (RegExp(r'நகை|டிசைன்|collection|design').hasMatch(s)) return Icons.auto_awesome_outlined;
+  if (RegExp(r'நகை|டிசைன்|collection|design').hasMatch(s)) return Icons.diamond;
+  if (RegExp(r'வாழ்த்து|பண்டிகை|தீபாவளி|பொங்கல்|festival|wishes|பிறந்த').hasMatch(s)) return Icons.card_giftcard;
   return Icons.campaign_outlined;
 }
