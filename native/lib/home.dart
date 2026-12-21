@@ -728,44 +728,62 @@ class ProfileTab extends StatelessWidget {
   const ProfileTab({super.key, required this.go});
   final ValueChanged<int> go;
 
+  // 2026-12-21 redesign (design image 17-account): soft-gold round icons with a gold rim, big serif labels,
+  // maroon chevrons; group titles sit in a gold pill on the card's top edge.
   Widget _row(IconData icon, String label, VoidCallback onTap, {Widget? trailing, Color color = C.ink, bool first = false}) => InkWell(
         onTap: () {
           tapFeel();
           onTap();
         },
         child: Container(
-          constraints: const BoxConstraints(minHeight: 56),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(border: first ? null : const Border(top: BorderSide(color: Color(0xFFF1E9D8)))),
+          constraints: const BoxConstraints(minHeight: 68),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(border: first ? null : const Border(top: BorderSide(color: Color(0xFFEBDDB8)))),
           child: Row(children: [
             Container(
-              width: 36,
-              height: 36,
+              width: 50,
+              height: 50,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: color == C.red ? const Color(0xFFFBEAEA) : const Color(0xFFF6ECD4), shape: BoxShape.circle),
-              child: Icon(icon, size: 20, color: color == C.red ? C.red : C.navy),
+              decoration: BoxDecoration(color: color == C.red ? const Color(0xFFFBEAEA) : const Color(0xFFFBEFCF), shape: BoxShape.circle, border: Border.all(color: color == C.red ? const Color(0xFFE7A5A5) : C.gold, width: 1.4)),
+              child: Icon(icon, size: 26, color: color == C.red ? C.red : C.navy),
             ),
-            const SizedBox(width: 12),
-            Expanded(child: Text(label, style: sans(15, color: color, weight: FontWeight.w500))),
-            trailing ?? const Icon(Icons.chevron_right, color: Color(0xFFB9AE9C)),
+            const SizedBox(width: 14),
+            Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(label, maxLines: 1, style: serif(18, color: color, weight: FontWeight.w600, height: 1.3)))),
+            trailing ?? const Icon(Icons.chevron_right_rounded, size: 30, color: C.navy),
           ]),
         ),
       );
 
-  Widget _group(List<Widget> rows, {String? title}) => Container(
-        margin: const EdgeInsets.only(top: 14),
-        decoration: BoxDecoration(
-          color: const Color(0xFFFFFBF2),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: C.line2),
-          boxShadow: const [BoxShadow(color: Color(0x0F4A0D18), blurRadius: 16, offset: Offset(0, 6))],
+  Widget _group(List<Widget> rows, {String? title}) {
+    final card = Container(
+      margin: EdgeInsets.only(top: title == null ? 16 : 34),
+      padding: EdgeInsets.only(top: title == null ? 0 : 16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFBF2),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFE6CF94), width: 1.4),
+        boxShadow: const [BoxShadow(color: Color(0x0F4A0D18), blurRadius: 16, offset: Offset(0, 6))],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows),
+    );
+    if (title == null) return card;
+    return Stack(clipBehavior: Clip.none, children: [
+      card,
+      Positioned(
+        top: 14,
+        left: 0,
+        right: 0,
+        child: Center(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 6),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), gradient: const LinearGradient(colors: [Color(0xFFFBEBC0), Color(0xFFF1D898)]), border: Border.all(color: C.gold, width: 1.4)),
+            child: Text(title, style: serif(19, color: C.navy, weight: FontWeight.w700)),
+          ),
         ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (title != null) Padding(padding: const EdgeInsets.fromLTRB(16, 14, 16, 4), child: Text(title, style: serif(15, color: C.navy, weight: FontWeight.w700))),
-          ...rows,
-        ]),
-      );
+      ),
+    ]);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -774,34 +792,36 @@ class ProfileTab extends StatelessWidget {
       builder: (context, _) {
         final m = app.mobile;
         final head = Container(
-          padding: const EdgeInsets.all(18),
-          decoration: schemeBgDeco(silver: Demo.silver, radius: BorderRadius.circular(20), frame: Border.all(color: const Color(0x80D6B56D))),
-          child: Row(children: [
-            Container(
-              width: 56,
-              height: 56,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFFF6EEDC), border: Border.all(color: C.gold, width: 2)),
-              child: app.loggedIn ? Text(Demo.name.characters.first, style: serif(24, color: C.navy, weight: FontWeight.w700)) : const Icon(Icons.person_outline, color: C.navy),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(app.loggedIn ? Demo.name : 'உங்க கணக்கு', style: serif(19, color: Colors.white, weight: FontWeight.w700)),
-                const SizedBox(height: 3),
-                if (app.loggedIn && m.length == 10) Text('+91 ${m.substring(0, 5)} ${m.substring(5)}', style: sans(12.5, color: C.navyMute)),
-                Text(app.loggedIn ? '${Demo.scheme} திட்டம் · ${Demo.member}' : 'Passbook, தவணை, Referral எல்லாம் பார்க்க mPIN போட்டு நுழையுங்கள்.',
-                    style: sans(12.5, color: C.navyMute, height: 1.45)),
-              ]),
-            ),
-          ]),
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
+          decoration: schemeBgDeco(silver: Demo.silver, radius: BorderRadius.circular(22), frame: Border.all(color: C.gold, width: 1.6), shadow: const [BoxShadow(color: Color(0x336E1423), blurRadius: 18, offset: Offset(0, 8))]),
+          child: IntrinsicHeight(
+            child: Row(children: [
+              Container(
+                width: 84,
+                height: 84,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFFFFFBF2), border: Border.all(color: C.gold, width: 2.4)),
+                child: app.loggedIn ? HeavyText(String.fromCharCode(Demo.name.runes.first), style: serif(40, color: C.navy, weight: FontWeight.w700)) : const Icon(Icons.person, size: 44, color: C.navy),
+              ),
+              Container(width: 1.4, margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 4), color: C.gold),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                  FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: HeavyText(app.loggedIn ? Demo.name : 'உங்க கணக்கு', textAlign: TextAlign.left, weight: .02, style: serif(28, color: Colors.white, weight: FontWeight.w700))),
+                  if (app.loggedIn && m.length == 10) FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('+91 ${m.substring(0, 5)} ${m.substring(5)}', style: serif(20, color: Colors.white, weight: FontWeight.w700))),
+                  Container(height: 1.4, margin: const EdgeInsets.symmetric(vertical: 8), color: const Color(0xB3E2BE68)),
+                  app.loggedIn
+                      ? FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('${Demo.scheme} திட்டம் · ${Demo.member}', style: serif(16, color: C.goldSoft, weight: FontWeight.w700)))
+                      : Text('Passbook, தவணை, Referral எல்லாம் பார்க்க mPIN போட்டு நுழையுங்கள்.', style: sans(13.5, color: C.goldSoft, height: 1.45)),
+                ]),
+              ),
+            ]),
+          ),
         );
         return SafeArea(
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 18, 16, 24), children: [
-            Text('என் கணக்கு', textAlign: TextAlign.center, style: serif(24, color: C.navy, weight: FontWeight.w700)),
-            const SizedBox(height: 4),
-            const LotusDivider(),
-            const SizedBox(height: 8),
+            Center(child: FittedBox(fit: BoxFit.scaleDown, child: HeavyText('என் கணக்கு', style: serif(34, color: C.navy, weight: FontWeight.w700)))),
+            LotusDivider(width: MediaQuery.of(context).size.width * .34, size: 24),
+            const SizedBox(height: 12),
             head,
             if (!app.loggedIn) ...[
               const SizedBox(height: 12),
@@ -809,31 +829,26 @@ class ProfileTab extends StatelessWidget {
             ],
             if (app.loggedIn)
               _group([
-                _row(Icons.person_outline, 'என் விவரம்', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyDetailsPage())), first: true),
+                _row(Icons.person_outline_rounded, 'என் விவரம்', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyDetailsPage())), first: true),
                 _row(Icons.menu_book_outlined, 'என் Passbook', () => go(2)),
-                _row(Icons.key_outlined, 'mPIN மாற்ற / மறந்துவிட்டேன்', () => whatsApp(context, 'வணக்கம், என் mPIN மாற்ற / புது Activation code வேண்டும்.\nமொபைல்: ${app.mobile}')),
-                _row(Icons.card_giftcard, 'நண்பரை சேர்க்க (Referral)', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ReferralPage()))),
-                _row(Icons.event_available, 'நகை வாங்க வருகை பதிவு', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VisitPage()))),
+                _row(Icons.lock_outline_rounded, 'mPIN மாற்ற / மறந்துவிட்டேன்', () => whatsApp(context, 'வணக்கம், என் mPIN மாற்ற / புது Activation code வேண்டும்.\nமொபைல்: ${app.mobile}')),
+                _row(Icons.groups_rounded, 'நண்பரை சேர்க்க (Referral)', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ReferralPage()))),
+                _row(Icons.diamond_outlined, 'நகை வாங்க வருகை பதிவு', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VisitPage()))),
               ]),
             _group([
               _row(Icons.favorite_border, 'விருப்பப் பட்டியல்', () => openFavorites(context), first: true),
             ]),
             StatefulBuilder(builder: (context, setLocal) {
               return _group([
-                _row(Icons.vibration, 'அதிர்வு', () => setLocal(() => app.haptics = !app.haptics),
+                _row(Icons.notifications_none_rounded, 'அதிர்வு', () => setLocal(() => app.haptics = !app.haptics),
                     first: true, trailing: Switch(value: app.haptics, onChanged: (v) => setLocal(() => app.haptics = v))),
                 if (app.loggedIn) const _BioRow(),
                 _row(Icons.record_voice_over_outlined, 'வரவேற்புக் குரல்', () => WelcomeVoice.play(), trailing: const Icon(Icons.play_circle_outline, color: C.navy)),
-                _row(Icons.notifications_active_outlined, 'Notification அமைப்பு', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const NotifySettingsPage()))),
+                _row(Icons.settings_outlined, 'Notification அமைப்பு', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const NotifySettingsPage()))),
                 _row(Icons.support_agent_outlined, 'உதவி & தொடர்பு', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HelpPage()))),
                 _row(Icons.info_outline, 'எங்களைப் பற்றி', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AboutPage()))),
                 _row(Icons.shield_outlined, 'தனியுரிமைக் கொள்கை', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrivacyPage()))),
                 if (app.loggedIn) _row(Icons.delete_outline, 'கணக்கை நீக்க கோரிக்கை', () => requestAccountDeletion(context)),
-                if (app.loggedIn)
-                  _row(Icons.logout, 'வெளியேறு', () {
-                    app.logout();
-                    Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const WelcomeScreen()), (_) => false);
-                  }, color: C.red),
               ], title: 'அமைப்புகள்');
             }),
             _group([
@@ -845,6 +860,25 @@ class ProfileTab extends StatelessWidget {
               _row(Icons.chat_outlined, 'WhatsApp-ல் பேச', () => whatsApp(context)),
               _row(Icons.location_on_outlined, 'வழி காட்டு', () => openMaps(context)),
             ], title: 'உதவி & தொடர்பு'),
+            if (app.loggedIn) ...[
+              const SizedBox(height: 18),
+              SizedBox(
+                height: 60,
+                child: OutlinedButton(
+                  onPressed: () {
+                    tapFeel();
+                    app.logout();
+                    Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const WelcomeScreen()), (_) => false);
+                  },
+                  style: OutlinedButton.styleFrom(backgroundColor: const Color(0xFFFCE4E4), side: const BorderSide(color: Color(0xFFD9534F), width: 1.6), shape: const StadiumBorder()),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    const Icon(Icons.logout_rounded, size: 28, color: C.red),
+                    const SizedBox(width: 14),
+                    Text('வெளியேறு', style: serif(22, color: C.red, weight: FontWeight.w700)),
+                  ]),
+                ),
+              ),
+            ],
             const SizedBox(height: 18),
             // hidden for customers: long-press the version line to open the sample passbook
             GestureDetector(
