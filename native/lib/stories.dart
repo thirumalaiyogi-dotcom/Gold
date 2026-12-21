@@ -70,7 +70,7 @@ class _StoryRowState extends State<StoryRow> {
     final list = app.stories;
     final groups = storyGroups();
     return SizedBox(
-      height: 126,
+      height: 138,
       child: ValueListenableBuilder<Set<String>>(
         valueListenable: storySeen,
         builder: (context, seen, _) => ListView.separated(
@@ -96,13 +96,13 @@ class _StoryRowState extends State<StoryRow> {
                 borderRadius: BorderRadius.circular(16),
                 onTap: () => openStories(context, start, widget.go),
                 child: SizedBox(
-                  width: 76,
+                  width: 86,
                   child: Column(children: [
                     Stack(clipBehavior: Clip.none, children: [
                       Container(
-                        width: 72,
-                        height: 72,
-                        padding: const EdgeInsets.all(3),
+                        width: 84,
+                        height: 84,
+                        padding: const EdgeInsets.all(3.5),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           gradient: isSeen ? null : const LinearGradient(colors: [Color(0xFFF3D68A), C.gold, Color(0xFF9E7A2E)], begin: Alignment.topLeft, end: Alignment.bottomRight),
@@ -110,8 +110,8 @@ class _StoryRowState extends State<StoryRow> {
                         ),
                         child: Container(
                           padding: const EdgeInsets.all(2),
-                          decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
-                          child: ClipOval(child: SizedBox(width: 62, height: 62, child: NetImage('${s['image_url']}', radius: 31, thumb: true))),
+                          decoration: const BoxDecoration(shape: BoxShape.circle, color: C.navy2),
+                          child: ClipOval(child: SizedBox(width: 73, height: 73, child: NetImage('${s['image_url']}', radius: 37, thumb: true))),
                         ),
                       ),
                       if (n > 1)
@@ -147,52 +147,12 @@ class StoryBox extends StatelessWidget {
   const StoryBox({super.key, required this.go});
   final ValueChanged<int> go;
   @override
-  Widget build(BuildContext context) => Stack(clipBehavior: Clip.none, children: [
-        Container(
-          margin: const EdgeInsets.only(top: 15),
-          padding: const EdgeInsets.fromLTRB(12, 30, 12, 8),
-          decoration: BoxDecoration(
-            color: C.paper,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: C.cardLine),
-            boxShadow: const [BoxShadow(color: Color(0x0A4A0D18), blurRadius: 3, offset: Offset(0, 1)), BoxShadow(color: Color(0x0F4A0D18), blurRadius: 24, offset: Offset(0, 8))],
-          ),
-          child: StoryRow(go: go),
-        ),
-        Positioned(top: 0, left: 0, right: 0, child: Center(child: _ribbon('புதியவை'))),
+  // 2026-12-21 redesign: no box or ribbon — an ornate centred title, then the round photos.
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const SectionTitle('புதியவை', center: true),
+        StoryRow(go: go),
       ]);
 
-  static Widget _ribbon(String t) => Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(padding: const EdgeInsets.only(top: 6), child: CustomPaint(size: const Size(9, 9), painter: _Fold(left: true))),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 7),
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(colors: [Color(0xFFF3D68A), C.gold, Color(0xFFE6C77E)]),
-            borderRadius: BorderRadius.vertical(bottom: Radius.circular(10)),
-            boxShadow: [BoxShadow(color: Color(0x22000000), blurRadius: 6, offset: Offset(0, 2))],
-          ),
-          child: Text(t, style: sans(15, color: C.navy, weight: FontWeight.w700)),
-        ),
-        Padding(padding: const EdgeInsets.only(top: 6), child: CustomPaint(size: const Size(9, 9), painter: _Fold(left: false))),
-      ]);
-}
-
-class _Fold extends CustomPainter {
-  _Fold({required this.left});
-  final bool left;
-  @override
-  void paint(Canvas canvas, Size s) {
-    final p = Path();
-    if (left) {
-      p..moveTo(s.width, 0)..lineTo(0, s.height)..lineTo(s.width, s.height)..close();
-    } else {
-      p..moveTo(0, 0)..lineTo(0, s.height)..lineTo(s.width, s.height)..close();
-    }
-    canvas.drawPath(p, Paint()..color = const Color(0xFF9E7A2E));
-  }
-
-  @override
-  bool shouldRepaint(_Fold o) => o.left != left;
 }
 
 Future<void> openStories(BuildContext context, int start, ValueChanged<int> go) {

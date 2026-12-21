@@ -266,7 +266,9 @@ class OutlineBtn extends StatelessWidget {
 }
 
 class SectionTitle extends StatelessWidget {
-  const SectionTitle(this.text, {super.key, this.action, this.onAction, this.center = false});
+  const SectionTitle(this.text, {super.key, this.action, this.onAction, this.center = false, this.lotus = false});
+  /// centred title only: a gold lotus between the first word and the rest ("நகை 🪷 வகைகள்")
+  final bool lotus;
   final String text;
   final String? action;
   final VoidCallback? onAction;
@@ -275,25 +277,31 @@ class SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => center ? _centered() : _plain();
 
+  // 2026-12-21 redesign (design image 05-home): big maroon serif title with a gold line on each side.
   Widget _centered() {
     Widget line(bool left) => Expanded(
           child: Container(
-            height: 1.2,
+            height: 1.4,
             decoration: BoxDecoration(gradient: LinearGradient(colors: left ? [const Color(0x00D6B56D), C.gold] : [C.gold, const Color(0x00D6B56D)])),
           ),
         );
+    final st = serif(25, color: C.navy, weight: FontWeight.w700).copyWith(height: 1.3);
+    final sp = text.indexOf(' ');
+    final title = lotus && sp > 0
+        ? Row(mainAxisSize: MainAxisSize.min, children: [
+            HeavyText(text.substring(0, sp), weight: .025, style: st),
+            const Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: LotusMark(size: 26)),
+            HeavyText(text.substring(sp + 1), weight: .025, style: st),
+          ])
+        : HeavyText(text, weight: .025, style: st);
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Column(children: [
         Row(children: [
-          const SizedBox(width: 40),
           line(true),
-          const Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Icon(Icons.spa, size: 18, color: C.gold)),
+          Flexible(flex: 0, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: FittedBox(fit: BoxFit.scaleDown, child: title))),
           line(false),
-          const SizedBox(width: 40),
         ]),
-        const SizedBox(height: 4),
-        FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1, style: serif(21, color: C.navy, height: 1.3))),
         if (action != null)
           InkWell(onTap: onAction, child: Padding(padding: const EdgeInsets.all(4), child: Text(action!, style: sans(13, color: C.goldText, weight: FontWeight.w600)))),
       ]),
