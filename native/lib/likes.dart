@@ -283,7 +283,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
               height: 230,
               child: Stack(alignment: Alignment.center, children: [
                 Container(width: 210, height: 210, decoration: const BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [Color(0xFFFBEBC0), Color(0x00FBF5E8)]))),
-                ClipRect(child: Align(alignment: Alignment.topCenter, heightFactor: .56, child: Image.asset('assets/cast/kavya.webp', height: 400, filterQuality: FilterQuality.medium))),
+                ClipRect(child: SizedBox(width: 190, height: 230, child: FittedBox(fit: BoxFit.fitWidth, alignment: Alignment.topCenter, child: Image.asset('assets/cast/kavya.webp', filterQuality: FilterQuality.medium)))),
                 Positioned(right: 18, top: 40, child: Container(width: 46, height: 46, decoration: BoxDecoration(color: const Color(0xFFFFFBF2), shape: BoxShape.circle, border: Border.all(color: C.gold, width: 1.4)), child: const Icon(Icons.favorite_border, color: C.navy, size: 26))),
               ]),
             ),
@@ -294,8 +294,18 @@ class _FavoritesPageState extends State<FavoritesPage> {
         Center(child: FittedBox(fit: BoxFit.scaleDown, child: HeavyText(failed ? 'விருப்பப் பட்டியலைப் பெற இயலவில்லை' : 'இன்னும் எதுவும் விரும்பவில்லை', style: serif(24, color: C.navy, weight: FontWeight.w700)))),
         LotusDivider(width: MediaQuery.of(context).size.width * .3, size: 22),
         const SizedBox(height: 6),
-        Text(failed ? 'இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.' : 'பிடித்த டிசைனில் ♡ தொட்டால் இங்கே சேரும்',
-            textAlign: TextAlign.center, style: sans(17, color: C.ink, height: 1.5)),
+        // the ♡ glyph is missing from the Tamil web font → a real heart icon inside the sentence
+        Text.rich(
+          failed
+              ? const TextSpan(text: 'இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.')
+              : const TextSpan(children: [
+                  TextSpan(text: 'பிடித்த டிசைனில் '),
+                  WidgetSpan(alignment: PlaceholderAlignment.middle, child: Icon(Icons.favorite_border, size: 20, color: C.navy)),
+                  TextSpan(text: ' தொட்டால் இங்கே சேரும்'),
+                ]),
+          textAlign: TextAlign.center,
+          style: sans(17, color: C.ink, height: 1.5),
+        ),
         const SizedBox(height: 22),
         if (failed) OutlineBtn('மீண்டும் முயற்சி', icon: Icons.refresh, onTap: _load) else PrimaryButton('டிசைன்களைப் பார்க்க', onTap: () => Navigator.of(context).popUntil((r) => r.isFirst)),
       ]);
