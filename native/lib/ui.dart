@@ -327,13 +327,13 @@ class KeyPad extends StatelessWidget {
     // shorter keys on short screens so the number, message, keypad and button all fit
     final h = MediaQuery.of(context).size.height;
     // 2026-12-21 redesign: round keys like the design image (shorter on short screens)
-    final ratio = h < 640 ? 2.0 : (h < 720 ? 1.65 : (h < 800 ? 1.42 : 1.26));
+    final ratio = h < 640 ? 1.7 : (h < 720 ? 1.4 : (h < 800 ? 1.22 : 1.12));
     return GridView.count(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       crossAxisCount: 3,
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 16,
+      mainAxisSpacing: 10,
+      crossAxisSpacing: 26,
       childAspectRatio: ratio,
       // shadows need a little room around the keys
       padding: const EdgeInsets.all(2),
@@ -382,10 +382,10 @@ class _PadKeyState extends State<_PadKey> {
           alignment: Alignment.center,
           decoration: ShapeDecoration(
             color: down ? C.navy : const Color(0xFFFFFBF2),
-            shape: OvalBorder(side: BorderSide(color: down ? C.navy : C.gold, width: 1.6)),
+            shape: CircleBorder(side: BorderSide(color: down ? C.navy : C.gold, width: 1.6)),
             shadows: down ? const [] : const [BoxShadow(color: Color(0x1F6E1423), blurRadius: 10, offset: Offset(0, 4))],
           ),
-          child: widget.k == 'del' ? Icon(Icons.backspace_rounded, size: 30, color: fg) : widget.k == 'bio' ? Icon(Icons.fingerprint, size: 32, color: fg) : Text(widget.k, style: serif(30, color: fg, weight: FontWeight.w700)),
+          child: widget.k == 'del' ? Icon(Icons.backspace_rounded, size: 30, color: fg) : widget.k == 'bio' ? Icon(Icons.fingerprint, size: 32, color: fg) : HeavyText(widget.k, weight: .025, style: serif(32, color: fg, weight: FontWeight.w700)),
         ),
       ),
     );

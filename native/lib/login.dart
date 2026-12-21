@@ -322,7 +322,7 @@ class _BigPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AnimatedOpacity(
         duration: const Duration(milliseconds: 200),
-        opacity: enabled ? 1 : .55,
+        opacity: enabled ? 1 : .72,
         child: SizedBox(
           height: 60,
           child: ElevatedButton(
