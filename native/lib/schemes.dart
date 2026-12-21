@@ -199,9 +199,9 @@ class SchemeDetailPage extends StatelessWidget {
       [Icons.diamond_outlined, s.silver ? '${s.months + 1} வது மாதம் வெள்ளி நகை வாங்குங்கள்' : '${s.months + 1} வது மாதம் நகை / காயின் வாங்குங்கள்', s.fixed ? 'சேர்ந்த தங்க எடைக்கு நகை / காயின்.' : (s.silver ? 'சேமித்த தொகைக்கு வெள்ளி நகை.' : 'அன்றைய தங்க விலைக்கு நகை / காயின்.')],
     ];
     final feats = [
-      [Icons.calendar_month_outlined, '${s.months} தவணை'],
-      [s.fixed ? Icons.lock_outline : Icons.sync_alt, s.fixed ? 'நிலையான தவணை' : (s.silver ? 'மாதம் பல முறை' : 'தவணை மாற்றலாம்')],
-      [s.fixed ? Icons.scale_outlined : Icons.sell_outlined, s.fixed ? 'கிராம் கணக்கு' : (s.silver ? 'வெள்ளி நகை' : 'சேதாரம் & செய்கூலி தள்ளுபடி')],
+      [Icons.calendar_month, '${s.months} தவணை'],
+      [s.fixed ? Icons.lock : Icons.sync, s.fixed ? 'நிலையான தவணை' : (s.silver ? 'மாதம் பல முறை' : 'தவணை மாற்றலாம்')],
+      [s.fixed ? Icons.scale : Icons.sell, s.fixed ? 'கிராம் கணக்கு' : (s.silver ? 'வெள்ளி நகை' : 'சேதாரம் & செய்கூலி தள்ளுபடி')],
     ];
     Widget tile(IconData icon, String t) => Expanded(
           child: Container(
@@ -211,7 +211,7 @@ class SchemeDetailPage extends StatelessWidget {
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(icon, size: 40, color: C.navy),
               const SizedBox(height: 8),
-              Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(t.replaceFirst(' ', '\n'), textAlign: TextAlign.center, style: serif(17, color: C.ink, weight: FontWeight.w700).copyWith(height: 1.25)))),
+              Flexible(child: Text(t.split(' ').length == 2 ? t.replaceFirst(' ', '\n') : t, textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis, style: serif(t.length > 16 ? 14.5 : 17, color: C.ink, weight: FontWeight.w700).copyWith(height: 1.25))),
             ]),
           ),
         );
@@ -233,7 +233,7 @@ class SchemeDetailPage extends StatelessWidget {
                       : GoldText(schemeTitle(s).replaceFirst(' ', '\n'), style: serif(32, weight: FontWeight.w700).copyWith(height: 1.25)),
                 ),
                 const SizedBox(height: 10),
-                FittedBox(fit: BoxFit.scaleDown, child: Text(s.tag, style: serif(17, color: Colors.white, weight: FontWeight.w600))),
+                Text(s.tag, textAlign: TextAlign.center, style: serif(16.5, color: Colors.white, weight: FontWeight.w600).copyWith(height: 1.35)),
               ]),
             ),
             const SizedBox(width: 10),
