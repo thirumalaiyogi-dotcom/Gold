@@ -139,7 +139,7 @@ class _OnboardingState extends State<Onboarding> {
   static const _slides = [
     ('11 மாதம் சேமியுங்கள்,\n12-வது மாதம்\nநகை வாங்குங்கள்', 'மாதம் ₹1,000 முதல்'),
     ('0 சேதாரம்,\nசெய்கூலி தள்ளுபடி', 'தங்க காயினுக்கு GST இல்லை'),
-    ('உங்க Passbook\nஉங்க மொபைல்ல', 'சேமிப்பு, தவணை, இன்றைய தங்க விலை'),
+    ('உங்க Passbook\nஉங்க மொபைல்ல', 'சேமிப்பு · தவணை · தங்க விலை'),
   ];
 
   Future<void> _done() async {
@@ -253,15 +253,15 @@ class _OnboardingState extends State<Onboarding> {
           child: SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(36, 0, 36, 18),
+              padding: const EdgeInsets.fromLTRB(56, 0, 56, 18),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 SizedBox(
                   width: double.infinity,
                   height: 56,
                   child: DecoratedBox(
-                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), border: Border.all(color: C.gold, width: 1.6), boxShadow: [BoxShadow(color: C.navy.withValues(alpha: .25), blurRadius: 14, offset: const Offset(0, 6))]),
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), boxShadow: [BoxShadow(color: C.navy.withValues(alpha: .25), blurRadius: 14, offset: const Offset(0, 6))]),
                     child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(backgroundColor: C.navy, foregroundColor: Colors.white, elevation: 0, shape: const StadiumBorder()),
+                      style: ElevatedButton.styleFrom(backgroundColor: C.navy, foregroundColor: Colors.white, elevation: 0, shape: const StadiumBorder(side: BorderSide(color: C.gold, width: 2))),
                       onPressed: () => last ? _done() : pc.nextPage(duration: const Duration(milliseconds: 380), curve: Curves.easeOutCubic),
                       child: Text(last ? 'தொடங்குவோம்' : 'அடுத்து', style: serif(21, color: Colors.white, weight: FontWeight.w700)),
                     ),
