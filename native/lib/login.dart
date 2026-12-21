@@ -124,7 +124,7 @@ class WelcomeScreen extends StatelessWidget {
         color: Colors.transparent,
         child: Ink(
           decoration: primary
-              ? velvetDeco(radius: BorderRadius.circular(22), frame: Border.all(color: C.gold, width: 1.6), alignment: Alignment.centerRight, shadow: [BoxShadow(color: C.navy.withValues(alpha: .28), blurRadius: 16, offset: const Offset(0, 6))])
+              ? schemeBgDeco(radius: BorderRadius.circular(22), frame: Border.all(color: C.gold, width: 1.6), shadow: [BoxShadow(color: C.navy.withValues(alpha: .28), blurRadius: 16, offset: const Offset(0, 6))])
               : BoxDecoration(color: const Color(0xFFFFFBF2), borderRadius: BorderRadius.circular(22), border: Border.all(color: C.gold, width: 1.4), boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 12, offset: Offset(0, 4))]),
           child: InkWell(
             borderRadius: BorderRadius.circular(22),
