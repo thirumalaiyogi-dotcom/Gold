@@ -1274,10 +1274,12 @@ class _LotusPainter extends CustomPainter {
 
 /// Gold gradient text, as in the design images' big headings on velvet.
 class GoldText extends StatelessWidget {
-  const GoldText(this.text, {super.key, required this.style, this.textAlign = TextAlign.center});
+  const GoldText(this.text, {super.key, required this.style, this.textAlign = TextAlign.center, this.shine = false});
   final String text;
   final TextStyle style;
   final TextAlign textAlign;
+  /// a soft light that sweeps across the gold letters every few seconds (owner, 2026-12-22)
+  final bool shine;
   @override
   Widget build(BuildContext context) => Stack(children: [
         Text(text, textAlign: textAlign, style: style.copyWith(color: const Color(0x00000000), shadows: const [Shadow(color: Color(0x99000000), blurRadius: 12, offset: Offset(0, 4))])),
@@ -1292,6 +1294,95 @@ class GoldText extends StatelessWidget {
               ..color = Colors.white)),
             Text(text, textAlign: textAlign, style: style.copyWith(color: Colors.white)),
           ]),
+        ),
+        if (shine) Positioned.fill(child: _TextSweep(text: text, style: style, textAlign: textAlign)),
+      ]);
+}
+
+/// One moving band of light, drawn only inside the letters.
+class _TextSweep extends StatefulWidget {
+  const _TextSweep({required this.text, required this.style, required this.textAlign});
+  final String text;
+  final TextStyle style;
+  final TextAlign textAlign;
+  @override
+  State<_TextSweep> createState() => _TextSweepState();
+}
+
+class _TextSweepState extends State<_TextSweep> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 3600))..repeat();
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (_, child) {
+            // the band crosses in the first 40% of the cycle, then rests
+            final t = (_c.value / .4).clamp(0.0, 1.0);
+            final x = -1.6 + 3.2 * Curves.easeInOut.transform(t);
+            return ShaderMask(
+              blendMode: BlendMode.srcIn,
+              shaderCallback: (r) => LinearGradient(
+                begin: Alignment(x - .5, -1),
+                end: Alignment(x + .5, 1),
+                colors: const [Color(0x00FFFFFF), Color(0xE6FFFDF2), Color(0x00FFFFFF)],
+                stops: const [.3, .5, .7],
+              ).createShader(r),
+              child: child,
+            );
+          },
+          child: Text(widget.text, textAlign: widget.textAlign, style: widget.style.copyWith(color: Colors.white)),
+        ),
+      );
+}
+
+/// A band of light that sweeps across a whole button / card every few seconds (owner, 2026-12-22).
+class ShineSweep extends StatefulWidget {
+  const ShineSweep({super.key, required this.child, this.radius = 99});
+  final Widget child;
+  final double radius;
+  @override
+  State<ShineSweep> createState() => _ShineSweepState();
+}
+
+class _ShineSweepState extends State<ShineSweep> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 3600))..repeat();
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(children: [
+        widget.child,
+        Positioned.fill(
+          child: IgnorePointer(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(widget.radius),
+              child: AnimatedBuilder(
+                animation: _c,
+                builder: (_, __) {
+                  final t = ((_c.value - .15) / .4).clamp(0.0, 1.0);
+                  final x = -1.8 + 3.6 * Curves.easeInOut.transform(t);
+                  return DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment(x - .35, -1),
+                        end: Alignment(x + .35, 1),
+                        colors: const [Color(0x00FFFFFF), Color(0x8CFFFFFF), Color(0x00FFFFFF)],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
         ),
       ]);
 }
