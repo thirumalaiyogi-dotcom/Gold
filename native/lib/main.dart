@@ -305,6 +305,8 @@ Future<void> main() async {
   // 2026-12-21: Tamil text showed as boxes for a moment at start — the first frames were drawn
   // before the Noto Tamil fonts finished loading. Load every weight we use first (bundled asset
   // files, so this is quick); never wait more than 5 s so a slow phone still opens.
+  // 2026-12-22: the fonts now ship inside the app (assets/google_fonts/); never wait for the internet for them.
+  GoogleFonts.config.allowRuntimeFetching = false;
   try {
     await GoogleFonts.pendingFonts([
       for (final w in const [FontWeight.w400, FontWeight.w500, FontWeight.w600, FontWeight.w700]) ...[

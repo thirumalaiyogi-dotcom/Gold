@@ -753,7 +753,8 @@ class ProfileTab extends StatelessWidget {
         final m = app.mobile;
         final head = Container(
           padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
-          decoration: schemeBgDeco(silver: Demo.silver, radius: BorderRadius.circular(22), frame: Border.all(color: C.gold, width: 1.6), shadow: const [BoxShadow(color: Color(0x336E1423), blurRadius: 18, offset: Offset(0, 8))]),
+          // always the maroon velvet here: the silver one has a bright streak right behind the name
+          decoration: schemeBgDeco(silver: false, radius: BorderRadius.circular(22), frame: Border.all(color: C.gold, width: 1.6), shadow: const [BoxShadow(color: Color(0x336E1423), blurRadius: 18, offset: Offset(0, 8))]),
           child: IntrinsicHeight(
             child: Row(children: [
               Container(
@@ -770,7 +771,11 @@ class ProfileTab extends StatelessWidget {
                   if (app.loggedIn && m.length == 10) FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('+91 ${m.substring(0, 5)} ${m.substring(5)}', style: serif(20, color: Colors.white, weight: FontWeight.w700))),
                   Container(height: 1.4, margin: const EdgeInsets.symmetric(vertical: 8), color: const Color(0xB3E2BE68)),
                   app.loggedIn
-                      ? FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('${Demo.scheme} திட்டம் · ${Demo.member}', style: serif(16, color: C.goldSoft, weight: FontWeight.w700)))
+                      ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('${Demo.scheme.contains('திட்டம்') ? Demo.scheme : '${Demo.scheme} திட்டம்'}', maxLines: 2, style: serif(14.5, color: C.goldSoft, weight: FontWeight.w700, height: 1.3)),
+                          const SizedBox(height: 2),
+                          Text('கணக்கு எண்  ${Demo.member}', maxLines: 1, style: sans(13.5, color: Colors.white, weight: FontWeight.w700)),
+                        ])
                       : Text('Passbook, தவணை, Referral எல்லாம் பார்க்க mPIN போட்டு நுழையுங்கள்.', style: sans(13.5, color: C.goldSoft, height: 1.45)),
                 ]),
               ),
