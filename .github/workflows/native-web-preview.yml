@@ -54,6 +54,7 @@ jobs:
           rm -rf test
           flutter pub get
           flutter build web --release --no-web-resources-cdn --base-href / 2>&1 | tee build-web.log
+          sed -i "s/__BUILD__/${GITHUB_SHA::10}-${GITHUB_RUN_ID}/" build/web/sw.js 2>/dev/null || true
       - name: Publish to branch native-web
         if: always()
         run: |

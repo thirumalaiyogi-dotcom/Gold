@@ -3,7 +3,11 @@
 // picture wait for the network, even ones already seen. Now:
 //   • app pages / code: network first, but give up after 4 s and use the saved copy
 //   • pictures + fonts (ours and the shop's photos on Supabase): saved copy first, network only the first time
-const C = 'stm-web-v3';
+// 2026-12-22 v4: the cache name now carries the build id (filled in by the build workflow), so every new
+// release starts with a fresh cache. Before this, the icon font kept the same file name between releases and the
+// old saved copy hid every icon that was added later.
+const BUILD = '__BUILD__';
+const C = 'stm-web-' + BUILD;
 const IMG = 'stm-img-v1';
 const IMG_MAX = 400; // keep at most this many saved photos
 

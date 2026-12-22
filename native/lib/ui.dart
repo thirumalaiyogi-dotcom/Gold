@@ -300,7 +300,7 @@ class SectionTitle extends StatelessWidget {
       child: Column(children: [
         Row(children: [
           line(true),
-          Flexible(flex: 0, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: FittedBox(fit: BoxFit.scaleDown, child: title))),
+          Flexible(flex: 12, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: FittedBox(fit: BoxFit.scaleDown, child: title))),
           line(false),
         ]),
         if (action != null)
@@ -1416,9 +1416,23 @@ class _NetImageState extends State<NetImage> {
     final t = widget.thumb && !_full ? thumbOf(widget.url) : widget.url;
     final useThumb = t != widget.url;
     final u = t;
+    // decode only as many pixels as the box shows (a full camera photo would otherwise use ~50 MB of memory
+    // each, and a grid of them crashes Chrome on low-memory phones: "Aw, Snap!")
+    return LayoutBuilder(builder: (context, box) {
+      final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 2.0;
+      final bw = box.hasBoundedWidth ? box.maxWidth : MediaQuery.sizeOf(context).width;
+      final bh = box.hasBoundedHeight ? box.maxHeight : bw;
+      // a little extra so a wide photo cropped into a tall box (BoxFit.cover) stays sharp
+      final cw = (math.max(bw, bh) * dpr * 1.4).clamp(64, 1600).round();
+      return _img(u, useThumb, cw);
+    });
+  }
+
+  Widget _img(String u, bool useThumb, int cw) {
     return Image.network(
       _try == 0 ? u : '$u${u.contains('?') ? '&' : '?'}r=$_try',
       key: ValueKey('$u#$_try'),
+      cacheWidth: cw,
       fit: widget.fit,
       alignment: widget.alignment,
       // until the first frame arrives: shimmer + spinner; then a soft fade-in
