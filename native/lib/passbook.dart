@@ -161,7 +161,8 @@ class MonthGrid extends StatelessWidget {
               ? Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
                   decoration: BoxDecoration(color: C.navy, borderRadius: BorderRadius.circular(99)),
-                  child: FittedBox(fit: BoxFit.scaleDown, child: Text('நடப்பு', maxLines: 1, style: sans(12, color: Colors.white, weight: FontWeight.w700))),
+                  // the month's own name in the maroon pill (the legend below says it is the current month)
+                  child: FittedBox(fit: BoxFit.scaleDown, child: Text(lbl, maxLines: 1, style: serif(14, color: Colors.white, weight: FontWeight.w700))),
                 )
               : FittedBox(fit: BoxFit.scaleDown, child: Text(lbl, maxLines: 1, style: serif(14, color: C.ink, weight: FontWeight.w600))),
         ]),
