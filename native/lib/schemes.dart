@@ -282,7 +282,7 @@ class SchemeDetailPage extends StatelessWidget {
             ]),
           ),
         const SizedBox(height: 22),
-        SectionTitle('ஏன் ${s.name}?', center: true),
+        SectionTitle('ஏன் இந்த திட்டம்?', center: true),
         const SizedBox(height: 8),
         Text(s.why, style: sans(14.5, height: 1.75)),
         TextButton.icon(
@@ -295,7 +295,7 @@ class SchemeDetailPage extends StatelessWidget {
         const SizedBox(height: 10),
         for (final a in s.acc) _Acc(a[0], a[1]),
         const SizedBox(height: 14),
-        SectionTitle('அடிக்கடி கேட்கப்படும் கேள்விகள்', center: true),
+        SectionTitle('சந்தேகங்களும் பதில்களும்', center: true),
         const SizedBox(height: 10),
         for (final a in s.faq) _Acc(a[0], a[1]),
         const SizedBox(height: 14),

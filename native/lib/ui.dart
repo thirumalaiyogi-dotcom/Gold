@@ -300,7 +300,7 @@ class SectionTitle extends StatelessWidget {
       child: Column(children: [
         Row(children: [
           line(true),
-          Flexible(flex: 0, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: FittedBox(fit: BoxFit.scaleDown, child: title))),
+          Flexible(flex: 12, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: FittedBox(fit: BoxFit.scaleDown, child: title))),
           line(false),
         ]),
         if (action != null)
