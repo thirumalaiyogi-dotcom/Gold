@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -128,15 +129,10 @@ class WelcomeScreen extends StatelessWidget {
                     decoration: const BoxDecoration(color: C.navy2, image: DecorationImage(image: AssetImage('assets/splash-bg.jpg'), fit: BoxFit.cover, alignment: Alignment.topCenter)),
                     padding: EdgeInsets.only(top: mq.padding.top + 10, bottom: 30),
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      // the shop's own logo in place of the coin + gold name (2026-12-22, owner's request)
                       Flexible(
-                        child: Container(
-                          constraints: const BoxConstraints(maxWidth: 118, maxHeight: 118),
-                          decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .35), blurRadius: 18, offset: const Offset(0, 8))]),
-                          child: Hero(tag: 'logo', child: ClipOval(child: Image.asset('assets/coin_hd.png', fit: BoxFit.cover))),
-                        ),
+                        child: Hero(tag: 'logo', child: Image.asset('assets/logo.png', width: math.min(w * .64, 250), fit: BoxFit.contain, filterQuality: FilterQuality.high)),
                       ),
-                      const SizedBox(height: 8),
-                      FittedBox(fit: BoxFit.scaleDown, child: GoldText('சுப்புலட்சுமி\nதங்க மாளிகை', style: serif(29, weight: FontWeight.w700).copyWith(height: 1.25))),
                       const SizedBox(height: 4),
                       LotusDivider(width: w * .26, size: 20),
                       GoldText('புளியங்குடி', style: sans(16, weight: FontWeight.w700)),

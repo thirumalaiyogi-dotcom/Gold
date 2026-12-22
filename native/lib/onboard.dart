@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'voice.dart';
 import 'package:flutter/services.dart';
@@ -83,10 +84,8 @@ class _BootState extends State<Boot> {
               900,
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: GoldText('சுப்புலட்சுமி\nதங்க மாளிகை', style: serif(46, weight: FontWeight.w700).copyWith(height: 1.3)),
-                ),
+                // the shop's own logo (2026-12-22, owner's request)
+                child: Image.asset('assets/logo.png', width: math.min(w * .66, 270), filterQuality: FilterQuality.high),
               ),
             ),
             const SizedBox(height: 14),

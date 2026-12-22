@@ -296,27 +296,17 @@ class HomeTab extends StatelessWidget {
         padding: EdgeInsets.fromLTRB(16, top + 10, 12, 6),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Hero(
-              tag: 'logo',
-              child: Container(
-                width: 54,
-                height: 54,
-                decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: C.gold.withValues(alpha: .35), blurRadius: 10)]),
-                child: ClipOval(child: Image.asset('assets/coin_hd.png', fit: BoxFit.cover)),
-              ),
-            ),
-            Container(width: 1.4, height: 46, margin: const EdgeInsets.symmetric(horizontal: 12), color: C.gold),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: HeavyText('சுப்புலட்சுமி\nதங்க மாளிகை', textAlign: TextAlign.left, weight: .02, style: serif(19, color: C.navy, weight: FontWeight.w700).copyWith(height: 1.15))),
-                const SizedBox(height: 2),
-                Row(children: [
-                  Container(width: 22, height: 1.2, color: C.gold),
-                  Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: Text('புளியங்குடி', style: sans(12.5, color: C.ink, weight: FontWeight.w600))),
-                  Container(width: 22, height: 1.2, color: C.gold),
-                ]),
+            // the shop's own logo (2026-12-22, owner's request) with the town under it
+            Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
+              Hero(tag: 'logo', child: Image.asset('assets/logo.png', height: 58, filterQuality: FilterQuality.high)),
+              const SizedBox(height: 2),
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                Container(width: 18, height: 1.2, color: C.gold),
+                Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: Text('புளியங்குடி', style: sans(12.5, color: C.ink, weight: FontWeight.w600))),
+                Container(width: 18, height: 1.2, color: C.gold),
               ]),
-            ),
+            ]),
+            const Spacer(),
             ValueListenableBuilder<int>(
               valueListenable: Notify.unread,
               builder: (_, n, __) => IconButton(
@@ -909,7 +899,9 @@ class _SavingsHero extends StatelessWidget {
   const _SavingsHero({required this.go});
   final ValueChanged<int> go;
   static String _schemeTitle() {
-    final n = Demo.scheme.trim();
+    var n = Demo.scheme.trim();
+    // the shop name is all around this card already: "சுப்புலட்சுமி சூப்பர் சில்வர்" → "சூப்பர் சில்வர்"
+    if (n.startsWith('சுப்புலட்சுமி ') && n.split(' ').length > 2) n = n.substring('சுப்புலட்சுமி '.length);
     final t = n.contains('திட்டம்') ? n : '$n திட்டம்';
     final i = t.lastIndexOf(' ');
     return i > 0 ? '${t.substring(0, i)}\n${t.substring(i + 1)}' : t;
@@ -944,7 +936,7 @@ class _SavingsHero extends StatelessWidget {
           ),
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Expanded(
-              flex: 58,
+              flex: 54,
               child: ClipRRect(
                 borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(22)),
                 child: Padding(
@@ -955,11 +947,11 @@ class _SavingsHero extends StatelessWidget {
             ),
             Container(width: 1.4, margin: const EdgeInsets.symmetric(vertical: 18), color: C.gold),
             Expanded(
-              flex: 42,
+              flex: 46,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(10, 12, 12, 12),
+                padding: const EdgeInsets.fromLTRB(10, 12, 10, 12),
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  FittedBox(fit: BoxFit.scaleDown, child: GoldText(_schemeTitle(), style: serif(22, weight: FontWeight.w700).copyWith(height: 1.2))),
+                  FittedBox(fit: BoxFit.scaleDown, child: GoldText(_schemeTitle(), style: serif(20, weight: FontWeight.w700).copyWith(height: 1.2))),
                   const SizedBox(height: 6),
                   FittedBox(fit: BoxFit.scaleDown, child: Text('$paid / $months மாதம்', style: sans(17, color: Colors.white, weight: FontWeight.w700))),
                   const SizedBox(height: 8),
@@ -988,7 +980,7 @@ class _SavingsHero extends StatelessWidget {
                         decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFBE6A6), Color(0xFFE2BE68)])),
                         child: InkWell(
                           onTap: onPill,
-                          child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: serif(16, color: C.navy2, weight: FontWeight.w700))))),
+                          child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, softWrap: false, style: serif(15, color: C.navy2, weight: FontWeight.w700))))),
                         ),
                       ),
                     ),
