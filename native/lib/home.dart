@@ -495,9 +495,9 @@ class _RateBoard extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(18, 10, 12, 10),
               decoration: schemeBgDeco(),
               child: Row(children: [
-                Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: HeavyText('இன்றைய தங்க விலை', textAlign: TextAlign.left, weight: .02, style: serif(21, color: C.goldSoft, weight: FontWeight.w700)))),
+                Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: GoldText('இன்றைய தங்க விலை', shine: true, textAlign: TextAlign.left, style: serif(21, weight: FontWeight.w700)))),
                 const SizedBox(width: 10),
-                if (u.isNotEmpty)
+                if (u.isNotEmpty && !today)
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
                     decoration: BoxDecoration(
@@ -956,7 +956,7 @@ class _SavingsHero extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(10, 12, 10, 12),
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  FittedBox(fit: BoxFit.scaleDown, child: GoldText(_schemeTitle(), style: serif(20, weight: FontWeight.w700).copyWith(height: 1.2))),
+                  FittedBox(fit: BoxFit.scaleDown, child: GoldText(_schemeTitle(), shine: true, style: serif(20, weight: FontWeight.w700).copyWith(height: 1.2))),
                   const SizedBox(height: 6),
                   FittedBox(fit: BoxFit.scaleDown, child: Text('$paid / $months மாதம்', style: sans(17, color: Colors.white, weight: FontWeight.w700))),
                   const SizedBox(height: 8),
@@ -975,7 +975,7 @@ class _SavingsHero extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  SizedBox(
+                  ShineSweep(child: SizedBox(
                     width: double.infinity,
                     height: 40,
                     child: Material(
@@ -989,7 +989,7 @@ class _SavingsHero extends StatelessWidget {
                         ),
                       ),
                     ),
-                  ),
+                  )),
                 ]),
               ),
             ),
