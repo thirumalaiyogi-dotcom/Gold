@@ -817,7 +817,9 @@ BoxDecoration schemeBgDeco({bool silver = false, BorderRadius? radius, BoxBorder
       borderRadius: radius,
       border: frame ?? border,
       boxShadow: shadow,
-      image: DecorationImage(image: silver ? _schemeSilver : _schemeGold, fit: BoxFit.cover, alignment: alignment ?? Alignment.centerRight),
+      // Owner (2026-12-22): plain deep maroon looks cleaner than the velvet photo — a very soft
+      // light-to-dark wash only, no picture. `silver` / `alignment` kept so callers stay unchanged.
+      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF5A1122), Color(0xFF420B15)]),
     );
 
 /// Faint dot-kolam lattice used behind the maroon headers (shop signature).
