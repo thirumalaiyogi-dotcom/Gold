@@ -1438,16 +1438,14 @@ class _NetImageState extends State<NetImage> {
       // until the first frame arrives: shimmer + spinner; then a soft fade-in
       frameBuilder: (_, child, frame, sync) {
         if (sync) return child;
+        // 2026-12-22: while a big photo comes, show its small copy (loads ~10x faster) or a cream lotus card —
+        // never a grey blur that looks broken
+        final small = !useThumb ? thumbOf(widget.url) : widget.url;
+        final preview = !useThumb && small != widget.url;
         return Stack(fit: StackFit.expand, children: [
-          if (frame == null) Skeleton(radius: widget.radius),
-          if (frame == null)
-            Center(
-              child: SizedBox(
-                width: 28,
-                height: 28,
-                child: CircularProgressIndicator(strokeWidth: 2.4, color: C.navy, backgroundColor: C.goldLine.withValues(alpha: .5)),
-              ),
-            ),
+          if (frame == null) _ImgWait(radius: widget.radius),
+          if (frame == null && preview)
+            Image.network(small, fit: widget.fit, alignment: widget.alignment, cacheWidth: (cw / 2).round().clamp(64, 800).toInt(), errorBuilder: (_, __, ___) => const SizedBox.shrink()),
           AnimatedOpacity(opacity: frame == null ? 0 : 1, duration: const Duration(milliseconds: 380), curve: Curves.easeOut, child: child),
         ]);
       },
@@ -1457,14 +1455,11 @@ class _NetImageState extends State<NetImage> {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted && !_full) setState(() => _full = true);
           });
-          return Skeleton(radius: widget.radius);
+          return _ImgWait(radius: widget.radius);
         }
         if (_try < 3) {
           _autoRetry();
-          return Stack(fit: StackFit.expand, children: [
-            Skeleton(radius: widget.radius),
-            const Center(child: SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 2.4, color: C.navy))),
-          ]);
+          return _ImgWait(radius: widget.radius);
         }
         return GestureDetector(
         onTap: () => setState(() => _try++),
@@ -1481,4 +1476,31 @@ class _NetImageState extends State<NetImage> {
       },
     );
   }
+}
+
+
+/// Waiting for a photo: a warm cream card with a faint lotus and a thin gold ring (2026-12-22).
+class _ImgWait extends StatelessWidget {
+  const _ImgWait({this.radius = 0});
+  final double radius;
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        final small = box.maxWidth < 120 || box.maxHeight < 120;
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(radius),
+            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFBF3E2), Color(0xFFF1E2C2)]),
+          ),
+          child: Center(
+            child: Stack(alignment: Alignment.center, children: [
+              Opacity(opacity: .45, child: LotusMark(size: small ? 18 : 30)),
+              SizedBox(
+                width: small ? 40 : 64,
+                height: small ? 40 : 64,
+                child: const CircularProgressIndicator(strokeWidth: 1.6, color: C.gold),
+              ),
+            ]),
+          ),
+        );
+      });
 }
