@@ -325,6 +325,8 @@ class _PassbookTabState extends State<PassbookTab> {
         const SizedBox(height: 16),
       ],
       const _PastSchemes(),
+      // online payments still being checked / failed (2026-12-22)
+      if (app.loggedIn && app.demoPb == null) const PendingPayments(),
       // 1. summary
       LuxCard(
         inner: true,
@@ -1078,3 +1080,81 @@ Widget referralCard(BuildContext context) => LuxCard(
             SizedBox(width: double.infinity, child: PrimaryButton('WhatsApp-ல் பகிர்', icon: Icons.chat_rounded, onTap: () => shareWhatsApp(context, 'சுப்புலட்சுமி தங்கமாளிகை தங்கநகை சேமிப்புத் திட்டத்தில் சேருங்கள்! App-ல் சேரும்போது "Reference code" box-ல் என் code ${Demo.member} கொடுங்கள்.\n${appLink()}'))),
           ]),
         );
+
+
+/// Recent online payments that are not confirmed yet (Step 5, 2026-12-22).
+/// "சரிபார்க்கப்படுகிறது" (pending, amber) or "தோல்வி" (failed, red). Paid ones are already in the passbook.
+/// The server re-checks open orders with Cashfree first, so a payment that went through is recorded and
+/// the passbook refreshes.
+class PendingPayments extends StatefulWidget {
+  const PendingPayments({super.key});
+  @override
+  State<PendingPayments> createState() => _PendingPaymentsState();
+}
+
+class _PendingPaymentsState extends State<PendingPayments> {
+  List<Map<String, dynamic>> orders = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final before = Demo.paidCount;
+    final d = await PayApi.call({'action': 'orders', 'mobile': app.mobile, 'pin': app.pin});
+    if (!mounted || d['ok'] != true) return;
+    final l = (d['orders'] is List ? d['orders'] as List : const []).map((e) => Map<String, dynamic>.from(e)).toList();
+    setState(() => orders = l);
+    // a pending payment the server just recorded → refresh the passbook once
+    await app.refreshPassbook();
+    if (mounted && Demo.paidCount > before) showNote(context, 'உங்கள் தவணை பதிவாகிவிட்டது');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (orders.isEmpty) return const SizedBox.shrink();
+    return Column(children: [
+      for (final o in orders) _card(o),
+      const SizedBox(height: 6),
+    ]);
+  }
+
+  Widget _card(Map<String, dynamic> o) {
+    final failed = o['status'] == 'failed';
+    final at = DateTime.fromMillisecondsSinceEpoch((o['at'] as num?)?.toInt() ?? 0, isUtc: true).add(const Duration(hours: 5, minutes: 30));
+    final when = '${at.day} ${taMonth(at.month)} · ${at.hour % 12 == 0 ? 12 : at.hour % 12}:${at.minute.toString().padLeft(2, '0')} ${at.hour < 12 ? 'AM' : 'PM'}';
+    final fg = failed ? C.red : const Color(0xFF9A5B00);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: failed ? const Color(0xFFFDECEC) : const Color(0xFFFFF4DF),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: failed ? const Color(0xFFE7A5A5) : const Color(0xFFE0A33A), width: 1.4),
+      ),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(failed ? Icons.cancel_rounded : Icons.hourglass_top_rounded, color: fg, size: 30),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(failed ? 'பணம் செலுத்துதல் தோல்வி' : 'பணம் சரிபார்க்கப்படுகிறது', maxLines: 1, style: serif(18, color: fg, weight: FontWeight.w700))),
+            const SizedBox(height: 2),
+            Row(children: [
+              Expanded(child: Text(when, style: sans(13.5, color: C.mute, weight: FontWeight.w600))),
+              Text(rupees((o['amount'] as num?) ?? 0), style: serif(19, color: C.ink, weight: FontWeight.w700)),
+            ]),
+            const SizedBox(height: 4),
+            Text(
+              failed
+                  ? 'தவணை பதிவாகவில்லை. வங்கியில் பணம் எடுக்கப்பட்டிருந்தால் சில நாட்களில் தானாகத் திரும்ப வரும். மீண்டும் செலுத்தலாம்.'
+                  : 'வங்கியிடம் இருந்து உறுதி வர காத்திருக்கிறோம். மீண்டும் பணம் கட்ட வேண்டாம்; உறுதியானதும் தானாக Passbook-ல் சேரும்.',
+              style: sans(14, color: C.ink, height: 1.5),
+            ),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
