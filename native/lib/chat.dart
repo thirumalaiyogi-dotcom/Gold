@@ -265,11 +265,12 @@ class _ChatPageState extends State<ChatPage> {
           ? Column(crossAxisAlignment: CrossAxisAlignment.end, children: [bubble, time])
           : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Container(
-                width: 44,
-                height: 44,
-                margin: const EdgeInsets.only(right: 8),
-                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.gold, width: 1.2)),
-                child: ClipOval(child: Image.asset('assets/coin_hd.png', fit: BoxFit.cover)),
+                width: 58,
+                height: 34,
+                margin: const EdgeInsets.only(right: 8, top: 4),
+                padding: const EdgeInsets.all(2),
+                decoration: BoxDecoration(color: const Color(0xFFFFFBF2), borderRadius: BorderRadius.circular(10), border: Border.all(color: C.gold, width: 1.1)),
+                child: Image.asset('assets/logo.png', fit: BoxFit.contain, filterQuality: FilterQuality.high),
               ),
               Flexible(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [bubble, time])),
             ]),
@@ -354,16 +355,12 @@ class _ChatPageState extends State<ChatPage> {
         ),
         leadingWidth: 60,
         title: Row(children: [
-          Container(
-            width: 50,
-            height: 50,
-            decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: C.gold.withValues(alpha: .35), blurRadius: 8)]),
-            child: ClipOval(child: Image.asset('assets/coin_hd.png', fit: BoxFit.cover)),
-          ),
+          // the shop's own logo (owner, 2026-12-22) — it already carries the shop name
+          Image.asset('assets/logo.png', height: 46, filterQuality: FilterQuality.high),
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: HeavyText('சுப்புலட்சுமி\nதங்க மாளிகை', textAlign: TextAlign.left, weight: .02, style: serif(19, color: C.navy, weight: FontWeight.w700, height: 1.15))),
+              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('புளியங்குடி', style: serif(15, color: C.navy, weight: FontWeight.w700))),
               const SizedBox(height: 3),
               Row(children: [
                 Container(width: 10, height: 10, decoration: BoxDecoration(shape: BoxShape.circle, color: _afterHours ? C.mute : C.green)),

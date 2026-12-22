@@ -352,12 +352,7 @@ class _PayPageState extends State<PayPage> {
             decoration: BoxDecoration(color: const Color(0xFFFFFBF2), borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFFE6CF94), width: 1.4), boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 12, offset: Offset(0, 4))]),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
-                Container(
-                  width: 58,
-                  height: 58,
-                  decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.gold, width: 1.4)),
-                  child: ClipOval(child: Image.asset('assets/coin_hd.png', fit: BoxFit.cover)),
-                ),
+                Image.asset('assets/logo.png', height: 54, filterQuality: FilterQuality.high),
                 Container(width: 1.4, height: 46, margin: const EdgeInsets.symmetric(horizontal: 14), color: C.gold),
                 Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: HeavyText('தவணை ரசீது', textAlign: TextAlign.left, weight: .02, style: serif(28, color: C.navy, weight: FontWeight.w700)))),
               ]),
