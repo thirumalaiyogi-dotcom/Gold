@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Live Supabase access — the SAME public (anon) key the website uses.
 /// Everything sensitive goes through the same RPCs as the website (mobile + mPIN checked in the database).
@@ -13,10 +14,38 @@ class Api {
   static final _h = {'apikey': anon, 'Authorization': 'Bearer $anon', 'Content-Type': 'application/json'};
   static const _t = Duration(seconds: 15);
 
+  // 2026-12-23: every public list (rate, categories, stories, banners, shop photos, notices, schemes …) is kept
+  // on the phone after each good fetch. No signal (bus, travel) or a very weak one → the last saved copy is shown
+  // instead of empty sections. (Photos themselves are kept by the service worker.)
+  static SharedPreferences? _sp;
+  static Future<SharedPreferences?> _prefs() async {
+    try {
+      return _sp ??= await SharedPreferences.getInstance();
+    } catch (_) {
+      return null;
+    }
+  }
+
   static Future<dynamic> _get(String path) async {
-    final r = await http.get(Uri.parse('$url/rest/v1/$path'), headers: _h).timeout(_t);
-    if (r.statusCode >= 300) throw ApiError(r.statusCode, r.body);
-    return jsonDecode(utf8.decode(r.bodyBytes));
+    final sp = await _prefs();
+    final key = 'api:$path';
+    final saved = sp?.getString(key);
+    try {
+      // with a saved copy in hand, don't keep the customer waiting 15 s on a dead signal
+      final r = await http.get(Uri.parse('$url/rest/v1/$path'), headers: _h).timeout(saved != null ? const Duration(seconds: 7) : _t);
+      if (r.statusCode >= 300) throw ApiError(r.statusCode, r.body);
+      final body = utf8.decode(r.bodyBytes);
+      final d = jsonDecode(body);
+      if (body.length < 200000) {
+        try {
+          await sp?.setString(key, body);
+        } catch (_) {}
+      }
+      return d;
+    } catch (e) {
+      if (saved != null) return jsonDecode(saved);
+      rethrow;
+    }
   }
 
   static Future<dynamic> rpc(String fn, Map<String, dynamic> body) async {
