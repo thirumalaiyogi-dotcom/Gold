@@ -55,7 +55,7 @@ jobs:
           flutter create --org com.subbulakshmi --project-name stm_proto --platforms web .
           rm -rf test
           flutter pub get
-          flutter build web --release --no-web-resources-cdn --pwa-strategy none --base-href /web/ 2>&1 | tee build-web.log
+          flutter build web --release --dart-define=BUILD_AT=$(TZ=Asia/Kolkata date +%d/%m_%H:%M) --no-web-resources-cdn --pwa-strategy none --base-href /web/ 2>&1 | tee build-web.log
           sed -i "s/__BUILD__/${GITHUB_SHA::10}-${GITHUB_RUN_ID}/" build/web/sw.js 2>/dev/null || true
       - name: Publish to branch native-site
         if: steps.build.outcome == 'success'
