@@ -441,8 +441,11 @@ class _CategoryStripState extends State<CategoryStrip> {
   Widget build(BuildContext context) {
     final list = app.cats;
     if (list.isEmpty) return const SizedBox.shrink();
-    return SizedBox(
-      height: 244,
+    // two cards and a bit of the third, so it is obvious the row slides
+    return LayoutBuilder(builder: (context, box) {
+      final cw = ((box.maxWidth - 32 - 24) / 2.3).clamp(130.0, 190.0);
+      return SizedBox(
+      height: cw * 1.45 + 16,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
@@ -457,7 +460,7 @@ class _CategoryStripState extends State<CategoryStrip> {
             child: GestureDetector(
               onTap: () => _open(c),
               child: Container(
-                width: 160,
+                width: cw,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(22),
                   border: Border.all(color: C.goldLine, width: 1.3),
@@ -507,6 +510,7 @@ class _CategoryStripState extends State<CategoryStrip> {
         },
       ),
     );
+    });
   }
 }
 
