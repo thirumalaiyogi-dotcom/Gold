@@ -435,142 +435,77 @@ class _CategoryStripState extends State<CategoryStrip> {
         ),
       );
 
+  // 2026-12-23 (owner): a plain row of full-colour cards you swipe with a finger — every category is
+  // visible, no faded grey side cards, and no arrow buttons sitting under the chat button.
   @override
   Widget build(BuildContext context) {
     final list = app.cats;
     if (list.isEmpty) return const SizedBox.shrink();
-    final n = list.length;
-    final cur = list[((_page.round() % n) + n) % n];
-    return Listener(
-      onPointerDown: (_) => _pause(),
-      child: Column(children: [
-        SizedBox(
-          height: 268,
-          child: Stack(alignment: Alignment.center, children: [
-            PageView.builder(
-              controller: _pc,
-              itemCount: n > 1 ? n * _loop : 1,
-              itemBuilder: (context, i) {
-                final c = list[i % n];
-                final sd = (i - _page).clamp(-1.0, 1.0); // signed: −1 left · 0 centre · +1 right
-                final d = sd.abs();
-                final name = '${c['name']}';
-                return Semantics(
-                  button: true,
-                  label: '$name — டிசைன்கள் பார்க்க',
-                  child: GestureDetector(
-                    onTap: () => d < .5 ? _open(c) : _pc.animateToPage(i, duration: const Duration(milliseconds: 450), curve: Curves.easeOutCubic),
-                    // 3D coverflow: side cards turn away a little and step back
-                    child: Transform(
-                      alignment: Alignment.center,
-                      transform: Matrix4.identity()
-                        ..setEntry(3, 2, .0009)
-                        ..rotateY(-sd * .14)
-                        ..scale(1 - .13 * d, 1 - .13 * d),
-                      child: Opacity(
-                        opacity: 1 - .4 * d,
-                        child: Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(24),
-                            border: Border.all(color: d < .5 ? C.goldLine : C.line2, width: d < .5 ? 1.4 : 1),
-                            boxShadow: [
-                              BoxShadow(color: Color.fromRGBO(60, 10, 20, .24 * (1 - d)), blurRadius: 22, offset: const Offset(0, 12)),
-                              BoxShadow(color: Color.fromRGBO(212, 177, 106, .28 * (1 - d)), blurRadius: 26, spreadRadius: -6),
-                            ],
-                          ),
-                          clipBehavior: Clip.antiAlias,
-                          child: Stack(fit: StackFit.expand, children: [
-                            // gentle parallax while swiping
-                            NetImage('${c['image_url']}', alignment: Alignment(sd * .5, 0), radius: 22, thumb: true),
-                            // thin inner gold frame, like a jewellery box
-                            Positioned.fill(
-                              child: IgnorePointer(
-                                child: Container(
-                                  margin: const EdgeInsets.all(7),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(18),
-                                    border: Border.all(color: Color.fromRGBO(232, 205, 150, .55 * (1 - d)), width: .9),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ]),
-                        ),
+    return SizedBox(
+      height: 244,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+        itemCount: list.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 12),
+        itemBuilder: (context, i) {
+          final c = list[i];
+          final name = '${c['name']}';
+          return Semantics(
+            button: true,
+            label: '$name — டிசைன்கள் பார்க்க',
+            child: GestureDetector(
+              onTap: () => _open(c),
+              child: Container(
+                width: 160,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: C.goldLine, width: 1.3),
+                  boxShadow: const [BoxShadow(color: Color(0x2E3C0A14), blurRadius: 14, offset: Offset(0, 7))],
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Stack(fit: StackFit.expand, children: [
+                  NetImage('${c['image_url']}', radius: 21, thumb: true),
+                  // dark wash at the bottom so the name always reads
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        stops: [.45, 1],
+                        colors: [Color(0x00000000), Color(0xE62A0710)],
                       ),
                     ),
                   ),
-                );
-              },
-            ),
-          ]),
-        ),
-        const SizedBox(height: 14),
-        // name of the centre category, under the photo
-        AnimatedSwitcher(
-          duration: const Duration(milliseconds: 260),
-          transitionBuilder: (w, a) => FadeTransition(opacity: a, child: SlideTransition(position: Tween(begin: const Offset(0, .25), end: Offset.zero).animate(a), child: w)),
-          child: Text('${cur['name']}', key: ValueKey('${cur['id']}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: serif(22, color: C.head, height: 1.3)),
-        ),
-        const SizedBox(height: 6),
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Container(width: 26, height: 1, color: C.goldLine),
-          const Padding(padding: EdgeInsets.symmetric(horizontal: 6), child: Icon(Icons.diamond_outlined, size: 12, color: Color(0xFFB8964E))),
-          Container(width: 26, height: 1, color: C.goldLine),
-        ]),
-        const SizedBox(height: 14),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Row(children: [
-            if (n > 1) _arrow(Icons.chevron_left_rounded, -1, 'முந்தைய வகை') else const SizedBox(width: 38),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Center(
-                child: Material(
-                  color: C.navy,
-                  borderRadius: BorderRadius.circular(999),
-                  elevation: 3,
-                  shadowColor: const Color(0x666E1423),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(999),
-                    onTap: () => _open(cur),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text('டிசைன்களைப் பார்க்க', maxLines: 1, style: sans(13.5, color: Colors.white, weight: FontWeight.w700)))),
-                        const SizedBox(width: 6),
-                        const Icon(Icons.arrow_forward_rounded, size: 16, color: C.gold),
-                      ]),
+                  // thin inner gold frame, like a jewellery box
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: Container(
+                        margin: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(17), border: Border.all(color: const Color(0x8CE8CD96), width: .9)),
+                      ),
                     ),
                   ),
-                ),
+                  Positioned(
+                    left: 14,
+                    right: 12,
+                    bottom: 14,
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                      Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: serif(18, color: Colors.white, weight: FontWeight.w700, height: 1.25)),
+                      const SizedBox(height: 4),
+                      Row(children: [
+                        Text('டிசைன்கள்', style: sans(12.5, color: C.goldSoft, weight: FontWeight.w700)),
+                        const SizedBox(width: 3),
+                        const Icon(Icons.arrow_forward_rounded, size: 14, color: C.goldSoft),
+                      ]),
+                    ]),
+                  ),
+                ]),
               ),
             ),
-            const SizedBox(width: 10),
-            if (n > 1) _arrow(Icons.chevron_right_rounded, 1, 'அடுத்த வகை') else const SizedBox(width: 38),
-          ]),
-        ),
-        if (n > 1) ...[
-          const SizedBox(height: 14),
-          // slim gold progress track instead of many dots
-          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            SizedBox(
-              width: 120,
-              height: 3,
-              child: LayoutBuilder(builder: (_, k) {
-                final w = k.maxWidth / n;
-                final pos = ((_page % n) + n) % n;
-                return Stack(children: [
-                  Container(decoration: BoxDecoration(color: const Color(0xFFEDE3CF), borderRadius: BorderRadius.circular(2))),
-                  Positioned(left: (pos * w).clamp(0, k.maxWidth - w), width: w, top: 0, bottom: 0, child: Container(decoration: BoxDecoration(color: C.navy, borderRadius: BorderRadius.circular(2)))),
-                ]);
-              }),
-            ),
-            const SizedBox(width: 10),
-            Text('${(((_page.round() % n) + n) % n + 1).toString().padLeft(2, '0')} / ${n.toString().padLeft(2, '0')}', style: sans(12, color: C.mute, weight: FontWeight.w600)),
-          ]),
-        ],
-      ]),
+          );
+        },
+      ),
     );
   }
 }
