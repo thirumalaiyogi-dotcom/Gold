@@ -205,59 +205,56 @@ class _BottomNav extends StatelessWidget {
       [Icons.notifications_none, 'அறிவிப்பு', Icons.notifications],
       [Icons.person_outline, 'கணக்கு', Icons.person],
     ];
-    // 2026-12-19 mockup style: full-width maroon bar with rounded top; selected tab = gold icon, gold label, gold underline.
+    // 2026-12-26 Gen-Z: ivory bar, dark top outline, rounded top; the selected tab sits in a lemon pill.
     return Container(
       decoration: const BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF7E1F2E), C.navy2]),
+        color: C.ivory,
+        border: Border(top: BorderSide(color: C.edge, width: 2.5)),
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        boxShadow: [BoxShadow(color: Color(0x334A0D18), blurRadius: 18, offset: Offset(0, -4))],
       ),
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 68,
+          height: 74,
           child: Row(
             children: List.generate(items.length, (i) {
               final on = i == index;
-              final icon = Icon((on ? items[i][2] : items[i][0]) as IconData, color: on ? C.gold : const Color(0xFFEAD9B8), size: 24);
+              final ic = Icon((on ? items[i][2] : items[i][0]) as IconData, color: on ? C.navy : C.mute, size: 24);
               return Expanded(
                 child: Semantics(
                   selected: on,
                   button: true,
                   label: items[i][1] as String,
-                  child: InkResponse(
-                    onTap: () => onTap(i),
-                    radius: 34,
-                    highlightColor: const Color(0x14FFFFFF),
-                    splashColor: const Color(0x22D6B56D),
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () {
+                      tapFeel();
+                      onTap(i);
+                    },
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      TweenAnimationBuilder<double>(
-                        key: ValueKey('nav$i$on'),
-                        tween: Tween<double>(begin: on ? 0.78 : 1.0, end: 1.0),
-                        duration: const Duration(milliseconds: 460),
-                        curve: Curves.elasticOut,
-                        builder: (_, v, child) => Transform.scale(scale: v, child: child),
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeOutCubic,
+                        width: 54,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: on ? C.lemon : Colors.transparent,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: on ? C.edge : Colors.transparent, width: 2.5),
+                        ),
+                        alignment: Alignment.center,
                         child: i == 3
                             ? ValueListenableBuilder<int>(
                                 valueListenable: Notify.unread,
-                                builder: (_, n, child) => Badge(isLabelVisible: n > 0, label: Text('$n'), backgroundColor: C.red, child: child),
-                                child: icon,
+                                builder: (_, n, child) => Badge(isLabelVisible: n > 0, label: Text('$n'), backgroundColor: C.pink, child: child),
+                                child: ic,
                               )
-                            : icon,
+                            : ic,
                       ),
                       const SizedBox(height: 3),
-                      AnimatedDefaultTextStyle(
-                        duration: const Duration(milliseconds: 220),
-                        style: sans(11, color: on ? C.gold : const Color(0xFFEAD9B8), weight: on ? FontWeight.w700 : FontWeight.w500),
-                        child: FittedBox(fit: BoxFit.scaleDown, child: Text(items[i][1] as String, maxLines: 1)),
-                      ),
-                      const SizedBox(height: 3),
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 260),
-                        curve: Curves.easeOutCubic,
-                        width: on ? 20 : 0,
-                        height: 2.5,
-                        decoration: BoxDecoration(color: C.gold, borderRadius: BorderRadius.circular(2)),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(items[i][1] as String, maxLines: 1, style: sans(12.5, color: on ? C.navy : C.mute, weight: on ? FontWeight.w800 : FontWeight.w700)),
                       ),
                     ]),
                   ),

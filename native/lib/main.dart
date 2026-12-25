@@ -320,7 +320,7 @@ Future<void> main() async {
     statusBarColor: C.navy,
     statusBarIconBrightness: Brightness.light,
     statusBarBrightness: Brightness.dark,
-    systemNavigationBarColor: C.paper,
+    systemNavigationBarColor: C.ivory,
     systemNavigationBarIconBrightness: Brightness.dark,
   ));
   app.loadPublic();
@@ -338,12 +338,13 @@ class StmApp extends StatelessWidget {
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(seedColor: C.navy, primary: C.navy, surface: C.ivory),
+      fontFamily: kFont,
       scaffoldBackgroundColor: Colors.transparent, // ivory picture comes from IvoryPageTransitions
-      appBarTheme: const AppBarTheme(centerTitle: true, backgroundColor: C.ivory, surfaceTintColor: C.ivory, foregroundColor: C.navy),
+      appBarTheme: const AppBarTheme(centerTitle: false, backgroundColor: C.page, surfaceTintColor: C.page, foregroundColor: C.navy, elevation: 0, scrolledUnderElevation: 0),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: C.navy2,
-        contentTextStyle: sans(15.5, color: C.goldSoft, weight: FontWeight.w700),
+        contentTextStyle: sans(15.5, color: C.lemon, weight: FontWeight.w700),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         insetPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
       ),
@@ -392,7 +393,7 @@ class StmApp extends StatelessWidget {
     return MaterialApp(
       title: 'சுப்புலட்சுமி தங்க மாளிகை',
       debugShowCheckedModeBanner: false,
-      theme: base.copyWith(textTheme: GoogleFonts.notoSansTamilTextTheme(base.textTheme)),
+      theme: base.copyWith(textTheme: base.textTheme.apply(fontFamily: kFont, bodyColor: C.ink, displayColor: C.navy)),
       home: const Boot(),
       // Phones differ: Samsung / vivo "font size" settings can make Tamil text 1.3–1.6x bigger and
       // break layouts. Keep the user's choice but within a range the screens are designed for.

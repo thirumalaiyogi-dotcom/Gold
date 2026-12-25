@@ -6,37 +6,56 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// STM Premium tokens (maroon / champagne / ivory) — same values as the website (Style 5).
-/// Names kept from the first prototype: `navy` is now the brand maroon.
+/// 2026-12-26 "Gen-Z Bold Royal" tokens (design: STM-genz-screens, 21 screens).
+/// Page = warm gold, cards = ivory, every card / button has a 2.5 px dark outline and a hard (no blur) shadow.
+/// Old names are kept so every screen picks the new look up; `navy` is the brand maroon.
 class C {
-  static const navy = Color(0xFF6E1423);
-  static const navy2 = Color(0xFF4A0D18);
-  static const ivory = Color(0xFFFBF5E8); // 2026-12-19 warmer cream (new mockup style)
+  static const navy = Color(0xFF6E1423); // maroon
+  static const navy2 = Color(0xFF4A0C17);
+  static const page = Color(0xFFD4A64A); // page background (gold)
+  static const ivory = Color(0xFFFFF8EC); // cards
   static const navy3 = Color(0xFF801F32);
-  static const paper = Color(0xFFFFFFFF);
-  static const ink = Color(0xFF392027);
-  static const mute = Color(0xFF6A5B61); // darker for 50+ readers (design audit 12-11)
-  static const gold = Color(0xFFD6B56D);
-  static const goldText = Color(0xFF8A6A2E);
-  static const goldLine = Color(0xFFD9C08A);
-  static const goldSoft = Color(0xFFE8D29A);
-  static const line = Color(0xFFECE4D0);
-  static const line2 = Color(0xFFE8D9B9); // soft champagne border
-  static const ivory2 = Color(0xFFF5F0E5); // champagne cream
-  static const formBg = Color(0xFFFFFDF8); // warm white forms
-  static const head = Color(0xFF4A0D18); // headings
+  static const paper = Color(0xFFFFF8EC);
+  static const edge = Color(0xFF2B0509); // outlines + hard shadows
+  static const pink = Color(0xFFFF3D7F);
+  static const lemon = Color(0xFFFFE45C);
+  static const mint = Color(0xFF3DDC97);
+  static const ink = Color(0xFF4A1A22);
+  static const mute = Color(0xFF5C3A3F);
+  static const gold = Color(0xFFD4A64A);
+  static const goldText = Color(0xFF7A5512);
+  static const goldLine = Color(0xFF2B0509);
+  static const goldSoft = Color(0xFFFFE45C);
+  static const line = Color(0xFFE9D9B8);
+  static const line2 = Color(0xFF2B0509);
+  static const ivory2 = Color(0xFFF7EBD2);
+  static const formBg = Color(0xFFFFF8EC);
+  static const head = Color(0xFF6E1423);
   static const red = Color(0xFFC63C45);
-  static const green = Color(0xFF24865B);
+  static const green = Color(0xFF1E8A5A);
   static const navyMute = Color(0xFFEAD9B8);
-  static const cardLine = Color(0xFFEFE6D4); // 2026-11-28 final polish: lighter card edge, depth comes from a soft shadow
+  static const cardLine = Color(0xFF2B0509);
 }
 
-TextStyle serif(double size, {Color color = C.navy, FontWeight weight = FontWeight.w600, double? height}) =>
-    GoogleFonts.notoSerifTamil(fontSize: size, color: color, fontWeight: weight, height: height);
+/// The one shape used everywhere: ivory (or [color]) fill, 2.5 px dark outline, hard shadow.
+BoxDecoration gzBox({Color color = C.ivory, double radius = 24, double shadow = 6, Color shadowColor = C.navy, BorderRadius? borderRadius, double outline = 2.5}) => BoxDecoration(
+      color: color,
+      borderRadius: borderRadius ?? BorderRadius.circular(radius),
+      border: Border.all(color: C.edge, width: outline),
+      boxShadow: shadow <= 0 ? null : [BoxShadow(color: shadowColor, offset: Offset(shadow, shadow))],
+    );
 
-TextStyle sans(double size, {Color color = C.ink, FontWeight weight = FontWeight.w400, double? height}) =>
-    // grey helper text never below 12.5 (readability)
-    GoogleFonts.notoSansTamil(fontSize: color == C.mute && size < 12.5 ? 12.5 : size, color: color, fontWeight: weight, height: height);
+const kFont = 'BalooThambi2';
+List<String>? _fallback;
+List<String> _fb() => _fallback ??= [GoogleFonts.notoSansTamil().fontFamily ?? 'Noto Sans Tamil'];
+
+/// Headings (was Noto Serif Tamil) → Baloo Thambi 2.
+TextStyle serif(double size, {Color color = C.navy, FontWeight weight = FontWeight.w700, double? height}) =>
+    TextStyle(fontFamily: kFont, fontFamilyFallback: _fb(), fontSize: size, color: color, fontWeight: weight.index < FontWeight.w600.index ? FontWeight.w700 : weight, height: height);
+
+/// Body text → Baloo Thambi 2 (it reads best at 600+).
+TextStyle sans(double size, {Color color = C.ink, FontWeight weight = FontWeight.w600, double? height}) =>
+    TextStyle(fontFamily: kFont, fontFamilyFallback: _fb(), fontSize: color == C.mute && size < 12.5 ? 12.5 : size, color: color, fontWeight: weight.index < FontWeight.w600.index ? FontWeight.w600 : weight, height: height);
 
 String rupees(num v, {int decimals = 0}) {
   final s = v.toStringAsFixed(decimals);
@@ -69,15 +88,7 @@ class LuxCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final card = Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFFBF2), // 2026-12-19 mockup: warm cream card
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: C.line2),
-        boxShadow: const [
-          BoxShadow(color: Color(0x0A4A0D18), blurRadius: 3, offset: Offset(0, 1)),
-          BoxShadow(color: Color(0x0F4A0D18), blurRadius: 24, offset: Offset(0, 8)),
-        ],
-      ),
+      decoration: gzBox(), // 2026-12-26 Gen-Z card
       clipBehavior: Clip.antiAlias,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (topGold) Container(height: 3, color: C.gold),
@@ -123,8 +134,8 @@ class RingIcon extends StatelessWidget {
 /// gold     = champagne #D6B56D, dark burgundy text
 /// outline  = white, maroon text, #E8D9B9 border
 /// disabled = #EAE4DA, muted text. One height (52), one radius (14).
-const kBtnRadius = 26.0; // 2026-12-19 mockup: pill buttons
-const kBtnHeight = 56.0; // 2026-12-21 redesign: big pills
+const kBtnRadius = 24.0; // 2026-12-26 Gen-Z: chunky rounded
+const kBtnHeight = 64.0; // 2026-12-26 Gen-Z: big main buttons
 const kDisabledBg = Color(0xFFEAE4DA);
 const kDisabledFg = Color(0xFF9A8F86);
 
@@ -175,51 +186,92 @@ class _BtnLabel extends StatelessWidget {
   }
 }
 
-class PrimaryButton extends StatelessWidget {
-  const PrimaryButton(this.label, {super.key, required this.onTap, this.gold = false, this.icon, this.busy = false, this.oneLine = false});
-  final String label;
-  final bool oneLine; // shrink the text a little instead of wrapping to two lines
+/// Gen-Z button body: outlined, hard shadow; pressing pushes it into its shadow.
+class GzPress extends StatefulWidget {
+  const GzPress({super.key, required this.child, required this.onTap, this.color = C.navy, this.shadowColor = C.edge, this.shadow = 6, this.radius = kBtnRadius, this.height = kBtnHeight, this.padding = const EdgeInsets.symmetric(horizontal: 14), this.semantics});
+  final Widget child;
   final VoidCallback? onTap;
+  final Color color, shadowColor;
+  final double shadow, radius;
+  final double? height;
+  final EdgeInsets padding;
+  final String? semantics;
+  @override
+  State<GzPress> createState() => _GzPressState();
+}
+
+class _GzPressState extends State<GzPress> {
+  bool _down = false;
+  @override
+  Widget build(BuildContext context) {
+    final on = widget.onTap != null;
+    final d = _down ? widget.shadow * .7 : 0.0;
+    return Semantics(
+      button: true,
+      enabled: on,
+      label: widget.semantics,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: on ? (_) => setState(() => _down = true) : null,
+        onTapCancel: on ? () => setState(() => _down = false) : null,
+        onTapUp: on ? (_) => setState(() => _down = false) : null,
+        onTap: on
+            ? () {
+                tapFeel();
+                widget.onTap!();
+              }
+            : null,
+        child: Padding(
+          // room for the shadow so it is never clipped
+          padding: EdgeInsets.only(right: widget.shadow, bottom: widget.shadow),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 70),
+            transform: Matrix4.translationValues(d, d, 0),
+            height: widget.height,
+            padding: widget.padding,
+            alignment: Alignment.center,
+            decoration: gzBox(color: on ? widget.color : kDisabledBg, radius: widget.radius, shadow: on ? widget.shadow - d : 0, shadowColor: widget.shadowColor),
+            child: widget.child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class PrimaryButton extends StatelessWidget {
+  const PrimaryButton(this.label, {super.key, required this.onTap, this.gold = false, this.pink = false, this.icon, this.busy = false, this.oneLine = false});
+  final String label;
+  final bool oneLine;
+  final VoidCallback? onTap;
+  /// gold = lemon button with maroon text (design: "தவணை செலுத்த", "₹1,000 செலுத்து")
   final bool gold;
+  /// pink = hot-pink button with white text (design: "இப்போதே சேருங்கள்", "அடுத்து")
+  final bool pink;
   final IconData? icon;
   final bool busy;
   @override
   Widget build(BuildContext context) {
-    final fg = gold ? C.navy2 : Colors.white;
     final enabled = onTap != null && !busy;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: kBtnHeight),
-      child: FilledButton(
-        style: ButtonStyle(
-          backgroundColor: WidgetStateProperty.resolveWith((s) {
-            if (s.contains(WidgetState.disabled)) return busy ? (gold ? C.gold : C.navy) : kDisabledBg;
-            if (s.contains(WidgetState.pressed)) return gold ? const Color(0xFFC4A25A) : C.navy2;
-            return gold ? C.gold : C.navy;
-          }),
-          foregroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.disabled) && !busy ? kDisabledFg : fg),
-          overlayColor: WidgetStateProperty.all(Colors.white.withValues(alpha: .08)),
-          elevation: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.disabled) || s.contains(WidgetState.pressed) ? 0 : 2),
-          shadowColor: WidgetStateProperty.all(const Color(0x556E1423)),
-          shape: WidgetStateProperty.all(RoundedRectangleBorder(borderRadius: BorderRadius.circular(kBtnRadius))),
-          // 2026-12-21 redesign: maroon pill with a thin gold rim (design images)
-          side: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.disabled) && !busy ? BorderSide.none : BorderSide(color: gold ? const Color(0xFFF1DCA4) : C.gold, width: s.contains(WidgetState.focused) ? 2.4 : 1.6)),
-          padding: WidgetStateProperty.all(const EdgeInsets.symmetric(horizontal: 16, vertical: 10)),
-          minimumSize: WidgetStateProperty.all(const Size(0, kBtnHeight)),
-          textStyle: WidgetStateProperty.all(serif(18, weight: FontWeight.w700, height: 1.25)),
-        ),
-        onPressed: enabled
-            ? () {
-                tapFeel();
-                onTap!();
-              }
-            : null,
-        child: busy
-            ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: fg))
-            : Row(mainAxisSize: MainAxisSize.min, children: [
-                if (icon != null) ...[Icon(icon, size: 19), const SizedBox(width: 8)],
-                Flexible(child: oneLine ? FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1)) : btnLabel(label)),
-              ]),
-      ),
+    final bg = pink ? C.pink : (gold ? C.lemon : C.navy);
+    final fg = !enabled && !busy ? kDisabledFg : (gold ? C.navy : (pink ? Colors.white : C.ivory));
+    return GzPress(
+      onTap: enabled ? onTap : null,
+      color: busy ? bg : bg,
+      shadowColor: gold ? C.navy : C.edge,
+      semantics: label,
+      child: busy
+          ? SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.6, color: fg))
+          : DefaultTextStyle(
+              style: serif(22, color: fg, weight: FontWeight.w800, height: 1.2),
+              child: IconTheme(
+                data: IconThemeData(color: fg, size: 22),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (icon != null) ...[Icon(icon), const SizedBox(width: 10)],
+                  Flexible(child: oneLine ? FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1)) : btnLabel(label)),
+                ]),
+              ),
+            ),
     );
   }
 }
@@ -228,42 +280,29 @@ class OutlineBtn extends StatelessWidget {
   const OutlineBtn(this.label, {super.key, required this.onTap, this.light = false, this.icon});
   final String label;
   final VoidCallback? onTap;
+  /// light = on a dark (maroon) background: maroon fill, ivory text
   final bool light;
   final IconData? icon;
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: kBtnHeight),
-        child: OutlinedButton(
-          style: ButtonStyle(
-            backgroundColor: WidgetStateProperty.resolveWith((s) {
-              if (light) return s.contains(WidgetState.pressed) ? const Color(0x26FFFFFF) : Colors.transparent;
-              if (s.contains(WidgetState.disabled)) return kDisabledBg;
-              return s.contains(WidgetState.pressed) ? const Color(0xFFF7EFE0) : C.paper;
-            }),
-            foregroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.disabled) ? kDisabledFg : (light ? Colors.white : C.navy)),
-            overlayColor: WidgetStateProperty.all(C.navy.withValues(alpha: .05)),
-            side: WidgetStateProperty.resolveWith((s) {
-              if (s.contains(WidgetState.focused)) return const BorderSide(color: C.gold, width: 2);
-              if (s.contains(WidgetState.pressed)) return BorderSide(color: light ? Colors.white : C.gold, width: 1.2);
-              return BorderSide(color: light ? const Color(0x73FFFFFF) : C.gold, width: 1.4);
-            }),
-            shape: WidgetStateProperty.all(RoundedRectangleBorder(borderRadius: BorderRadius.circular(kBtnRadius))),
-            padding: WidgetStateProperty.all(const EdgeInsets.symmetric(horizontal: 14, vertical: 10)),
-            minimumSize: WidgetStateProperty.all(const Size(0, kBtnHeight)),
-            textStyle: WidgetStateProperty.all(serif(17, weight: FontWeight.w700, height: 1.25)),
-          ),
-          onPressed: onTap == null
-              ? null
-              : () {
-                  tapFeel();
-                  onTap!();
-                },
+  Widget build(BuildContext context) {
+    final fg = onTap == null ? kDisabledFg : (light ? C.ivory : C.navy);
+    return GzPress(
+      onTap: onTap,
+      color: light ? C.navy : C.ivory,
+      shadowColor: light ? C.edge : C.navy,
+      semantics: label,
+      child: DefaultTextStyle(
+        style: serif(20, color: fg, weight: FontWeight.w800, height: 1.2),
+        child: IconTheme(
+          data: IconThemeData(color: fg, size: 21),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            if (icon != null) ...[Icon(icon, size: 18), const SizedBox(width: 6)],
+            if (icon != null) ...[Icon(icon), const SizedBox(width: 8)],
             Flexible(child: btnLabel(label)),
           ]),
         ),
-      );
+      ),
+    );
+  }
 }
 
 class SectionTitle extends StatelessWidget {
@@ -1149,7 +1188,7 @@ class IvoryBg extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
         // plain warm ivory behind content (design audit 12-11): no pattern / ribbon behind text
-        decoration: const BoxDecoration(color: C.ivory),
+        decoration: const BoxDecoration(color: C.page),
         child: child,
       );
 }
@@ -1181,16 +1220,57 @@ class InfoBox extends StatelessWidget {
 /// Inner-page header (2026-12-21 redesign): ONE simple header — back arrow, centred heavy maroon title,
 /// gold lotus under it. An empty [title] gives just the back arrow (the page's hero carries the name).
 PreferredSizeWidget stmBar(String title, {List<Widget>? actions}) => AppBar(
-      backgroundColor: C.ivory,
-      surfaceTintColor: C.ivory,
+      // 2026-12-26 Gen-Z: round ivory back button + big left-aligned maroon title on the gold page
+      backgroundColor: C.page,
+      surfaceTintColor: C.page,
       foregroundColor: C.navy,
-      centerTitle: true,
-      toolbarHeight: 60,
-      iconTheme: const IconThemeData(color: C.navy, size: 28),
-      actions: actions,
-      title: title.isEmpty ? null : FittedBox(fit: BoxFit.scaleDown, child: HeavyText(title, weight: .022, style: serif(25, color: C.navy, weight: FontWeight.w700))),
-      bottom: title.isEmpty ? null : const PreferredSize(preferredSize: Size.fromHeight(26), child: LotusDivider(width: 110, size: 22)),
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      centerTitle: false,
+      toolbarHeight: 76,
+      leadingWidth: 74,
+      titleSpacing: 4,
+      automaticallyImplyLeading: false,
+      leading: Builder(builder: (context) => (ModalRoute.of(context)?.canPop ?? false) ? const Padding(padding: EdgeInsets.only(left: 16), child: Center(child: GzBack())) : const SizedBox.shrink()),
+      actions: [...?actions, const SizedBox(width: 12)],
+      title: title.isEmpty
+          ? null
+          : FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(title, maxLines: 1, style: serif(30, color: C.navy, weight: FontWeight.w800, height: 1.3))),
     );
+
+/// Round ivory back button with outline + hard shadow (design header).
+class GzBack extends StatelessWidget {
+  const GzBack({super.key, this.onTap});
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) => GzRound(icon: Icons.arrow_back_rounded, label: 'பின் செல்ல', onTap: onTap ?? () => Navigator.of(context).maybePop());
+}
+
+/// 50 px round ivory icon button (back, bell, share, heart …).
+class GzRound extends StatelessWidget {
+  const GzRound({super.key, required this.icon, required this.onTap, this.label, this.color = C.ivory, this.iconColor = C.navy, this.size = 50});
+  final IconData icon;
+  final VoidCallback? onTap;
+  final String? label;
+  final Color color, iconColor;
+  final double size;
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: size + 4,
+        height: size + 4,
+        child: GzPress(
+          onTap: onTap,
+          color: color,
+          shadowColor: C.navy,
+          shadow: 4,
+          radius: size / 2,
+          height: size,
+          padding: EdgeInsets.zero,
+          semantics: label,
+          child: Icon(icon, color: iconColor, size: size * .52),
+        ),
+      );
+}
 
 /// ── ✿ ── small gold lotus between two fading hairlines.
 class LotusDivider extends StatelessWidget {
