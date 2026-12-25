@@ -344,13 +344,13 @@ class KeyPad extends StatelessWidget {
     // shorter keys on short screens so the number, message, keypad and button all fit
     final h = MediaQuery.of(context).size.height;
     // 2026-12-21 redesign: round keys like the design image (shorter on short screens)
-    final ratio = h < 640 ? 1.7 : (h < 720 ? 1.4 : (h < 800 ? 1.22 : 1.12));
+    final ratio = h < 640 ? 1.7 : (h < 720 ? 1.4 : (h < 800 ? 1.22 : 1.1));
     return GridView.count(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       crossAxisCount: 3,
-      mainAxisSpacing: 10,
-      crossAxisSpacing: 26,
+      mainAxisSpacing: 12,
+      crossAxisSpacing: 22,
       childAspectRatio: ratio,
       // shadows need a little room around the keys
       padding: const EdgeInsets.all(2),
@@ -377,7 +377,6 @@ class _PadKeyState extends State<_PadKey> {
 
   @override
   Widget build(BuildContext context) {
-    final fg = down ? Colors.white : C.navy;
     return Semantics(
       button: true,
       label: widget.k == 'del' ? 'அழி' : (widget.k == 'bio' ? 'கைரேகை / phone lock மூலம் உள்நுழைய' : widget.k),
@@ -394,15 +393,39 @@ class _PadKeyState extends State<_PadKey> {
           HapticFeedback.selectionClick();
           widget.onKey(widget.k);
         },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 90),
-          alignment: Alignment.center,
-          decoration: ShapeDecoration(
-            color: down ? C.navy : const Color(0xFFFFFBF2),
-            shape: CircleBorder(side: BorderSide(color: down ? C.navy : C.gold, width: 1.6)),
-            shadows: down ? const [] : const [BoxShadow(color: Color(0x1F6E1423), blurRadius: 10, offset: Offset(0, 4))],
+        // 2026-12-26 Gen-Z: round ivory key (lemon for delete), dark outline, hard maroon shadow; pressed = pushed in
+        child: Center(
+          child: AspectRatio(
+            aspectRatio: 1,
+            child: LayoutBuilder(builder: (context, b) {
+              final sz = b.maxWidth - 6;
+              final dd = down ? 4.0 : 0.0;
+              final del = widget.k == 'del';
+              return Stack(children: [
+                AnimatedPositioned(
+                  duration: const Duration(milliseconds: 70),
+                  left: dd,
+                  top: dd,
+                  width: sz,
+                  height: sz,
+                  child: Container(
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: del ? C.lemon : C.ivory,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: C.edge, width: 2.5),
+                      boxShadow: [BoxShadow(color: C.navy, offset: Offset(6 - dd, 6 - dd))],
+                    ),
+                    child: del
+                        ? const Icon(Icons.backspace_outlined, size: 28, color: C.navy)
+                        : widget.k == 'bio'
+                            ? const Icon(Icons.fingerprint, size: 32, color: C.navy)
+                            : Text(widget.k, style: serif(sz * .42, color: C.navy, weight: FontWeight.w800, height: 1.15)),
+                  ),
+                ),
+              ]);
+            }),
           ),
-          child: widget.k == 'del' ? Icon(Icons.backspace_rounded, size: 30, color: fg) : widget.k == 'bio' ? Icon(Icons.fingerprint, size: 32, color: fg) : HeavyText(widget.k, weight: .025, style: serif(32, color: fg, weight: FontWeight.w700)),
         ),
       ),
     );
@@ -1643,4 +1666,38 @@ class _ImgWait extends StatelessWidget {
           ),
         );
       });
+}
+
+/// Four-point sparkle with a dark outline (design stickers).
+class GzSparkle extends StatelessWidget {
+  const GzSparkle({super.key, this.size = 36, this.color = C.lemon});
+  final double size;
+  final Color color;
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(child: CustomPaint(size: Size.square(size), painter: _SparklePainter(color)));
+}
+
+class _SparklePainter extends CustomPainter {
+  const _SparklePainter(this.color);
+  final Color color;
+  @override
+  void paint(Canvas c, Size s) {
+    final k = s.width / 48;
+    final p = Path()
+      ..moveTo(24 * k, 2 * k)
+      ..cubicTo(27 * k, 17 * k, 31 * k, 21 * k, 46 * k, 24 * k)
+      ..cubicTo(31 * k, 27 * k, 27 * k, 31 * k, 24 * k, 46 * k)
+      ..cubicTo(21 * k, 31 * k, 17 * k, 27 * k, 2 * k, 24 * k)
+      ..cubicTo(17 * k, 21 * k, 21 * k, 17 * k, 24 * k, 2 * k)
+      ..close();
+    c.drawPath(p, Paint()..color = color);
+    c.drawPath(p, Paint()
+      ..color = C.edge
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5 * k.clamp(.7, 1.2)
+      ..strokeJoin = StrokeJoin.round);
+  }
+
+  @override
+  bool shouldRepaint(covariant _SparklePainter o) => o.color != color;
 }

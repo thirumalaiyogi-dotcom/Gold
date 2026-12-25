@@ -44,73 +44,92 @@ class _BootState extends State<Boot> {
     ));
   }
 
-  // 2026-12-21 redesign (design image 01-splash): velvet, big Lakshmi coin, two-line gold name,
-  // lotus divider, town, thin gold loading line at the bottom.
+  // 2026-12-26 Gen-Z (design 01-Splash): maroon page with gold rays, an ivory badge holding the logo,
+  // a tilted lemon "புளியங்குடி" sticker, sparkles and a small spinning coin.
   @override
   Widget build(BuildContext context) {
     final w = MediaQuery.of(context).size.width;
-    final coin = (w * .62).clamp(180.0, 300.0);
-    Widget fade(int ms, Widget c) => TweenAnimationBuilder<double>(
-          tween: Tween<double>(begin: 0.0, end: 1.0),
-          duration: Duration(milliseconds: ms),
-          curve: Curves.easeOut,
-          builder: (_, v, child) => Opacity(opacity: v, child: child),
-          child: c,
-        );
+    final badge = (w * .78).clamp(240.0, 330.0);
     return Scaffold(
-      backgroundColor: C.navy2,
-      body: Container(
-        decoration: const BoxDecoration(color: C.navy2, image: DecorationImage(image: AssetImage('assets/splash-bg.jpg'), fit: BoxFit.cover)),
-        child: SafeArea(
+      backgroundColor: C.navy,
+      body: Stack(children: [
+        const Positioned.fill(child: CustomPaint(painter: _Rays())),
+        const Positioned(left: 30, top: 110, child: GzSparkle(size: 38)),
+        const Positioned(right: 34, top: 170, child: GzSparkle(size: 28, color: C.ivory)),
+        const Positioned(right: 46, bottom: 230, child: GzSparkle(size: 40)),
+        const Positioned(left: 40, bottom: 260, child: GzSparkle(size: 24, color: C.ivory)),
+        SafeArea(
           child: Column(children: [
-            const Spacer(flex: 3),
+            const Spacer(flex: 5),
             TweenAnimationBuilder<double>(
               tween: Tween<double>(begin: 0.0, end: 1.0),
-              duration: const Duration(milliseconds: 700),
-              curve: Curves.easeOutCubic,
-              builder: (_, v, child) => Opacity(opacity: v, child: Transform.scale(scale: .88 + v * .12, child: child)),
+              duration: const Duration(milliseconds: 600),
+              curve: Curves.easeOutBack,
+              builder: (_, v, child) => Opacity(opacity: v.clamp(0.0, 1.0), child: Transform.scale(scale: .8 + v * .2, child: child)),
               child: Container(
-                width: coin,
-                height: coin,
-                decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [
-                  BoxShadow(color: Colors.black.withValues(alpha: .35), blurRadius: 30, offset: const Offset(0, 14)),
-                  BoxShadow(color: C.gold.withValues(alpha: .25), blurRadius: 40),
-                ]),
-                child: GoldShine(delay: const Duration(milliseconds: 650), child: ClipOval(child: Image.asset('assets/coin_hd.png', fit: BoxFit.cover))),
-              ),
-            ),
-            const Spacer(flex: 2),
-            fade(
-              900,
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                // the shop's own logo (2026-12-22, owner's request)
-                child: Image.asset('assets/logo.png', width: math.min(w * .66, 270), filterQuality: FilterQuality.high),
-              ),
-            ),
-            const SizedBox(height: 14),
-            fade(1100, LotusDivider(width: w * .36, size: 30)),
-            const SizedBox(height: 10),
-            fade(1200, GoldText('புளியங்குடி', style: sans(22, weight: FontWeight.w700))),
-            const Spacer(flex: 4),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: w * .17),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(99),
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween<double>(begin: 0.05, end: 1.0),
-                  duration: const Duration(milliseconds: 1700),
-                  curve: Curves.easeInOut,
-                  builder: (_, v, __) => LinearProgressIndicator(value: v, minHeight: 5, backgroundColor: const Color(0x33F1DCA4), color: C.gold),
+                width: badge,
+                height: badge,
+                decoration: BoxDecoration(
+                  color: C.ivory,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: C.edge, width: 3),
+                  boxShadow: const [BoxShadow(color: C.edge, offset: Offset(6, 6))],
                 ),
+                alignment: Alignment.center,
+                padding: EdgeInsets.all(badge * .1),
+                child: Stack(children: [
+                  Transform.translate(offset: const Offset(4, 4), child: Image.asset('assets/logo.png', color: C.edge, colorBlendMode: BlendMode.srcIn)),
+                  Image.asset('assets/logo.png', filterQuality: FilterQuality.high),
+                ]),
               ),
             ),
-            const SizedBox(height: 48),
+            const SizedBox(height: 26),
+            Transform.rotate(
+              angle: -4 * math.pi / 180,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(28, 6, 28, 4),
+                decoration: gzBox(color: C.lemon, shadowColor: C.edge),
+                child: Text('புளியங்குடி', style: serif(27, color: C.navy, weight: FontWeight.w800, height: 1.4)),
+              ),
+            ),
+            const Spacer(flex: 4),
+            // small coin that keeps turning while the app opens
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0, end: 4 * math.pi),
+              duration: const Duration(milliseconds: 1700),
+              builder: (_, v, child) => Transform(alignment: Alignment.center, transform: Matrix4.rotationY(v), child: child),
+              child: Container(
+                width: 60,
+                height: 60,
+                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.edge, width: 2.5)),
+                child: ClipOval(child: Image.asset('assets/coin_hd.png', fit: BoxFit.cover)),
+              ),
+            ),
+            const SizedBox(height: 40),
           ]),
         ),
-      ),
+      ]),
     );
   }
+}
+
+/// Gold sun-rays on the maroon splash (design 01-Splash).
+class _Rays extends CustomPainter {
+  const _Rays();
+  @override
+  void paint(Canvas c, Size s) {
+    final o = Offset(s.width / 2, s.height * .42);
+    final r = s.longestSide;
+    final p = Paint()..color = const Color(0xFFC9973E);
+    const n = 18;
+    for (var i = 0; i < n; i++) {
+      final a1 = i * 2 * math.pi / n, a2 = a1 + math.pi / n * .7;
+      c.drawPath(Path()..moveTo(o.dx, o.dy)..lineTo(o.dx + r * math.cos(a1), o.dy + r * math.sin(a1))..lineTo(o.dx + r * math.cos(a2), o.dy + r * math.sin(a2))..close(), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_) => false;
 }
 
 Future<bool> _seenIntro() async {

@@ -46,128 +46,99 @@ Future<void> openPassbookLogin(BuildContext context) async {
 /// ivory page with the greeting and two big choice cards, grandmother Kamatchi waving at the bottom.
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
+  // 2026-12-26 Gen-Z (design 03-Welcome): gold page, logo with a hard shadow, big greeting,
+  // two big outlined cards, grandmother waving at the bottom-right, a few sparkles.
   @override
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
     final w = mq.size.width, h = mq.size.height;
-    final topH = (h * .3).clamp(200.0, 280.0) + mq.padding.top;
-    final showGran = h >= 700;
-    final granH = (h * .18).clamp(120.0, 165.0);
+    final showGran = h >= 690;
+    final granW = (w * .58).clamp(180.0, 250.0);
 
-    Widget chip(String t, {required bool onMaroon}) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(99),
-            gradient: onMaroon ? const LinearGradient(colors: [Color(0xFFFBE6A6), Color(0xFFE2BE68)]) : null,
-            color: onMaroon ? null : const Color(0xFFF6E7BF),
-          ),
-          child: Text(t, textAlign: TextAlign.center, style: sans(14.5, color: onMaroon ? C.navy2 : C.ink, weight: FontWeight.w700)),
-        );
-
-    Widget option({required Widget icon, required String title, required String sub, required bool primary, required VoidCallback onTap}) {
-      final card = Material(
-        color: Colors.transparent,
-        child: Ink(
-          decoration: primary
-              ? schemeBgDeco(radius: BorderRadius.circular(22), frame: Border.all(color: C.gold, width: 1.6), shadow: [BoxShadow(color: C.navy.withValues(alpha: .28), blurRadius: 16, offset: const Offset(0, 6))])
-              : BoxDecoration(color: const Color(0xFFFFFBF2), borderRadius: BorderRadius.circular(22), border: Border.all(color: C.gold, width: 1.4), boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 12, offset: Offset(0, 4))]),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(22),
-            onTap: () {
-              tapFeel();
-              onTap();
-            },
+    Widget option({required Widget icon, required String title, required String pill, required bool primary, required VoidCallback onTap}) => GestureDetector(
+          onTap: () {
+            tapFeel();
+            onTap();
+          },
+          child: Semantics(
+            button: true,
+            label: title.replaceAll('\n', ' '),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
-              child: IntrinsicHeight(
+              padding: const EdgeInsets.only(right: 6, bottom: 6),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 140),
+                padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+                decoration: gzBox(color: primary ? C.navy : C.ivory, shadowColor: primary ? C.edge : C.navy),
                 child: Row(children: [
-                  SizedBox(width: 70, child: Center(child: icon)),
-                  Container(width: 1.4, margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4), color: primary ? C.gold : C.goldLine),
+                  SizedBox(width: 76, child: Center(child: icon)),
+                  const SizedBox(width: 14),
                   Expanded(
-                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: HeavyText(title, weight: .02, style: serif(20, color: primary ? Colors.white : C.navy, weight: FontWeight.w700).copyWith(height: 1.25)),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                      FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(title, style: serif(primary ? 24 : 22, color: primary ? C.ivory : C.navy, weight: FontWeight.w800, height: 1.4))),
+                      const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.fromLTRB(13, 3, 13, 2),
+                        decoration: BoxDecoration(color: primary ? C.lemon : C.mint, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.edge, width: 2)),
+                        child: FittedBox(fit: BoxFit.scaleDown, child: Text(pill, maxLines: 1, style: sans(15, color: primary ? C.navy : C.edge, weight: FontWeight.w700))),
                       ),
-                      const SizedBox(height: 6),
-                      chip(sub, onMaroon: primary),
                     ]),
                   ),
                 ]),
               ),
             ),
           ),
-        ),
-      );
-      return primary
-          ? GoldShine(loop: true, delay: const Duration(milliseconds: 1200), pause: const Duration(milliseconds: 4000), color: const Color(0x66FFF1BF), child: card)
-          : card;
-    }
+        );
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+      value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
       child: Scaffold(
-        backgroundColor: C.ivory,
+        backgroundColor: C.page,
         body: Stack(children: [
-          // bottom maroon wave + grandmother waving (behind the scrolling content)
-          Positioned(left: 0, right: 0, bottom: 0, height: 56 + mq.padding.bottom, child: const CustomPaint(painter: _BottomWave())),
+          const Positioned(left: 22, top: 70, child: GzSparkle(size: 40)),
+          const Positioned(right: 26, top: 46, child: GzSparkle(size: 30, color: C.ivory)),
+          if (showGran) const Positioned(left: 28, bottom: 120, child: GzSparkle(size: 34, color: C.ivory)),
           if (showGran)
             Positioned(
               right: 0,
               bottom: 0,
-              child: Image.asset('assets/cast/kamatchi_wave.webp', height: granH, filterQuality: FilterQuality.medium),
-            ),
-          ListView(padding: EdgeInsets.zero, children: [
-            // velvet top with the coin and the shop name; its bottom edge bows down with a gold rim
-            SizedBox(
-              height: topH + 26,
-              child: CustomPaint(
-                painter: _BowEdge(),
-                child: ClipPath(
-                  clipper: _BowClip(),
-                  child: Container(
-                    decoration: const BoxDecoration(color: C.navy2, image: DecorationImage(image: AssetImage('assets/splash-bg.jpg'), fit: BoxFit.cover, alignment: Alignment.topCenter)),
-                    padding: EdgeInsets.only(top: mq.padding.top + 10, bottom: 30),
-                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      // the shop's own logo in place of the coin + gold name (2026-12-22, owner's request)
-                      Flexible(
-                        child: Hero(tag: 'logo', child: Image.asset('assets/logo.png', width: math.min(w * .64, 250), fit: BoxFit.contain, filterQuality: FilterQuality.high)),
-                      ),
-                      const SizedBox(height: 4),
-                      LotusDivider(width: w * .26, size: 20),
-                      GoldText('புளியங்குடி', style: sans(16, weight: FontWeight.w700)),
-                    ]),
-                  ),
-                ),
+              width: granW,
+              child: Container(
+                decoration: const BoxDecoration(color: C.lemon, shape: BoxShape.circle, border: Border.fromBorderSide(BorderSide(color: C.edge, width: 2.5))),
+                transform: Matrix4.translationValues(granW * .12, granW * .22, 0),
+                child: AspectRatio(aspectRatio: 1, child: Image.asset('assets/cast/kamatchi_wave.webp', fit: BoxFit.contain, alignment: Alignment.bottomCenter, filterQuality: FilterQuality.medium)),
               ),
             ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(20, 6, 20, showGran ? granH + 6 : 30),
-              child: Column(children: [
-                FittedBox(fit: BoxFit.scaleDown, child: HeavyText('வணக்கம்.. வருக..!', style: serif(32, color: C.navy, weight: FontWeight.w700))),
-                const SizedBox(height: 6),
-                LotusDivider(width: w * .32, size: 22),
-                const SizedBox(height: 4),
-                FittedBox(fit: BoxFit.scaleDown, child: Text('உங்கள் தங்க சேமிப்பு, உங்கள் கையில்.', style: sans(17, color: C.ink, weight: FontWeight.w700))),
-                const SizedBox(height: 14),
-                option(
-                  icon: Image.asset('assets/lock_gold.webp', height: 62),
-                  title: 'என் சேமிப்பு\n(Passbook)',
-                  sub: 'மொபைல் எண் + mPIN',
-                  primary: true,
-                  onTap: () => openPassbookLogin(context),
+          SafeArea(
+            child: ListView(padding: EdgeInsets.fromLTRB(16, 18, 16, showGran ? granW * .8 : 24), children: [
+              Center(
+                child: Hero(
+                  tag: 'logo',
+                  child: Stack(children: [
+                    Transform.translate(offset: const Offset(5, 5), child: Image.asset('assets/logo.png', width: math.min(w * .56, 230), color: C.edge, colorBlendMode: BlendMode.srcIn)),
+                    Image.asset('assets/logo.png', width: math.min(w * .56, 230), filterQuality: FilterQuality.high),
+                  ]),
                 ),
-                const SizedBox(height: 12),
-                option(
-                  icon: const Icon(Icons.diamond_outlined, size: 62, color: C.navy),
-                  title: 'திட்டங்கள் &\nடிசைன்கள் பார்க்க',
-                  sub: 'Login தேவையில்லை',
-                  primary: false,
-                  onTap: () => Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const MainShell()), (_) => false),
-                ),
-              ]),
-            ),
-          ]),
+              ),
+              const SizedBox(height: 18),
+              Center(child: FittedBox(fit: BoxFit.scaleDown, child: Text('வணக்கம்.. வருக!', maxLines: 1, style: serif(36, color: C.navy, weight: FontWeight.w800, height: 1.4)))),
+              const SizedBox(height: 16),
+              option(
+                icon: Image.asset('assets/lock_gold.webp', height: 70),
+                title: 'என் சேமிப்பு\n(Passbook)',
+                pill: 'மொபைல் எண் + mPIN',
+                primary: true,
+                onTap: () => openPassbookLogin(context),
+              ),
+              const SizedBox(height: 18),
+              option(
+                icon: const Icon(Icons.diamond_rounded, size: 64, color: C.navy),
+                title: 'திட்டங்கள் &\nடிசைன்கள் பார்க்க',
+                pill: 'Login தேவையில்லை',
+                primary: false,
+                onTap: () => Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const MainShell()), (_) => false),
+              ),
+            ]),
+          ),
         ]),
       ),
     );
@@ -250,27 +221,22 @@ class _PadPage extends StatelessWidget {
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
         child: Scaffold(
-          backgroundColor: C.ivory,
+          backgroundColor: C.page,
           body: SafeArea(
             child: LayoutBuilder(
               builder: (context, box) => SingleChildScrollView(
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: box.maxHeight),
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(22, 6, 22, 14),
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      SizedBox(
-                        height: 56,
-                        child: Stack(alignment: Alignment.center, children: [
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: IconButton(onPressed: onBack, tooltip: 'பின் செல்ல', icon: const Icon(Icons.arrow_back, size: 30, color: C.navy)),
-                          ),
-                          Padding(padding: const EdgeInsets.symmetric(horizontal: 48), child: FittedBox(fit: BoxFit.scaleDown, child: HeavyText(title, style: serif(30, color: C.navy, weight: FontWeight.w700)))),
-                        ]),
-                      ),
-                      LotusDivider(width: MediaQuery.of(context).size.width * .34, size: 24),
-                      const SizedBox(height: 12),
+                      // 2026-12-26 Gen-Z header: round back button + big title on the left
+                      Row(children: [
+                        GzBack(onTap: onBack),
+                        const SizedBox(width: 14),
+                        Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(title, maxLines: 1, style: serif(30, color: C.navy, weight: FontWeight.w800, height: 1.4)))),
+                      ]),
+                      const SizedBox(height: 16),
                       ...children,
                     ]),
                   ),
@@ -289,23 +255,39 @@ class _PhoneBox extends StatelessWidget {
   final bool hint;
   final VoidCallback? onEdit;
   @override
-  Widget build(BuildContext context) => Container(
-        height: 68,
-        padding: const EdgeInsets.symmetric(horizontal: 18),
-        decoration: BoxDecoration(color: const Color(0xFFFFFBF2), borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFFE8D6A8), width: 1.4), boxShadow: const [BoxShadow(color: Color(0x12000000), blurRadius: 10, offset: Offset(0, 3))]),
-        child: Row(children: [
-          const Icon(Icons.phone, size: 30, color: C.navy),
-          Container(width: 1.4, height: 34, margin: const EdgeInsets.symmetric(horizontal: 14), color: C.gold),
-          Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(text, maxLines: 1, style: hint ? sans(17, color: const Color(0xFFB8A690), weight: FontWeight.w600) : serif(26, color: C.ink, weight: FontWeight.w700).copyWith(letterSpacing: 1)),
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(right: 6, bottom: 6),
+        child: Container(
+          height: 70,
+          padding: const EdgeInsets.fromLTRB(20, 0, 10, 0),
+          decoration: gzBox(),
+          child: Row(children: [
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(text, maxLines: 1, style: hint ? sans(18, color: C.mute, weight: FontWeight.w700) : serif(25, color: C.navy, weight: FontWeight.w800).copyWith(letterSpacing: .5)),
+              ),
             ),
-          ),
-          if (onEdit != null)
-            IconButton(onPressed: onEdit, tooltip: 'எண் மாற்ற', icon: const Icon(Icons.edit_outlined, color: C.goldText)),
-        ]),
+            if (onEdit != null)
+              GestureDetector(
+                onTap: () {
+                  tapFeel();
+                  onEdit!();
+                },
+                child: Semantics(
+                  button: true,
+                  label: 'எண் மாற்ற',
+                  child: Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(color: C.lemon, shape: BoxShape.circle, border: Border.all(color: C.edge, width: 2.5)),
+                    child: const Icon(Icons.edit_rounded, size: 22, color: C.navy),
+                  ),
+                ),
+              ),
+          ]),
+        ),
       );
 }
 
@@ -318,24 +300,8 @@ class _BigPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AnimatedOpacity(
         duration: const Duration(milliseconds: 200),
-        opacity: enabled ? 1 : .72,
-        child: SizedBox(
-          height: 60,
-          child: ElevatedButton(
-            onPressed: busy ? null : onTap,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: C.navy,
-              disabledBackgroundColor: C.navy,
-              foregroundColor: Colors.white,
-              elevation: 3,
-              shadowColor: const Color(0x556E1423),
-              shape: const StadiumBorder(side: BorderSide(color: C.gold, width: 2)),
-            ),
-            child: busy
-                ? const SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 2.6, color: Colors.white))
-                : Text(label, style: serif(24, color: Colors.white, weight: FontWeight.w700)),
-          ),
-        ),
+        opacity: enabled ? 1 : .8,
+        child: PrimaryButton(label, busy: busy, onTap: onTap),
       );
 }
 
@@ -346,26 +312,20 @@ class _CreamPill extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
   @override
-  Widget build(BuildContext context) => Material(
-        color: const Color(0xFFFFFBF2),
-        shape: const StadiumBorder(side: BorderSide(color: C.gold, width: 1.6)),
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: () {
-            tapFeel();
-            onTap();
-          },
-          child: SizedBox(
-            height: 56,
-            child: Row(children: [
-              const SizedBox(width: 20),
-              Icon(icon, size: 26, color: C.navy),
-              Container(width: 1.4, height: 28, margin: const EdgeInsets.symmetric(horizontal: 12), color: C.gold),
-              Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(label, style: sans(16, color: C.ink, weight: FontWeight.w600)))),
-              const SizedBox(width: 18),
-            ]),
-          ),
-        ),
+  Widget build(BuildContext context) => GzPress(
+        onTap: onTap,
+        color: C.ivory,
+        shadowColor: C.navy,
+        shadow: 4,
+        radius: 22,
+        height: 56,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        semantics: label,
+        child: Row(children: [
+          Icon(icon, size: 24, color: C.navy),
+          const SizedBox(width: 10),
+          Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(label, style: sans(16, color: C.navy, weight: FontWeight.w700)))),
+        ]),
       );
 }
 
@@ -380,13 +340,12 @@ class _Dots extends StatelessWidget {
           (i) => AnimatedContainer(
             duration: const Duration(milliseconds: 140),
             margin: const EdgeInsets.symmetric(horizontal: 8),
-            width: 22,
-            height: 22,
+            width: 28,
+            height: 28,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: i < filled ? C.navy : Colors.transparent,
-              border: Border.all(color: i < filled ? C.navy : const Color(0xFFE6CF94), width: 1.8),
-              boxShadow: i < filled ? const [BoxShadow(color: Color(0x336E1423), blurRadius: 6, offset: Offset(0, 2))] : null,
+              color: i < filled ? C.pink : C.ivory,
+              border: Border.all(color: C.edge, width: 2.5),
             ),
           ),
         ),
