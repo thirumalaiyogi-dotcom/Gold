@@ -503,21 +503,22 @@ class ChatFab extends StatelessWidget {
           child: Badge(
             isLabelVisible: n > 0,
             label: Text('$n'),
-            backgroundColor: C.red,
+            backgroundColor: C.navy,
             offset: const Offset(-4, 4),
-            child: FloatingActionButton(
-              heroTag: 'chatFab',
-              tooltip: 'எங்களிடம் கேளுங்கள்',
-              backgroundColor: C.navy,
-              foregroundColor: Colors.white,
-              elevation: 6,
-              mini: false,
-              shape: const CircleBorder(side: BorderSide(color: C.gold, width: 1.5)),
-              onPressed: () {
-                tapFeel();
-                openChat(context);
-              },
-              child: const Icon(Icons.forum_rounded, size: 26),
+            // 2026-12-26 Gen-Z: pink round button, dark outline, hard shadow
+            child: SizedBox(
+              width: 64,
+              height: 64,
+              child: GzPress(
+                onTap: () => openChat(context),
+                color: C.pink,
+                shadow: 4,
+                radius: 30,
+                height: 60,
+                padding: EdgeInsets.zero,
+                semantics: 'எங்களிடம் கேளுங்கள்',
+                child: const Icon(Icons.chat_bubble_rounded, size: 28, color: C.ivory),
+              ),
             ),
           ),
         ),

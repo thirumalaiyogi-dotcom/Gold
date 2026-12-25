@@ -314,52 +314,21 @@ class SectionTitle extends StatelessWidget {
   final VoidCallback? onAction;
   /// centered title under a small gold lotus divider (2026-12-19 mockup style)
   final bool center;
+  // 2026-12-26 Gen-Z: every section title is a big bold maroon heading on the left (design 05-Home)
   @override
-  Widget build(BuildContext context) => center ? _centered() : _plain();
-
-  // 2026-12-21 redesign (design image 05-home): big maroon serif title with a gold line on each side.
-  Widget _centered() {
-    Widget line(bool left) => Expanded(
-          child: Container(
-            height: 1.4,
-            decoration: BoxDecoration(gradient: LinearGradient(colors: left ? [const Color(0x00D6B56D), C.gold] : [C.gold, const Color(0x00D6B56D)])),
-          ),
-        );
-    final st = serif(25, color: C.navy, weight: FontWeight.w700).copyWith(height: 1.3);
-    final sp = text.indexOf(' ');
-    final title = lotus && sp > 0
-        ? Row(mainAxisSize: MainAxisSize.min, children: [
-            HeavyText(text.substring(0, sp), weight: .025, style: st),
-            const Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: LotusMark(size: 26)),
-            HeavyText(text.substring(sp + 1), weight: .025, style: st),
-          ])
-        : HeavyText(text, weight: .025, style: st);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: Column(children: [
-        Row(children: [
-          line(true),
-          Flexible(flex: 12, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: FittedBox(fit: BoxFit.scaleDown, child: title))),
-          line(false),
-        ]),
-        if (action != null)
-          InkWell(onTap: onAction, child: Padding(padding: const EdgeInsets.all(4), child: Text(action!, style: sans(13, color: C.goldText, weight: FontWeight.w600)))),
-      ]),
-    );
-  }
-
-  Widget _plain() => Padding(
+  Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 12),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(text, maxLines: 1, style: serif(20, color: C.head, height: 1.3))),
-              const SizedBox(height: 5),
-              Container(width: 28, height: 2.5, decoration: BoxDecoration(color: C.gold, borderRadius: BorderRadius.circular(2))),
-            ]),
-          ),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(text, maxLines: 1, style: serif(24, color: C.navy, weight: FontWeight.w800, height: 1.4)))),
           if (action != null)
-            InkWell(onTap: onAction, child: Padding(padding: const EdgeInsets.all(6), child: Text(action!, style: sans(13.5, color: C.navy, weight: FontWeight.w600)))),
+            GestureDetector(
+              onTap: onAction,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+                decoration: gzBox(radius: 16, shadow: 3),
+                child: Text(action!.replaceAll(' ›', ''), style: sans(13.5, color: C.navy, weight: FontWeight.w800)),
+              ),
+            ),
         ]),
       );
 }
@@ -852,13 +821,11 @@ const _schemeGold = ResizeImage(AssetImage('assets/scheme-gold.jpg'), width: 120
 const _schemeSilver = ResizeImage(AssetImage('assets/scheme-silver.jpg'), width: 1200);
 // 2026-12-20: also used for the maroon cards/headers (passbook, account, home savings, about); taller boxes pass Alignment.center so the light stays at the right edge
 BoxDecoration schemeBgDeco({bool silver = false, BorderRadius? radius, BoxBorder? frame, Border? border, List<BoxShadow>? shadow, Alignment? alignment}) => BoxDecoration(
-      color: C.navy2,
-      borderRadius: radius,
-      border: frame ?? border,
-      boxShadow: shadow,
-      // Owner (2026-12-22): plain deep maroon looks cleaner than the velvet photo — a very soft
-      // light-to-dark wash only, no picture. `silver` / `alignment` kept so callers stay unchanged.
-      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF5A1122), Color(0xFF420B15)]),
+      // 2026-12-26 Gen-Z: flat maroon, dark outline, hard shadow (old params kept so callers stay unchanged)
+      color: C.navy,
+      borderRadius: radius ?? BorderRadius.circular(24),
+      border: border ?? Border.all(color: C.edge, width: 2.5),
+      boxShadow: const [BoxShadow(color: C.edge, offset: Offset(6, 6))],
     );
 
 /// Faint dot-kolam lattice used behind the maroon headers (shop signature).
