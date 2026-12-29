@@ -2915,4 +2915,134 @@ html[data-s6] #adm .s6chips select{width:auto!important;min-height:34px!importan
 
 </script>
 <!-- adm-shell:end -->
+
+<!-- ===== 2026-12-29: எளிய "+ நகை சேர்" (சரவணன் சார்) — photo → வகை → எடை → சேமி. அதே gold_category_photos table. ===== -->
+<style>
+#qaFab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;background:#6E1423;color:#FFF8EC;border:2.5px solid #2B0509;border-radius:30px;box-shadow:4px 4px 0 #2B0509;padding:12px 20px 10px;font:800 18px/1.2 inherit;font-family:inherit;display:none;align-items:center;gap:8px;cursor:pointer}
+#qaFab:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #2B0509}
+#qa{position:fixed;inset:0;z-index:100000;background:#F6EEDB;overflow:auto;font-family:inherit;color:#3a1218;display:none}
+#qa .qw{max-width:520px;margin:0 auto;padding:14px 14px 120px}
+#qa .qh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+#qa .qh h2{flex:1;margin:0;font-size:24px;color:#6E1423}
+#qa .qx{width:46px;height:46px;border-radius:23px;border:2.5px solid #2B0509;background:#fff;font-size:22px;cursor:pointer}
+#qa .qcard{background:#fff;border:2px solid #2B0509;border-radius:20px;box-shadow:4px 4px 0 #6E1423;padding:14px;margin-bottom:16px}
+#qa .ql{font-weight:800;font-size:18px;color:#6E1423;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+#qa .qn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:14px;background:#FFE45C;border:2px solid #2B0509;font-size:15px}
+#qa .qph{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#qa .qbig{border:2.5px solid #2B0509;border-radius:18px;background:#FFF8EC;padding:16px 8px;font:800 18px/1.3 inherit;font-family:inherit;color:#6E1423;cursor:pointer;text-align:center}
+#qa .qbig small{display:block;font-weight:600;font-size:13px;color:#7a5a5f}
+#qa .qimg{width:100%;height:min(56vw,250px);object-fit:cover;border-radius:14px;border:2px solid #2B0509;display:block}
+#qa .qchips{display:flex;flex-wrap:wrap;gap:8px}
+#qa .qchip{border:2px solid #2B0509;border-radius:16px;background:#FFF8EC;padding:9px 14px 7px;font:700 17px/1.2 inherit;font-family:inherit;color:#3a1218;cursor:pointer}
+#qa .qchip.on{background:#6E1423;color:#FFF8EC;box-shadow:3px 3px 0 #2B0509}
+#qa input.qin{width:100%;box-sizing:border-box;border:2.5px solid #2B0509;border-radius:16px;padding:12px 14px;font:800 26px/1.2 inherit;font-family:inherit;color:#6E1423;background:#FFF8EC}
+#qa input.qin2,#qa select.qin2{width:100%;box-sizing:border-box;border:2px solid #c9b48a;border-radius:12px;padding:10px 12px;font:600 16px inherit;font-family:inherit;background:#fff;margin-bottom:8px}
+#qa details summary{font-weight:800;font-size:17px;color:#6E1423;cursor:pointer;padding:4px 0}
+#qa .qsave{position:fixed;left:0;right:0;bottom:0;z-index:100001;background:#F6EEDB;border-top:2px solid #2B0509;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}
+#qa .qsave .qrow{max-width:520px;margin:0 auto;display:flex;gap:10px}
+#qa .qgo{flex:1;border:2.5px solid #2B0509;border-radius:20px;background:#1f7a4d;color:#fff;box-shadow:4px 4px 0 #2B0509;padding:14px 10px 12px;font:800 20px/1.2 inherit;font-family:inherit;cursor:pointer}
+#qa .qgo:disabled{background:#b9b0a0;box-shadow:none}
+#qa .qskip{border:2.5px solid #2B0509;border-radius:20px;background:#fff;color:#6E1423;padding:0 16px;font:800 16px inherit;font-family:inherit;cursor:pointer}
+#qa .qrec{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#qa .qrec div{font-size:11.5px;text-align:center;line-height:1.25;color:#5c3a3f}
+#qa .qrec img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1.5px solid #2B0509;display:block;margin-bottom:3px}
+#qaToast{position:fixed;left:50%;transform:translateX(-50%);width:min(92vw,420px);box-sizing:border-box;justify-content:space-between;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:100002;background:#2B0509;color:#fff;border-radius:16px;padding:12px 14px;font-size:16px;display:none;align-items:center;gap:12px;max-width:92vw}
+#qaToast button{background:#FFE45C;border:0;border-radius:12px;padding:7px 12px;font:800 14px inherit;font-family:inherit;color:#2B0509;cursor:pointer}
+</style>
+<button id="qaFab" type="button" aria-label="புது நகை சேர்">＋ நகை சேர்</button>
+<div id="qaToast" role="status"><span id="qaTm"></span><button id="qaUndo" type="button">தவறு? நீக்கு</button></div>
+<div id="qa" role="dialog" aria-label="நகை சேர்">
+ <div class="qw">
+  <div class="qh"><h2 id="qaTitle">＋ நகை சேர்</h2><button class="qx" id="qaX" type="button" aria-label="மூடு">✕</button></div>
+
+  <div class="qcard">
+   <p class="ql"><span class="qn">1</span> நகை photo</p>
+   <div id="qaPick" class="qph">
+    <label class="qbig">📷 Photo எடு<small>camera திறக்கும்</small><input id="qaCam" type="file" accept="image/*" capture="environment" hidden></label>
+    <label class="qbig">🖼 Gallery<small>நிறைய photo ஒரே தடவை</small><input id="qaGal" type="file" accept="image/*" multiple hidden></label>
+   </div>
+   <div id="qaHave" style="display:none">
+    <img id="qaImg" class="qimg" alt="தேர்வு செய்த நகை photo">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><b id="qaCount" style="color:#6E1423"></b><label style="color:#6E1423;font-weight:700;text-decoration:underline;cursor:pointer">photo மாற்று<input id="qaRe" type="file" accept="image/*" hidden></label></div>
+   </div>
+  </div>
+
+  <div class="qcard">
+   <p class="ql"><span class="qn">2</span> எந்த வகை?</p>
+   <div id="qaCats" class="qchips"><span style="color:#7a5a5f">ஏற்றுகிறது…</span></div>
+  </div>
+
+  <div class="qcard">
+   <p class="ql"><span class="qn">3</span> எடை (கிராம்)</p>
+   <input id="qaW" class="qin" type="text" inputmode="decimal" placeholder="உதா: 24.5" autocomplete="off">
+   <div id="qaPur" class="qchips" style="margin-top:10px"></div>
+   <input id="qaName" class="qin2" style="margin-top:12px;margin-bottom:0" maxlength="40" placeholder="நகை பெயர் (விருப்பம்) · உதா: லட்சுமி ஆரம்">
+  </div>
+
+  <div class="qcard">
+   <details id="qaMore"><summary>மேலும் விவரம் ▾ <span style="font-weight:600;font-size:13px;color:#7a5a5f">(code, அளவு, HUID… தேவைப்பட்டால் மட்டும்)</span></summary>
+    <div style="margin-top:10px">
+     <input id="qaCode" class="qin2" maxlength="30" placeholder="Code (உதா: AR-112)">
+     <input id="qaSize" class="qin2" maxlength="30" placeholder="அளவு (உதா: 2.6 / 16 inch)">
+     <select id="qaTag" class="qin2"></select>
+     <select id="qaBadge" class="qin2"></select>
+     <label style="display:flex;gap:8px;align-items:center;font-weight:700;margin:4px 0 10px"><input id="qaHuid" type="checkbox" style="width:22px;height:22px"> BIS HUID உள்ளது</label>
+     <input id="qaNote" class="qin2" maxlength="120" placeholder="குறிப்பு (விருப்பம்)">
+    </div>
+   </details>
+  </div>
+
+  <div class="qcard" id="qaRecBox" style="display:none">
+   <p class="ql" style="font-size:16px">கடைசியா சேர்த்தவை</p>
+   <div id="qaRec" class="qrec"></div>
+  </div>
+ </div>
+ <div class="qsave"><div class="qrow"><button id="qaSkip" class="qskip" type="button" style="display:none">தவிர்</button><button id="qaGo" class="qgo" type="button">✅ சேமி</button></div></div>
+</div>
+<script>
+(function(){
+ const $q=id=>document.getElementById(id), LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, LW=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+ let files=[],idx=0,cats=[],cat=+(LS("qa_cat")||0),pur=LS("qa_pur")||"22K 916",busy=false,lastId=0,rec=[];
+ const PURS=["22K 916","18K 750","24K 999","வெள்ளி 925"];
+ // + button only after login, when the admin pages are on screen
+ setInterval(()=>{const a=$q("adm");$q("qaFab").style.display=(a&&!a.classList.contains("hide")&&$q("qa").style.display!=="block")?"flex":"none"},800);
+ // copy the filter / badge lists from the old detail form so both stay the same
+ function opts(src,dst){const s=$q(src),d=$q(dst);if(s&&d&&!d.options.length)d.innerHTML=s.innerHTML}
+ function drawPur(){$q("qaPur").innerHTML=PURS.map(p=>`<button type="button" class="qchip${p===pur?" on":""}" data-p="${p}">${p}</button>`).join("")}
+ function drawCats(){$q("qaCats").innerHTML=cats.length?cats.map(c=>`<button type="button" class="qchip${c.id===cat?" on":""}" data-c="${c.id}">${esc(c.name)}</button>`).join(""):'<span style="color:#7a5a5f">முதல்ல "நகை வகைகள்"-ல ஒரு வகை சேருங்க</span>'}
+ async function loadCats(){const {data}=await sb.from("gold_categories").select("id,name,active,sort").order("sort").order("created_at");cats=(data||[]).filter(c=>c.active!==false);if(!cats.some(c=>c.id===cat))cat=0;drawCats()}
+ function show(){const has=files.length>0;$q("qaPick").style.display=has?"none":"grid";$q("qaHave").style.display=has?"block":"none";
+  if(has){$q("qaImg").src=URL.createObjectURL(files[idx]);$q("qaCount").textContent=files.length>1?`photo ${idx+1} / ${files.length}`:""}
+  $q("qaSkip").style.display=files.length>1?"block":"none";$q("qaGo").textContent=files.length>1&&idx<files.length-1?"✅ சேமி → அடுத்தது":"✅ சேமி";
+  $q("qaTitle").textContent=files.length>1?`＋ நகை சேர் (${idx+1}/${files.length})`:"＋ நகை சேர்"}
+ function clearFields(){$q("qaW").value="";$q("qaName").value="";$q("qaCode").value="";$q("qaSize").value="";$q("qaTag").value="";$q("qaBadge").value="";$q("qaHuid").checked=false;$q("qaNote").value="";$q("qaMore").open=false}
+ function open(){opts("cpetag","qaTag");opts("cpeb","qaBadge");files=[];idx=0;clearFields();drawPur();show();$q("qa").style.display="block";document.body.style.overflow="hidden";loadCats()}
+ function close(){$q("qa").style.display="none";document.body.style.overflow="";try{loadCat()}catch(e){}try{loadCP()}catch(e){}}
+ function drawRec(){$q("qaRecBox").style.display=rec.length?"block":"none";$q("qaRec").innerHTML=rec.slice(0,5).map(r=>`<div><img src="${esc(r.u)}" alt=""><b>${esc(r.c)}</b><br>${r.w?r.w+" கி":""}</div>`).join("")}
+ function toast(m){$q("qaTm").textContent=m;const t=$q("qaToast");t.style.display="flex";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",6000)}
+ $q("qaFab").onclick=open;$q("qaX").onclick=close;
+ const take=e=>{const fs=[...e.target.files].filter(f=>/^image\//.test(f.type));e.target.value="";if(!fs.length)return;files=fs.slice(0,30);idx=0;show();if(fs.length>30)alert("ஒரு தடவை 30 photo வரை")};
+ $q("qaCam").onchange=take;$q("qaGal").onchange=take;
+ $q("qaRe").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f){files[idx]=f;show()}};
+ $q("qaCats").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;cat=+b.dataset.c;LW("qa_cat",cat);drawCats()};
+ $q("qaPur").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;pur=b.dataset.p;LW("qa_pur",pur);drawPur()};
+ function next(){if(idx<files.length-1){idx++;clearFields();show();$q("qa").scrollTo({top:0,behavior:"smooth"})}else{files=[];idx=0;clearFields();show()}}
+ $q("qaSkip").onclick=next;
+ $q("qaGo").onclick=async()=>{if(busy)return;
+  if(!files.length)return alert("முதல்ல நகை photo எடுங்க (படி 1)");
+  if(!cat)return alert("எந்த வகை? (படி 2) ஒன்னை தொடுங்க");
+  const ws=$q("qaW").value.trim().replace(",",".");if(ws&&!(+ws>0&&+ws<5000))return alert("எடை சரியா போடுங்க (கிராம்) · உதா: 24.5");
+  busy=true;const b=$q("qaGo"),old=b.textContent;b.disabled=true;b.textContent="சேமிக்கிறது…";
+  try{const blob=await shrink(files[idx]),path=`catphotos/${cat}/${Date.now()}.jpg`;
+   const u=await sb.storage.from("slides").upload(path,blob,{upsert:true,contentType:"image/jpeg",cacheControl:"31536000"});if(u.error)throw u.error;
+   const url=sb.storage.from("slides").getPublicUrl(path).data.publicUrl;
+   const row={category_id:cat,image_url:url,title:$q("qaName").value.trim()||null,weight_g:ws?+ws:null,purity:pur||null,code:$q("qaCode").value.trim()||null,size:$q("qaSize").value.trim()||null,tag:$q("qaTag").value||null,badge:$q("qaBadge").value||null,hallmark:$q("qaHuid").checked,note:$q("qaNote").value.trim()||null,sort:Date.now()%1e9|0,active:true};
+   const r=await sb.from("gold_category_photos").insert(row).select("id").single();if(r.error)throw r.error;
+   lastId=r.data&&r.data.id;const cn=(cats.find(c=>c.id===cat)||{}).name||"நகை";
+   rec.unshift({u:url,c:cn,w:ws});drawRec();toast(`✅ ${cn} சேர்ந்தது · App-ல் தெரியும்`);next()}
+  catch(x){alert("சேமிக்க முடியல: "+((x&&x.message)||x)+"\nInternet சரியா இருக்கான்னு பார்த்து மறுபடி அழுத்துங்க")}
+  finally{busy=false;b.disabled=false;if(b.textContent==="சேமிக்கிறது…")b.textContent=old}};
+ $q("qaUndo").onclick=async()=>{if(!lastId)return;if(!await ASK("இப்போ சேர்த்த நகையை நீக்கவா?"))return;const {error}=await sb.from("gold_category_photos").delete().eq("id",lastId);if(error)return alert(error.message);rec.shift();drawRec();lastId=0;$q("qaToast").style.display="none";alert("நீக்கியாச்சு")};
+})();
+</script>
 </body></html>
