@@ -80,6 +80,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (u.origin !== location.origin) return;
+  if (u.pathname.endsWith('/build.txt')) return; // the update check must always ask the server
   if (/\.(png|jpe?g|webp|gif|ttf|otf|woff2?)$/.test(u.pathname)) {
     e.respondWith(cacheFirst(r, C));
     return;

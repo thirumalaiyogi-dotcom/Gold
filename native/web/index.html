@@ -65,6 +65,39 @@
   <script>setTimeout(function(){var e=document.getElementById('stmls');if(e)e.style.opacity='1'},7000);</script>
   <style>@keyframes stmlb{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}@media (prefers-reduced-motion:reduce){#stmlb{animation:none}}</style>
   <script>addEventListener('flutter-first-frame',function(){var e=document.getElementById('stml');if(e){e.style.transition='opacity .3s';e.style.opacity='0';setTimeout(function(){e.remove()},350)}});</script>
+  <script>
+  // 2027-01-02: never stay on an old copy of the app. On weak mobile data the phone used to keep running the
+  // saved old copy (so a fix never reached it). Each build writes its id into build.txt; if the server has a newer
+  // one, drop the saved old code and open the new copy — straight away if the customer hasn't touched anything yet,
+  // otherwise the next time they come back to the app after 10+ minutes (never in the middle of a payment).
+  (function () {
+    var B = '__BUILD__';
+    if (B.indexOf('__') === 0 || !window.fetch) return;
+    var touched = false, newer = '', hiddenAt = 0;
+    addEventListener('pointerdown', function () { touched = true; }, { capture: true, once: true });
+    function go(t) {
+      try { if (sessionStorage.getItem('stm_upd') === t) return; sessionStorage.setItem('stm_upd', t); } catch (e) {}
+      var clear = window.caches ? caches.keys().then(function (k) { return Promise.all(k.filter(function (x) { return x.indexOf('stm-web-') === 0; }).map(function (x) { return caches.delete(x); })); }) : Promise.resolve();
+      clear.then(function () { return navigator.serviceWorker && navigator.serviceWorker.getRegistration(); })
+        .then(function (r) { return r && r.update(); }).catch(function () {})
+        .then(function () { location.reload(); });
+    }
+    function check() {
+      fetch('build.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+        t = (t || '').trim();
+        if (!t || t === B || !/^[0-9a-f]{6,}-\d+$/.test(t)) return;
+        newer = t;
+        if (!touched) go(t);
+      }).catch(function () {});
+    }
+    setTimeout(check, 2500);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+      var away = hiddenAt && Date.now() - hiddenAt > 10 * 60 * 1000;
+      if (newer && away) go(newer); else if (away) { touched = false; check(); }
+    });
+  })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
   <script>
   (function () {
