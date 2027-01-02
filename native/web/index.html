@@ -74,7 +74,7 @@
     var B = '__BUILD__';
     if (B.indexOf('__') === 0 || !window.fetch) return;
     var touched = false, newer = '', hiddenAt = 0;
-    addEventListener('pointerdown', function () { touched = true; }, { capture: true, once: true });
+    addEventListener('pointerdown', function () { touched = true; }, true);
     function go(t) {
       try { if (sessionStorage.getItem('stm_upd') === t) return; sessionStorage.setItem('stm_upd', t); } catch (e) {}
       var clear = window.caches ? caches.keys().then(function (k) { return Promise.all(k.filter(function (x) { return x.indexOf('stm-web-') === 0; }).map(function (x) { return caches.delete(x); })); }) : Promise.resolve();
