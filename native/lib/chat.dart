@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -244,7 +245,7 @@ class _ChatPageState extends State<ChatPage> {
               borderRadius: BorderRadius.circular(14),
               child: Container(
                 decoration: BoxDecoration(border: Border.all(color: C.gold, width: 1.4), borderRadius: BorderRadius.circular(14)),
-                child: Image.network(parts.$2!, width: 220, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+                child: Image.network(parts.$2!, webHtmlElementStrategy: kIsWeb ? WebHtmlElementStrategy.prefer : WebHtmlElementStrategy.never, width: 220, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
               ),
             ),
           ),
@@ -292,7 +293,7 @@ class _ChatPageState extends State<ChatPage> {
                           appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white),
                           body: Center(child: InteractiveViewer(child: Image.network(u))),
                         ))),
-                child: Image.network(u, width: 220, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox(width: 200, height: 60)),
+                child: Image.network(u, webHtmlElementStrategy: kIsWeb ? WebHtmlElementStrategy.prefer : WebHtmlElementStrategy.never, width: 220, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox(width: 200, height: 60)),
               ),
       ),
     );
@@ -672,7 +673,7 @@ Future<void> askShop(BuildContext context, {required String message, String? ima
                 if (imageUrl != null)
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: Image.network(imageUrl, width: 64, height: 64, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox(width: 64, height: 64)),
+                    child: Image.network(imageUrl, webHtmlElementStrategy: kIsWeb ? WebHtmlElementStrategy.prefer : WebHtmlElementStrategy.never, width: 64, height: 64, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox(width: 64, height: 64)),
                   ),
                 if (imageUrl != null) const SizedBox(width: 12),
                 Expanded(child: Text('எங்களிடம் கேளுங்கள்', style: serif(20))),

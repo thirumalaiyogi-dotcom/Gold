@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -1525,7 +1526,11 @@ class _NetImageState extends State<NetImage> {
     return Image.network(
       _try == 0 ? u : '$u${u.contains('?') ? '&' : '?'}r=$_try',
       key: ValueKey('$u#$_try'),
-      cacheWidth: cw,
+      // 2027-01-02: on the web the browser itself draws the photo (<img>): it decodes big camera photos at the
+      // size shown, keeps them when phone memory is low, and never paints them blank. (Flutter's own web
+      // drawing lost photos on low-memory phones — empty circles and grey boxes.) The Android/iOS app is unchanged.
+      webHtmlElementStrategy: kIsWeb ? WebHtmlElementStrategy.prefer : WebHtmlElementStrategy.never,
+      cacheWidth: kIsWeb ? null : cw,
       fit: widget.fit,
       alignment: widget.alignment,
       // until the first frame arrives: shimmer + spinner; then a soft fade-in
@@ -1538,7 +1543,7 @@ class _NetImageState extends State<NetImage> {
         return Stack(fit: StackFit.expand, children: [
           if (frame == null) _ImgWait(radius: widget.radius),
           if (frame == null && preview)
-            Image.network(small, fit: widget.fit, alignment: widget.alignment, cacheWidth: (cw / 2).round().clamp(64, 800).toInt(), errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+            Image.network(small, fit: widget.fit, alignment: widget.alignment, webHtmlElementStrategy: kIsWeb ? WebHtmlElementStrategy.prefer : WebHtmlElementStrategy.never, cacheWidth: kIsWeb ? null : (cw / 2).round().clamp(64, 800).toInt(), errorBuilder: (_, __, ___) => const SizedBox.shrink()),
           AnimatedOpacity(opacity: frame == null ? 0 : 1, duration: const Duration(milliseconds: 380), curve: Curves.easeOut, child: child),
         ]);
       },

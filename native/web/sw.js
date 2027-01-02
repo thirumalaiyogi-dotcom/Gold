@@ -8,7 +8,8 @@
 // old saved copy hid every icon that was added later.
 const BUILD = '__BUILD__';
 const C = 'stm-web-' + BUILD;
-const IMG = 'stm-img-v1';
+// v2 (2027-01-02): fresh photo store on every phone — a bad copy saved in v1 could hide a photo for good
+const IMG = 'stm-img-v2';
 const IMG_MAX = 400; // keep at most this many saved photos
 
 self.addEventListener('install', () => self.skipWaiting());
@@ -25,6 +26,22 @@ function cacheFirst(r, name) {
     if (res.ok) { cache.put(r, res.clone()); if (name === IMG) trim(cache); }
     return res;
   })));
+}
+
+// Shop photos (2027-01-02). The app now shows photos with the browser's own <img>, which asks without CORS;
+// we fetch them WITH CORS (Supabase allows it) so the answer is a normal, readable response that can be
+// saved and checked. An empty or non-image answer is never saved, and a bad saved copy is thrown away.
+function photo(r) {
+  const key = r.url;
+  return caches.open(IMG).then((cache) => cache.match(key).then((hit) => {
+    const ok = (x) => x && x.ok && /^image\//.test(x.headers.get('content-type') || '') && x.headers.get('content-length') !== '0';
+    if (ok(hit)) return hit;
+    if (hit) cache.delete(key);
+    return fetch(key, { mode: 'cors', credentials: 'omit' }).then((res) => {
+      if (ok(res)) { cache.put(key, res.clone()); trim(cache); }
+      return res;
+    }).catch(() => fetch(r)); // last try: exactly what the page asked for
+  }));
 }
 
 function networkFirst(r) {
@@ -44,7 +61,7 @@ self.addEventListener('fetch', (e) => {
   const u = new URL(r.url);
   // the shop's photos (Supabase storage, public bucket) — they never change at the same address
   if (u.hostname.endsWith('.supabase.co') && u.pathname.includes('/storage/v1/object/public/')) {
-    e.respondWith(cacheFirst(r, IMG));
+    e.respondWith(photo(r));
     return;
   }
   if (u.origin !== location.origin) return;
