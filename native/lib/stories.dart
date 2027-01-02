@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' show ImageFilter;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -272,7 +273,7 @@ class _StoryViewerState extends State<StoryViewer> with SingleTickerProviderStat
                 child: Image.network('${s['image_url']}', fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox()),
               ),
               const ColoredBox(color: Color(0x66000000)),
-              Image.network('${s['image_url']}', key: ValueKey(s['id']), fit: BoxFit.contain,
+              Image.network('${s['image_url']}', webHtmlElementStrategy: kIsWeb ? WebHtmlElementStrategy.prefer : WebHtmlElementStrategy.never, key: ValueKey(s['id']), fit: BoxFit.contain,
                   loadingBuilder: (c, w, p) => p == null ? w : const Center(child: CircularProgressIndicator(color: C.gold)),
                   errorBuilder: (_, __, ___) => Center(child: Text('படம் திறக்க முடியல', style: sans(14, color: Colors.white70)))),
               // top: progress + title + close

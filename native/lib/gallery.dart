@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -466,7 +467,7 @@ class _DesignPageState extends State<DesignPage> {
                 itemBuilder: (_, n) => GestureDetector(
                   onTap: () => _zoom(imgs, n),
                   child: n == 0
-                      ? Hero(tag: 'catp${d['id']}', child: Image.network(imgs[n], fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: C.ivory2)))
+                      ? Hero(tag: 'catp${d['id']}', child: Image.network(imgs[n], webHtmlElementStrategy: kIsWeb ? WebHtmlElementStrategy.prefer : WebHtmlElementStrategy.never, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: C.ivory2)))
                       : NetImage(imgs[n]),
                 ),
               ),
@@ -727,7 +728,7 @@ class _PhotoViewerState extends State<PhotoViewer> {
               child: Center(
                 child: Hero(
                   tag: 'catp${x['id']}',
-                  child: Image.network('${x['image_url']}', fit: BoxFit.contain,
+                  child: Image.network('${x['image_url']}', webHtmlElementStrategy: kIsWeb ? WebHtmlElementStrategy.prefer : WebHtmlElementStrategy.never, fit: BoxFit.contain,
                       loadingBuilder: (c, w, e) => e == null ? w : const Center(child: CircularProgressIndicator(color: C.gold)),
                       errorBuilder: (_, __, ___) => const Icon(Icons.image_not_supported_outlined, color: Colors.white54, size: 48)),
                 ),
