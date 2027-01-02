@@ -674,7 +674,7 @@ class SideMenu extends StatelessWidget {
             }, color: C.red),
           Padding(
             padding: const EdgeInsets.all(20),
-            child: Text('சுப்புலட்சுமி தங்க மாளிகை · புளியங்குடி\nApp v0.9.67', textAlign: TextAlign.center, style: sans(12, color: C.mute, height: 1.6)),
+            child: Text('சுப்புலட்சுமி தங்க மாளிகை · புளியங்குடி\nApp v0.9.67$kBuildAt', textAlign: TextAlign.center, style: sans(12, color: C.mute, height: 1.6)),
           ),
         ]);
       }),
@@ -684,6 +684,9 @@ class SideMenu extends StatelessWidget {
 
 
 /// கணக்கு (Profile) tab — same items as the website's Profile page.
+// when this copy of the app was built (IST), so a phone that still runs an old copy is easy to spot
+final String kBuildAt = const String.fromEnvironment('BUILD_AT') == '' ? '' : ' · ${const String.fromEnvironment('BUILD_AT').replaceAll('_', ' ')}';
+
 class ProfileTab extends StatelessWidget {
   const ProfileTab({super.key, required this.go});
   final ValueChanged<int> go;
@@ -851,7 +854,7 @@ class ProfileTab extends StatelessWidget {
                 HapticFeedback.mediumImpact();
                 Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DemoPassbookPage()));
               },
-              child: Center(child: Text('சுப்புலட்சுமி தங்க மாளிகை · புளியங்குடி\nApp v0.9.67', textAlign: TextAlign.center, style: sans(12, color: C.mute, height: 1.6))),
+              child: Center(child: Text('சுப்புலட்சுமி தங்க மாளிகை · புளியங்குடி\nApp v0.9.67$kBuildAt', textAlign: TextAlign.center, style: sans(12, color: C.mute, height: 1.6))),
             ),
           ]),
         );
