@@ -28,6 +28,14 @@ function cacheFirst(r, name) {
   })));
 }
 
+// a whole JPEG ends with the bytes FF D9; other picture types are trusted as they are
+function jpegEnds(buf, res) {
+  if (!/jpe?g/.test(res.headers.get('content-type') || '')) return true;
+  const b = new Uint8Array(buf, Math.max(0, buf.byteLength - 64));
+  for (let i = b.length - 2; i >= 0; i--) if (b[i] === 0xff && b[i + 1] === 0xd9) return true;
+  return false;
+}
+
 // Shop photos (2027-01-02). The app now shows photos with the browser's own <img>, which asks without CORS;
 // we fetch them WITH CORS (Supabase allows it) so the answer is a normal, readable response that can be
 // saved and checked. An empty or non-image answer is never saved, and a bad saved copy is thrown away.
@@ -38,8 +46,15 @@ function photo(r) {
     if (ok(hit)) return hit;
     if (hit) cache.delete(key);
     return fetch(key, { mode: 'cors', credentials: 'omit' }).then((res) => {
-      if (ok(res)) { cache.put(key, res.clone()); trim(cache); }
-      return res;
+      if (!ok(res)) return res;
+      // keep the photo only if it arrived whole: a half-downloaded photo (weak mobile data) shows as an
+      // empty circle / grey box, and a saved half copy would stay broken on that phone for good
+      return res.clone().arrayBuffer().then((buf) => {
+        const want = Number(res.headers.get('content-length') || 0);
+        const whole = buf.byteLength > 0 && (!want || buf.byteLength === want) && jpegEnds(buf, res);
+        if (whole) { cache.put(key, new Response(buf, { status: 200, headers: res.headers })); trim(cache); }
+        return new Response(buf, { status: 200, headers: res.headers });
+      });
     }).catch(() => fetch(r)); // last try: exactly what the page asked for
   }));
 }
